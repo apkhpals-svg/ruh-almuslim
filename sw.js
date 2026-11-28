@@ -1,6 +1,6 @@
 /* روح المسلم - Service Worker
    غيّر VERSION مع كل تعديل (شغّل: python3 bump_version.py) فيتحدّث التطبيق المثبّت تلقائيًا. */
-const VERSION = 'v-f8672af9';
+const VERSION = 'v-2f0a8ac1';
 const SHELL = 'ruh-shell-' + VERSION;   // يتغيّر مع كل إصدار ويُحذف القديم
 const GF = 'ruh-gfonts-v1';             // خطوط Google (ثابت)
 const QC = 'ruh-quran-v1';              // صفحات وخطوط المصحف (ثابت، حجمه كبير فلا يُعاد تحميله مع كل تحديث)
@@ -94,16 +94,16 @@ const FALLBACK = [['اذكر الله', 'سُبْحَانَ اللَّهِ وَ�
 const nopts = (e, renotify) => ({ body: String(e.body || '').trim(), icon: 'icon-192.png', badge: 'icon-192.png', tag: e.id || 'ruh', renotify: renotify !== false, dir: 'rtl', lang: 'ar', vibrate: e.kind === 'adhan' ? [300, 150, 300] : [120], requireInteraction: e.kind === 'adhan', data: { url: './' } });
 async function show(e) { if (!e || !String(e.title || '').trim()) return false; await self.registration.showNotification(e.title, nopts(e)); return true; }
 
-async function checkDue() {                     // يعرض ما حان موعده (خلال ٤٥ دقيقة) ولم يُعرض بعد، ولا يُظهر أبدًا إشعارًا فارغًا
+async function checkDue() {
   const ev = (await kvGet('events')) || [], shown = (await kvGet('shown')) || {}, now = Date.now();
-  const due = ev.filter(e => e.at <= now && now - e.at <= 45 * 60000 && !shown[e.id + '@' + e.at]);
-  let n = 0, lastRemind = null;
-  for (const e of due) {
-    shown[e.id + '@' + e.at] = now;
-    if (e.id === 'ruh-remind') { lastRemind = e; continue; }   // التذكيرات العامة: نعرض الأحدث فقط
-    if (await show(e)) n++;
+  // نافذة سماح 60 ثانية فقط، وعند تعدد المستحق نعرض الأحدث وحده ونتجاهل الباقي
+  const due = ev.filter(e => e.at <= now && now - e.at <= 60000 && !shown[e.id + '@' + e.at]);
+  let n = 0;
+  for (const e of due) shown[e.id + '@' + e.at] = now;
+  if (due.length) {
+    due.sort((a, b) => b.at - a.at);
+    if (await show(due[0])) n++;
   }
-  if (lastRemind && await show(lastRemind)) n++;
   for (const k of Object.keys(shown)) if (now - shown[k] > 3 * 86400000) delete shown[k];
   if (due.length) await kvSet('shown', shown);
   return n;
