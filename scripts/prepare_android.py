@@ -1,14 +1,6 @@
 #!/usr/bin/env python3
-"""يجهّز مشروع الأندرويد بعد `npx cap add android`:
-- أيقونة التطبيق (عادية ودائرية وأمامية للأيقونة التكيّفية)
-- أيقونة شريط الإشعارات ic_stat_icon (هلال ونجمة بيضاء على خلفية شفافة)
-- صلاحيات الإشعارات والتنبيه الدقيق والموقع
-- رقم الإصدار: versionCode = GITHUB_RUN_NUMBER و versionName = 1.0.<GITHUB_RUN_NUMBER>
-- التوقيع بمفتاح ثابت (KS_PATH / KS_PASS / KS_ALIAS) كي يتحدّث التطبيق فوق القديم بدون حذف بياناته
-- حقن رقم البناء داخل index.html ليعرف التطبيق نسخته عند فحص التحديثات
-"""
-import os, re, sys
-from PIL import Image, ImageDraw
+import os, re, sys, glob, math
+from PIL import Image, ImageDraw, ImageChops
 
 RES = 'android/app/src/main/res'
 MANIFEST = 'android/app/src/main/AndroidManifest.xml'
@@ -49,18 +41,14 @@ os.makedirs(os.path.join(RES, 'values'), exist_ok=True)
 with open(os.path.join(RES, 'values', 'ic_launcher_background.xml'), 'w') as f:
     f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0B0D10</color>\n</resources>\n')
 
-# الأيقونة التكيّفية تشير صراحةً إلى صور mipmap التي كتبناها
 os.makedirs(os.path.join(RES, 'mipmap-anydpi-v26'), exist_ok=True)
 for n in ('ic_launcher', 'ic_launcher_round'):
     with open(os.path.join(RES, 'mipmap-anydpi-v26', n + '.xml'), 'w') as f:
         f.write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n')
-# حذف نسخة الأيقونة المتجهة الافتراضية كي لا يحدث تعارض بالأسماء
-import glob
+
 for p in glob.glob(os.path.join(RES, 'drawable*', 'ic_launcher_foreground.xml')):
     os.remove(p)
 
-# أيقونة الإشعار: يجب أن تكون بيضاء على شفاف (أندرويد يلوّنها بـ iconColor)
-# الهلال بقناع: قرص كبير ناقص قرص أصغر، مع نجمة
 def crescent(size):
     S = 768
     mask = Image.new('L', (S, S), 0)
@@ -68,9 +56,7 @@ def crescent(size):
     md.ellipse((90, 120, 90 + 540, 120 + 540), fill=255)
     cut = Image.new('L', (S, S), 0)
     ImageDraw.Draw(cut).ellipse((230, 60, 230 + 500, 60 + 500), fill=255)
-    from PIL import ImageChops
     mask = ImageChops.subtract(mask, cut)
-    import math
     sd = ImageDraw.Draw(mask)
     cx, cy, R, r = 560, 330, 110, 46
     pts = []
@@ -89,7 +75,6 @@ for d, s in {'mdpi': 24, 'hdpi': 36, 'xhdpi': 48, 'xxhdpi': 72, 'xxxhdpi': 96}.i
     os.makedirs(os.path.dirname(p), exist_ok=True)
     crescent(s).save(p)
 
-# صلاحيات
 perms = [
     'android.permission.POST_NOTIFICATIONS',
     'android.permission.SCHEDULE_EXACT_ALARM',
@@ -106,9 +91,7 @@ add = ''.join('    <uses-permission android:name="%s" />\n' % p for p in perms i
 if add:
     m = re.sub(r'(\s*<application)', '\n' + add.rstrip('\n') + r'\n\1', m, count=1)
 open(MANIFEST, 'w', encoding='utf-8').write(m)
-print('prepared icons, notification icon and permissions')
 
-# ---------- رقم الإصدار ----------
 run = os.environ.get('GITHUB_RUN_NUMBER', '1')
 if not run.isdigit():
     run = '1'
@@ -119,7 +102,6 @@ g, n2 = re.subn(r'versionName\s+"[^"]*"', 'versionName "1.0.' + run + '"', g, co
 if not (n1 and n2):
     sys.exit('versionCode/versionName not found in build.gradle')
 
-# ---------- التوقيع بمفتاح ثابت ----------
 if os.environ.get('KS_PATH') and 'signingConfigs {' not in g:
     signing = (
         '    signingConfigs {\n'
@@ -136,18 +118,13 @@ if os.environ.get('KS_PATH') and 'signingConfigs {' not in g:
     if not (n3 and n4):
         sys.exit('could not patch signing config into build.gradle')
 open(GRADLE, 'w', encoding='utf-8').write(g)
-print('versionCode', run, 'versionName 1.0.' + run)
 
-# ---------- رقم البناء داخل التطبيق ----------
 for page in ('www/index.html',):
     if os.path.exists(page):
         t = open(page, encoding='utf-8').read()
         if 'var APP_BUILD = 0;' in t:
             open(page, 'w', encoding='utf-8').write(t.replace('var APP_BUILD = 0;', 'var APP_BUILD = ' + run + ';', 1))
-            print('APP_BUILD =', run)
 
-
-# ---------- ملحق «روح المسلم للبطارية»: يفتح شاشة «غير مقيّد» بضغطة واحدة ----------
 PKG = 'com.ruhalmuslim.app'
 JDIR = os.path.join('android/app/src/main/java', *PKG.split('.'))
 os.makedirs(JDIR, exist_ok=True)
@@ -169,9 +146,13 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "RuhBattery")
 public class BatteryPlugin extends Plugin {
     private boolean unrestricted() {
-        if (Build.VERSION.SDK_INT < 23) return true;
-        PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
-        return pm != null && pm.isIgnoringBatteryOptimizations(getContext().getPackageName());
+        try {
+            if (Build.VERSION.SDK_INT < 23) return true;
+            PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isIgnoringBatteryOptimizations(getContext().getPackageName());
+        } catch (Throwable t) {
+            return true;
+        }
     }
 
     @PluginMethod
@@ -187,19 +168,15 @@ public class BatteryPlugin extends Plugin {
         try {
             Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + pkg));
             getActivity().startActivity(i);
-        } catch (Exception e1) {
-            try {
-                getActivity().startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-            } catch (Exception e2) {
-                try {
-                    getActivity().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg)));
-                } catch (Exception e3) {
-                    call.reject("no settings");
-                    return;
-                }
-            }
+            call.resolve();
+            return;
+        } catch (Throwable ignored) {}
+        try {
+            getActivity().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg)));
+            call.resolve();
+        } catch (Throwable e) {
+            call.reject("no settings");
         }
-        call.resolve();
     }
 
     @PluginMethod
@@ -207,38 +184,26 @@ public class BatteryPlugin extends Plugin {
         try {
             getActivity().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName())));
             call.resolve();
-        } catch (Exception e) {
+        } catch (Throwable e) {
             call.reject("no settings");
         }
     }
 }
 """ % PKG)
+
 MA = os.path.join(JDIR, 'MainActivity.java')
 with open(MA, 'w', encoding='utf-8') as f:
     f.write("""package %s;
 
 import android.os.Bundle;
-import android.webkit.RenderProcessGoneDetail;
-import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
-import com.getcapacitor.WebViewListener;
 
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BatteryPlugin.class);
         super.onCreate(savedInstanceState);
-        try {
-            getBridge().addWebViewListener(new WebViewListener() {
-                @Override
-                public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-                    // لا يُغلق التطبيق إن مات مُصيِّر الويب؛ نعيد إنشاء الواجهة
-                    runOnUiThread(new Runnable() { public void run() { try { recreate(); } catch (Exception e) {} } });
-                    return true;
-                }
-            });
-        } catch (Throwable t) {}
     }
 }
 """ % PKG)
-print('battery plugin written')
+print('prepared successfully')
