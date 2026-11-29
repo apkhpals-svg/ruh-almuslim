@@ -793,7 +793,10 @@ nav.tabs a .emo{display:none}
 .rl canvas{max-width:100%;max-height:62vh;border-radius:16px;border:1px solid var(--accent);background:#000;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .rl progress{width:100%;accent-color:var(--accent)}
 .rl video{width:100%;max-height:60vh;border-radius:14px;background:#000}
-.rl .chk{display:flex;align-items:center;gap:10px;min-height:40px}
+.rl .chks{display:flex;flex-direction:column;gap:12px;width:100%}
+.rl label.rlchk{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:48px;line-height:1.5;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);cursor:pointer}
+.rl label.rlchk span{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.rl label.rlchk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--accent)}
 .rlg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .rlsc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);color:var(--fg);font:inherit;font-size:.74rem;cursor:pointer}
 .rlsc[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
@@ -3718,8 +3721,8 @@ var RLR = [
   { id: 'mhr', n: 'ماهر المعيقلي', ea: 'MaherAlMuaiqly128kbps' },
   { id: 'shr', n: 'سعود الشريم', ea: 'Saood_ash-Shuraym_128kbps' },
   { id: 'hsr', n: 'محمود خليل الحصري', ea: 'Husary_128kbps' },
-  { id: 'mnh', n: 'محمد صديق المنشاوي (مرتّل)', ea: 'Minshawy_Murattal_128kbps' },
-  { id: 'abd', n: 'عبد الباسط عبد الصمد (مرتّل)', ea: 'Abdul_Basit_Murattal_192kbps' },
+  { id: 'mnh', n: 'محمد صديق المنشاوي • مرتّل', ea: 'Minshawy_Murattal_128kbps' },
+  { id: 'abd', n: 'عبد الباسط عبد الصمد • مرتّل', ea: 'Abdul_Basit_Murattal_192kbps' },
   { id: 'sds', n: 'عبد الرحمن السديس', ea: 'Abdurrahmaan_As-Sudais_192kbps' },
   { id: 'hdf', n: 'علي الحذيفي', ea: 'Hudhaify_128kbps' },
   { id: 'gmd', n: 'سعد الغامدي', ea: 'Ghamadi_40kbps' },
@@ -3731,10 +3734,10 @@ var RLR = [
   { id: 'jhn', n: 'عبد الله الجهني', ea: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps' },
   { id: 'ayb', n: 'محمد أيوب', ea: 'Muhammad_Ayyoub_128kbps' },
   { id: 'jbr', n: 'محمد جبريل', ea: 'Muhammad_Jibreel_128kbps' },
-  { id: 'snd', n: 'أيمن سويد (مرتّل)', ea: 'Ayman_Sowaid_64kbps' },
-  { id: 'hsm', n: 'الحصري (مجوّد)', ea: 'Husary_Mujawwad_128kbps' },
-  { id: 'mnm', n: 'المنشاوي (مجوّد)', ea: 'Minshawy_Mujawwad_192kbps' },
-  { id: 'abm', n: 'عبد الباسط (مجوّد)', ea: 'Abdul_Basit_Mujawwad_128kbps' }
+  { id: 'snd', n: 'أيمن سويد • مرتّل', ea: 'Ayman_Sowaid_64kbps' },
+  { id: 'hsm', n: 'الحصري • مجوّد', ea: 'Husary_Mujawwad_128kbps' },
+  { id: 'mnm', n: 'المنشاوي • مجوّد', ea: 'Minshawy_Mujawwad_192kbps' },
+  { id: 'abm', n: 'عبد الباسط • مجوّد', ea: 'Abdul_Basit_Mujawwad_128kbps' }
 ];
 /* ---------- خلفيات الاستوديو الجاهزة: مرسومة برمجيًا بالكامل (أصلية للتطبيق، لا حقوق نشر لأحد عليها) ---------- */
 function rnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -3857,7 +3860,7 @@ function rlBg(ctx, W, H, t) {
 }
 function rlFrame(ctx, W, H, it, t, tIn, tOut) {   // it: {a, text, taf, dur}  — t: الزمن العام، tIn: منذ بداية الآية، tOut: المتبقي منها
   rlBg(ctx, W, H, t);
-  var k = W / 720, gold = '#D4AF37', dur = it.dur || 6, prog = Math.max(0, Math.min(0.999, tIn / dur)), outF = Math.max(0, Math.min(1, (tOut == null ? 9 : tOut) / 0.4));
+  var k = W / 720, gold = '#D4AF37', dur = it.dur || 6, prog = Math.max(0, Math.min(0.999, tIn / dur)), outF = Math.max(0, Math.min(1, (tOut == null ? 9 : tOut) / 0.3));
   ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   var top = H * 0.05;
   if (RLS.shS) {
@@ -3877,7 +3880,7 @@ function rlFrame(ctx, W, H, it, t, tIn, tOut) {   // it: {a, text, taf, dur}  �
   }
   var lpp = Math.max(1, Math.floor(areaH / lh)), pages = Math.ceil(lines.length / lpp), pg = Math.min(pages - 1, Math.floor(prog * pages)), pT = tIn - pg * dur / pages;
   var fade = Math.max(0, Math.min(1, pT / 0.4)) * (pg === pages - 1 ? outF : 1), vis = lines.slice(pg * lpp, pg * lpp + lpp);
-  if (pg === pages - 1 && RLS.shN) { vis = vis.slice(); vis.push('﴿' + ar(it.a) + '﴾'); }
+  if (pg === pages - 1 && RLS.shN) { vis = vis.slice(); vis.push('• ' + ar(it.a) + ' •'); }
   var bh = vis.length * lh, sy = ayTop + (areaH - bh) / 2 + lh / 2;
   if (RLS.bg !== 'black') { ctx.globalAlpha = 0.9 * fade; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); var px = W * 0.06, pw = W * 0.88, ph = Math.min(areaH, bh + 30 * k), py = ayTop + (areaH - ph) / 2; if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, 24 * k); else ctx.rect(px, py, pw, ph); ctx.fill(); }
   ctx.globalAlpha = fade; ctx.fillStyle = RLS.color; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 12 * k;
@@ -3969,13 +3972,13 @@ function rlExport() {
   chain.then(function () {
     var p = Promise.resolve();
     for (var a = RLS.from; a <= RLS.to; a++) (function (a) {
-      p = p.then(function () { rlSt('جارٍ تحميل التلاوة: الآية ' + ar(a) + ' (' + ar(a - RLS.from + 1) + ' من ' + ar(cnt) + ')', (a - RLS.from) / cnt); return rlFetchBuf(AC2, RLS.s, a); }).then(function (buf) { var it = rlItem(a); it.buf = buf; items.push(it); });
+      p = p.then(function () { rlSt('جارٍ تحميل التلاوة: الآية ' + ar(a) + ' • ' + ar(a - RLS.from + 1) + ' من ' + ar(cnt), (a - RLS.from) / cnt); return rlFetchBuf(AC2, RLS.s, a); }).then(function (buf) { var it = rlItem(a); it.buf = buf; items.push(it); });
     })(a);
     return p;
   }).then(function () {
     RLS.total = 30; var dm = rlDims(), W = dm[0], H = dm[1], cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var ctx = cv.getContext('2d'), st = 0.6;
-    items.forEach(function (it) { it.start = st; it.end = st + it.buf.duration + 0.35; it.dur = it.buf.duration + 0.4; st += it.buf.duration + 0.5; }); total = st + 0.4; RLS.total = total;
+    items.forEach(function (it) { it.start = st; it.end = st + it.buf.duration; it.dur = it.buf.duration; st += it.buf.duration; }); total = st + 0.4; RLS.total = total;
     var fl = [];
     try { fl.push(document.fonts.load('40px "KFGQPC Uthmanic Script HAFS"')); fl.push(document.fonts.load('700 40px Tajawal')); } catch (e) {}
     return Promise.all(fl).catch(function () {}).then(function () {
@@ -4003,7 +4006,7 @@ function rlExport() {
         var t = AC2.currentTime - t0, cur = items[0];
         for (var j = 0; j < items.length; j++) if (t >= items[j].start) cur = items[j];
         rlFrame(ctx, W, H, cur, t, Math.max(0, t - cur.start), cur.end - t);
-        rlSt('جارٍ تسجيل الفيديو… أبقِ الشاشة مفتوحة (' + rlFmt(Math.min(Math.round(t), Math.round(total))) + ' من ' + rlFmt(Math.round(total)) + ')', Math.min(1, t / total));
+        rlSt('جارٍ تسجيل الفيديو… أبقِ الشاشة مفتوحة • ' + rlFmt(Math.min(Math.round(t), Math.round(total))) + ' من ' + rlFmt(Math.round(total)), Math.min(1, t / total));
         if (t >= total && rec.state !== 'inactive') { clearInterval(timer); rec.stop(); }
       }
       draw(); timer = setInterval(draw, 33);
@@ -4014,13 +4017,25 @@ function rlOutHtml(box) {
   var o = RLS.out; if (!o) { box.innerHTML = ''; return; }
   box.innerHTML = '<video controls playsinline src="' + o.url + '"></video><div class="row"><button class="btn primary" type="button" data-act="rlsave">حفظ في الهاتف</button><button class="btn" type="button" data-act="rlshare">مشاركة</button></div>';
 }
-var RLP = { a: null, tm: 0 };
-function rlPreviewAudio() {
-  if (RLP.a) { try { RLP.a.pause(); } catch (e) {} RLP.a = null; var b0 = document.getElementById('rlpv'); if (b0) b0.textContent = 'استمع للمعاينة'; return; }
-  var urls = rlUrls(RLS.s, RLS.from), i = 0, au = new Audio(), b = document.getElementById('rlpv');
-  au.onerror = function () { if (i < urls.length) au.src = urls[i++]; else { RLP.a = null; if (b) b.textContent = 'استمع للمعاينة'; rlSt('تعذّر تشغيل التلاوة. تحقق من الإنترنت.', null); } };
-  au.onended = function () { RLP.a = null; var e = document.getElementById('rlpv'); if (e) e.textContent = 'استمع للمعاينة'; };
-  RLP.a = au; au.src = urls[i++]; au.play().catch(function () {}); if (b) b.textContent = 'إيقاف المعاينة';
+var RLP = { on: false, els: [], cur: 0 };
+function rlPvBtn(on) { var b = document.getElementById('rlpv'); if (b) b.textContent = on ? 'إيقاف المعاينة' : 'استمع للمعاينة'; }
+function rlPreviewStop() { RLP.on = false; RLP.els.forEach(function (a) { try { a.pause(); a.onended = null; a.onerror = null; a.removeAttribute('src'); a.load(); } catch (e) {} }); RLP.els = []; rlPvBtn(false); }
+function rlPreviewAudio() {   // تلاوة متصلة: عنصران صوتيان بالتناوب، الثاني يُحمَّل مسبقًا ويبدأ فور انتهاء الأول
+  if (RLP.on) { rlPreviewStop(); return; }
+  var A = new Audio(), B = new Audio(), els = [A, B], from = RLS.from, to = RLS.to;
+  RLP.on = true; RLP.els = els; rlPvBtn(true);
+  els.forEach(function (a) { a.preload = 'auto'; });
+  function load(el, a) { var u = rlUrls(RLS.s, a)[0]; el.dataset.a = a; el.src = u; el.load(); }
+  function play(idx, a) {
+    if (!RLP.on) return; var el = els[idx], nx = els[1 - idx];
+    if (a > to) { rlPreviewStop(); RLS.pg = 0; return; }
+    RLS.pg = a - from; el.onended = function () { play(1 - idx, a + 1); };
+    el.onerror = function () { rlPreviewStop(); rlSt('تعذّر تشغيل التلاوة. تحقق من الإنترنت.', null); };
+    var go = el.play(); if (go && go.catch) go.catch(function () {});
+    if (a + 1 <= to) load(nx, a + 1);   // تحميل الآية التالية في الخلفية فور بدء الحالية
+  }
+  load(A, from); A.oncanplay = function () { A.oncanplay = null; play(0, from); };
+  A.onerror = function () { rlPreviewStop(); rlSt('تعذّر تشغيل التلاوة. تحقق من الإنترنت.', null); };
 }
 function viewReels() {
   var R = RLS, cnt = rlCount(R.s); if (R.to > cnt) R.to = cnt; if (R.from > R.to) R.from = R.to;
@@ -4036,15 +4051,16 @@ function viewReels() {
       '<p class="meta">' + (R.bg === 'nature' ? 'مشاهد طبيعية متحركة هادئة.' : 'مشاهد إسلامية بحركة تقريب بطيئة وناعمة (Ken Burns).') + ' مرسومة داخل التطبيق نفسه، فلا حقوق نشر لأحد عليها.</p>';
   }
   if (R.bg !== 'black') h += '<label class="fld">درجة تعتيم الخلفية: <span id="rldv">' + ar(R.dim) + '٪</span><input type="range" id="rldim" min="0" max="90" value="' + R.dim + '"></label>';
-  if (R.bg === 'media') h += '<label class="fld">صورة أو فيديو من جهازك<input type="file" id="rlfile" accept="image/*,video/*"></label><p class="meta">الصورة تتحرك بتقريب ناعم، والفيديو يُدمج كما هو. تأكد أن ما تختاره من جهازك لا يخالف حقوق أحد.</p>';
+  if (R.bg === 'media') h += '<label class="fld">صورة أو فيديو من جهازك<input type="file" id="rlfile" accept="image/*,video/*"></label><label class="fld">أو الصق رابطًا مباشرًا لصورة أو فيديو (.jpg .png .mp4 .webm)<input type="url" id="rlurl" placeholder="https://" dir="ltr"></label><button class="btn" type="button" data-act="rlurlgo">استخدام الرابط</button><p class="meta" id="rlurlst"></p><p class="meta">الصورة تتحرك بتقريب ناعم، والفيديو يُدمج كما هو. تأكد أن ما تختاره من جهازك لا يخالف حقوق أحد.</p>';
   h += '</div>';
   h += '<div class="card stack"><b>النص</b><label class="fld">حجم الخط: <span id="rlfv">' + ar(R.fs) + '٪</span><input type="range" id="rlfs" min="60" max="140" value="' + R.fs + '"></label>' +
     '<div class="row"><span>لون الآية</span><input type="color" id="rlcol" value="' + R.color + '"></div>' +
-    '<label class="chk"><input type="checkbox" id="rlshS"' + (R.shS ? ' checked' : '') + '> إظهار اسم السورة</label>' +
-    '<label class="chk"><input type="checkbox" id="rlshN"' + (R.shN ? ' checked' : '') + '> إظهار رقم الآية</label>' +
-    '<label class="chk"><input type="checkbox" id="rlshSig"' + (R.shSig ? ' checked' : '') + '> توقيع خفيف «تطبيق روح المسلم»</label>' +
-    '<label class="chk"><input type="checkbox" id="rlshR"' + (R.shR ? ' checked' : '') + '> إظهار اسم القارئ</label>' +
-    '<label class="chk"><input type="checkbox" id="rltaf"' + (R.taf ? ' checked' : '') + '> إظهار التفسير الميسر أسفل الآية (يحتاج إنترنت)</label></div>';
+    '<div class="chks">' +
+    '<label class="rlchk"><span>إظهار اسم السورة</span><input type="checkbox" id="rlshS"' + (R.shS ? ' checked' : '') + '></label>' +
+    '<label class="rlchk"><span>إظهار رقم الآية</span><input type="checkbox" id="rlshN"' + (R.shN ? ' checked' : '') + '></label>' +
+    '<label class="rlchk"><span>إظهار التفسير الميسر أسفل الآية • يحتاج إنترنت</span><input type="checkbox" id="rltaf"' + (R.taf ? ' checked' : '') + '></label>' +
+    '<label class="rlchk"><span>إظهار اسم القارئ</span><input type="checkbox" id="rlshR"' + (R.shR ? ' checked' : '') + '></label>' +
+    '<label class="rlchk"><span>إظهار توقيع خفيف باسم روح المسلم</span><input type="checkbox" id="rlshSig"' + (R.shSig ? ' checked' : '') + '></label>' + '</div></div>';
   h += '<div class="card stack"><b>المقاس والدقة</b><div class="seg" role="group"><button type="button" data-act="rlfmt" data-v="v" aria-pressed="' + (R.fmt === 'v') + '">طولي ٩:١٦</button><button type="button" data-act="rlfmt" data-v="s" aria-pressed="' + (R.fmt === 's') + '">مربع ١:١</button></div>' +
     '<div class="seg" role="group"><button type="button" data-act="rlres" data-v="720" aria-pressed="' + (R.res === 720) + '">٧٢٠p</button><button type="button" data-act="rlres" data-v="1080" aria-pressed="' + (R.res === 1080) + '">١٠٨٠p</button></div></div>';
   h += '<div class="card stack"><b>المعاينة</b><div class="pv"><canvas id="rlcv" width="360" height="640"></canvas></div>' +
@@ -4068,6 +4084,14 @@ document.addEventListener('click', function (e) {
   else if (a === 'rlsc') { RLS.sc = v; render(true); }
   else if (a === 'rlfmt') { RLS.fmt = v; render(true); }
   else if (a === 'rlres') { RLS.res = +v; render(true); }
+  else if (a === 'rlurlgo') {
+    var u = (document.getElementById('rlurl') || {}).value || '', st = document.getElementById('rlurlst'); u = u.trim(); if (!/^https:\/\//i.test(u)) { if (st) st.textContent = 'أدخل رابطًا مباشرًا يبدأ بـ https://'; return; }
+    var isV = /\.(mp4|webm|ogv|mov)(\?|$)/i.test(u), m = isV ? document.createElement('video') : new Image();
+    m.crossOrigin = 'anonymous'; if (isV) { m.muted = true; m.loop = true; m.playsInline = true; }
+    m.onerror = function () { if (st) st.textContent = 'تعذّر تحميل الرابط، أو أن موقعه لا يسمح باستخدامه داخل التطبيق (CORS). جرّب رابطًا من ويكيميديا كومنز أو ارفع الملف من جهازك.'; };
+    var ok = function () { RLS.media = m; RLS.mkind = isV ? 'v' : 'i'; if (isV) m.play().catch(function () {}); if (st) st.textContent = 'تم تحميل الخلفية من الرابط.'; };
+    if (isV) { m.onloadeddata = ok; m.src = u; } else { m.onload = ok; m.src = u; }
+  }
   else if (a === 'rlgo') rlExport();
   else if (a === 'rlsave') rlSave(false);
   else if (a === 'rlshare') rlSave(true);
@@ -4088,7 +4112,7 @@ document.addEventListener('input', function (e) {
 document.addEventListener('change', function (e) {
   var el = e.target, id = el.id;
   if (id === 'rls') { RLS.s = +el.value; RLS.from = 1; RLS.to = Math.min(rlCount(RLS.s), 7); RLS.pg = 0; rlTafLoad(); setTimeout(function () { render(true); }, 0); }
-  else if (id === 'rlr') { RLS.rec = el.value; if (RLP.a) rlPreviewAudio(); }
+  else if (id === 'rlr') { RLS.rec = el.value; if (RLP.on) rlPreviewStop(); }
   else if (id === 'rlf' || id === 'rlt') setTimeout(function () { render(true); }, 0);
   else if (id === 'rlshS') RLS.shS = el.checked ? 1 : 0;
   else if (id === 'rlshN') RLS.shN = el.checked ? 1 : 0;
