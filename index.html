@@ -848,10 +848,11 @@ window.RPWA = (function () {
     i.onclick = function () { if (dip) { dip.prompt(); dip = null; ui(); } };
     d.onclick = download;
     var qd = $('pwaqd'), qs = $('pwaqs'), qp = $('pwaqp');
-    function qui(fin) { if (!qd) return; qd.textContent = QDL.busy ? 'إيقاف التحميل' : 'تحميل صفحات المصحف للعمل بدون إنترنت'; qp.hidden = !QDL.busy; qp.value = QDL.cnt;
-      if (QDL.busy) { qs.textContent = 'جارٍ التحميل: ' + ar(QDL.cnt) + ' من ٦٠٤ صفحة. أبقِ التطبيق مفتوحًا.'; return; }
-      qSavedCount().then(function (n) { qs.textContent = 'صفحات المصحف المحفوظة للقراءة بدون إنترنت وبدون انتظار: ' + ar(n) + ' من ٦٠٤' + (fin && QDL.fails ? '. تعذّر ' + ar(QDL.fails) + ' صفحة، أعد المحاولة.' : ''); }); }
-    qd.onclick = function () { qDlAll(qui); qui(); };
+    function qui(fin) { var qd = $('pwaqd'), qs = $('pwaqs'), qp = $('pwaqp'); if (!qd || !qs || !qp) return; qd.textContent = QDL.busy ? 'إيقاف التحميل' : 'تحميل صفحات المصحف للعمل بدون إنترنت'; qp.hidden = !QDL.busy; qp.value = QDL.cnt;
+      if (QDL.busy) { qs.textContent = 'جارٍ التحميل: ' + ar(QDL.cnt) + ' من ٦٠٤ صفحة. إن خرجت من التطبيق يتابع التحميل ما أمكن، ويُستأنف تلقائيًا عند فتحه.'; return; }
+      qSavedCount().then(function (n) { var e = $('pwaqs'); if (e && !QDL.busy) e.textContent = 'صفحات المصحف المحفوظة للقراءة بدون إنترنت وبدون انتظار: ' + ar(n) + ' من ٦٠٤' + (fin && QDL.fails ? '. تعذّر ' + ar(QDL.fails) + ' صفحة، أعد المحاولة.' : ''); }); }
+    window.__qui = qui;
+    qd.onclick = function () { try { localStorage.setItem('ruh-qdl-want', QDL.busy ? '' : '1'); } catch (e) {} qDlAll(function (f) { window.__qui && window.__qui(f); }); qui(); };
     qui();
     u.onclick = function () { u.textContent = 'جارٍ التحقق…'; (reg ? reg.update() : Promise.resolve()).then(function () { u.textContent = 'أنت على آخر إصدار'; setTimeout(function () { u.textContent = 'التحقق من التحديثات'; }, 2500); }, function () { u.textContent = 'التحقق من التحديثات'; }); };
     ui();
@@ -1857,6 +1858,7 @@ function dayEvents(tt, ms) {   // ms: لجدولة يوم آخر غير اليو
   });
   if (s.duha && s.duha.on && !isNaN(t.sunrise) && !isNaN(t.dhuhr) && !isNaN(t.maghrib)) ev.push({ key: 'du', at: duhaAt(t, s.duha), title: 'صلاة الضحى', body: 'حان وقت صلاة الضحى، ركعتان فأكثر.\nقال رسول الله ﷺ: «وَيُجْزِئُ مِنْ ذَلِكَ رَكْعَتَانِ يَرْكَعُهُمَا مِنَ الضُّحَى». رواه مسلم' });
   if (fri && s.jumuah.on && !isNaN(t.dhuhr)) ev.push({ key: 'jm', at: t.dhuhr - s.jumuah.min * 60000, title: 'يوم الجمعة', body: 'اغتسل وبكّر إلى المسجد، واقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ.' });
+  if (fri && s.jumuah.on && !isNaN(t.dhuhr) && !isNaN(t.asr)) ev.push({ key: 'sj', at: t.dhuhr + Math.round((t.asr - t.dhuhr) / 2), title: 'أكثِر من الصلاة على النبي ﷺ', body: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ\nقال رسول الله ﷺ: «إِنَّ مِنْ أَفْضَلِ أَيَّامِكُمْ يَوْمَ الْجُمُعَةِ، فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ، فَإِنَّ صَلَاتَكُمْ مَعْرُوضَةٌ عَلَيَّ». رواه أبو داود (١٠٤٧)، وصححه الألباني' });
   var fp = ms ? { a: fastInfo(ms, tt.tz), b: fastInfo(ms + FDAY, tt.tz) } : fastPair(tt), f = s.fast;
   if (f.eve && fp.b && FLAB[fp.b.kind] && !isNaN(t.isha)) ev.push({ key: 'fn', at: t.isha, title: 'غدًا ' + flab(fp.b), body: 'انوِ الصيام من الليل، وتسحّر فإن في السحور بركة.' + (fp.b.kind === 'white' ? '\nالأيام البيض هي الثالث عشر والرابع عشر والخامس عشر من كل شهر هجري.' : '') + '\n' + fadlOf(fp.b.kind) });
   if (f.sahurOn && fp.a && FLAB[fp.a.kind] && !isNaN(t.fajr)) ev.push({ key: 'fs', at: t.fajr - f.sahur * 60000, title: 'وقت السحور', body: 'اليوم ' + flab(fp.a) + '. تسحّر وانوِ الصيام.\n' + fadlOf(fp.a.kind) });
@@ -1990,11 +1992,20 @@ function buildSched(DAYS, HRS, CAP) {   // الافتراضي ٣ أيام للـ
     tt = { p: p, tz: tz, key: RL.ymdKey(now + d * FDAY, tz), t: RL.prayerTimes(p.y, p.m, p.d, +s.lat, +s.lng, s.method, +s.asr) };
     dayEvents(tt, noon).forEach(function (ev) { if (ev.at > now - 3600000) out.push({ id: 'd' + tt.key + '-' + ev.key, at: ev.at, title: ev.title, body: ev.body, kind: ev.kind || 'n' }); });
   }
+  (function () {   // لا إشعاران متتاليان: بين أي حدثين خمس دقائق على الأقل، والأذان له الأولوية فلا يُزاح
+    var GAP = 5 * 60000, kept = [], rest = [];
+    out.forEach(function (x) { (x.kind === 'adhan' ? kept : rest).push(x); });
+    rest.sort(function (a, b) { return a.at - b.at; }).forEach(function (x) {
+      for (var k = 0; k < 12 && kept.some(function (y) { return Math.abs(y.at - x.at) < GAP; }); k++) x.at += GAP;
+      kept.push(x);
+    });
+    out = kept;
+  })();
   out.sort(function (a, b) { return a.at - b.at; }); var REM = Math.min(40, CAP >> 2); if (out.length > CAP - REM) out.length = CAP - REM;   // الأساسيات أولًا ثم التذكيرات العامة
   function nearFixed(at) { return out.some(function (x) { return Math.abs(x.at - at) < 10 * 60000; }); }   // لا حدثان متقاربان (صلاة/ذكر/صلاة على النبي)
   function quiet(at) { var q = RL.partsIn(at, tz), m = q.h * 60 + q.mi; return m >= 1410 || m < 240; }   // لا تذكير عام بين ١١:٣٠ ليلًا و٤ فجرًا
   var end = now + HRS * 3600000;
-  [['salawat', 'صلِّ على النبي ﷺ', 0, function () { return pickRand(SAL); }], ['dhikr', 'اذكر الله', 1, function () { return pickRand(DHK.concat(RC.quotes)); }]].forEach(function (g) {
+  [['salawat', 'صلِّ على النبي ﷺ', 0, function () { return pickRand(SAL) + '\nقال رسول الله ﷺ: «مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا». رواه مسلم'; }], ['dhikr', 'اذكر الله', 1, function () { return pickRand(DHK.concat(RC.quotes)); }]].forEach(function (g) {
     var c = s[g[0]]; if (!c || !c.on || !(c.min >= 5)) return;
     var nRem = 0, step = c.min * 60000, off = g[2] ? step / 2 : 0, at = Math.ceil((now - off) / step) * step + off;
     if (at <= now + 20000) at += step;
@@ -2415,8 +2426,12 @@ function qDlAll(onTick) {   // يحمّل كل ٦٠٤ صفحة ويحفظها م
     var n = ++i, ctl = window.AbortController ? new AbortController() : { signal: undefined };
     return qProduce(n, true, ctl).then(function (r) { if (r) { try { URL.revokeObjectURL(r.src); } catch (e) {} } else QDL.fails++; }, function () { QDL.fails++; }).then(function () { QDL.cnt++; onTick && onTick(); return worker(); });
   }
-  return Promise.all([worker(), worker(), worker()]).then(function () { QDL.busy = false; onTick && onTick(true); });
+  return Promise.all([worker(), worker(), worker()]).then(function () { QDL.busy = false; try { if (!QDL.stop) localStorage.setItem('ruh-qdl-want', ''); } catch (e) {} onTick && onTick(true); });
 }
+setInterval(function () { try { if (QDL.busy && window.__qui) window.__qui(); } catch (e) {} }, 600);   // يحدّث الشريط مباشرة حتى لو أُعيد رسم الصفحة
+function qDlResume() { try { if (localStorage.getItem('ruh-qdl-want') === '1' && !QDL.busy && /^https?:$/.test(location.protocol)) qDlAll(function (f) { if (f) { try { if (!QDL.stop) localStorage.setItem('ruh-qdl-want', ''); } catch (e) {} } window.__qui && window.__qui(f); }); } catch (e) {} }
+document.addEventListener('visibilitychange', function () { if (!document.hidden) qDlResume(); });
+setTimeout(qDlResume, 5000);
 window.QDL = QDL; window.qDlAll = qDlAll; window.qSavedCount = qSavedCount;
 function qImgSrcs(n) {   // الترتيب: مسار الصفحة النسبي (NFC ثم NFD)، raw.githubusercontent (NFC ثم NFD)، jsDelivr (NFC ثم NFD). رقم الملف = الصفحة + 4
   var nm = 'مصحف المدينة الكبير الأزرق_' + (n + 4) + '.jpg', out = [];
