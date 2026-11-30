@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script>try{var __k=localStorage.getItem('ruh-skin');if(__k)document.documentElement.setAttribute('data-skin',__k)}catch(e){}</script>
+<script>try{var __k=localStorage.getItem('ruh-skin');if(__k)document.documentElement.setAttribute('data-skin',__k);var __t=localStorage.getItem('ruh-theme');if(__t==='light'||__t==='dark')document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>روح المسلم</title>
@@ -801,6 +801,60 @@ nav.tabs a .emo{display:none}
 .rlsc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);color:var(--fg);font:inherit;font-size:.74rem;cursor:pointer}
 .rlsc[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .rlsc canvas{width:100%;height:auto;border-radius:8px;display:block}
+
+/* ===== قارئ الأذكار: بطاقة مدمجة تظهر كاملة، عدّ بلا وميض ===== */
+.zr .dk{padding:30px 14px 12px;margin:8px 4px 2px;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:none;animation:none}
+.zr .dk.dkl{padding-top:24px}
+.zr .dk.dkl .dua{font-size:17px;line-height:1.5;margin:0}
+.zr .dk.dkl .qtext{font-size:20px;line-height:1.85;padding:4px 6px;margin:2px 0 0}
+.zr .dk.dkl .qlab{margin:0 0 3px;font-size:12px}
+.zr .dk.dkl .zbtn{width:76px;height:76px;margin-top:6px}.zr .dk.dkl .zbtn b{font-size:34px}
+.zr .dk.dkl .zhint{min-height:1.6em;margin-top:0}
+#main .zr>*{animation:none}
+#main .zr>.dk.zanim{animation:zin .3s ease}
+@keyframes zin{from{opacity:.25}to{opacity:1}}
+.zr .dk .heading{font-size:15px;margin:0 0 4px}
+.zr .dk .dua{font-size:23px;line-height:1.75;margin:2px 0}
+.zr .dk .dua.sm{font-size:20px;line-height:1.75}
+.zr .dk .qtext{font-size:23px;line-height:2.05;padding:8px 8px;margin:6px 0 2px}
+.zr .dk .qv{line-height:2.05}
+.zr .dk .srcd{margin-top:6px}.zr .dk .srcd summary{font-size:13px;padding:4px 0}
+.zr .dk .note{margin:6px 0 0;font-size:13px;line-height:1.7}
+.zr .zbtn{width:104px;height:104px;margin:10px auto 0;cursor:pointer}
+.zr .zbtn:active .zin{transform:none}
+.zr .zbtn b{display:block;font-size:46px;line-height:1;font-weight:800;color:var(--fg);transition:transform .09s ease}
+.zr .zbtn b.pop{transform:scale(1.14)}
+.zr .zhint{margin-top:4px;min-height:2.6em;font-size:13px;line-height:1.5;display:flex;align-items:center;justify-content:center}
+:root{--card:var(--surface);--text:var(--fg);--border:var(--line)}
+/* ===== الوضع النهاري الكامل: البطاقات الداكنة تصبح فاتحة ===== */
+:root[data-theme="light"] .card.next{background:linear-gradient(160deg,#FFF8E1,#E8F3EA);color:#1d3b30;border:1px solid rgba(160,120,20,.55);box-shadow:0 8px 22px rgba(120,90,20,.15)}
+:root[data-theme="light"] .card.next .label{color:#51645a}
+:root[data-theme="light"] .card.next .pname{background:none;-webkit-text-fill-color:#7A5A10;color:#7A5A10;filter:none}
+:root[data-theme="light"] .card.next .cd{background:#fff;color:#7A5A10;border-color:rgba(160,120,20,.55);box-shadow:none}
+:root[data-theme="light"] .asma-hero{background:linear-gradient(160deg,#FFF8E1,#F4ECD2);color:#2a2108;border-color:#B8902A;box-shadow:0 8px 22px rgba(120,90,20,.15)}
+:root[data-theme="light"] .asma-hero h2{background:linear-gradient(90deg,#8A6416,#B8902A 50%,#7A5A10);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .asma-hero .ah-n,:root[data-theme="light"] .asma-hero .ah-s,:root[data-theme="light"] .asma-hero .ah-star{color:#7A5A10}.asma-hero .ah-h{color:#3a2d0d}
+:root[data-theme="light"] .skm .skb{background:var(--surface)}
+:root[data-theme="light"] .zr .dk .dua{color:var(--fg)}
+:root[data-theme="light"][data-skin="rawda"]{--bg:#EDF5EE;--surface:#FFFFFF;--surface2:#E4F0E7;--paper:#FFFFFF;--line:rgba(30,107,74,.28)}
+:root[data-theme="light"][data-skin="haram"]{--bg:#F3F1EC;--surface:#FFFFFF;--surface2:#EAE6DC;--paper:#FFFFFF;--line:rgba(138,100,22,.38)}
+:root[data-theme="light"][data-skin="sky"]{--bg:#EEF1FA;--surface:#FFFFFF;--surface2:#E3E8F6;--paper:#FFFFFF;--line:rgba(28,47,107,.28)}
+:root[data-theme="light"][data-skin="geo"]{--bg:#F6F1E4;--surface:rgba(255,255,255,.92);--surface2:rgba(246,240,224,.95)}
+@media (prefers-color-scheme: light){
+:root:not([data-theme="dark"]) .card.next{background:linear-gradient(160deg,#FFF8E1,#E8F3EA);color:#1d3b30;border:1px solid rgba(160,120,20,.55);box-shadow:0 8px 22px rgba(120,90,20,.15)}
+:root:not([data-theme="dark"]) .card.next .label{color:#51645a}
+:root:not([data-theme="dark"]) .card.next .pname{background:none;-webkit-text-fill-color:#7A5A10;color:#7A5A10;filter:none}
+:root:not([data-theme="dark"]) .card.next .cd{background:#fff;color:#7A5A10;border-color:rgba(160,120,20,.55);box-shadow:none}
+:root:not([data-theme="dark"]) .asma-hero{background:linear-gradient(160deg,#FFF8E1,#F4ECD2);color:#2a2108;border-color:#B8902A;box-shadow:0 8px 22px rgba(120,90,20,.15)}
+:root:not([data-theme="dark"]) .asma-hero h2{background:linear-gradient(90deg,#8A6416,#B8902A 50%,#7A5A10);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root:not([data-theme="dark"]) .asma-hero .ah-n,:root:not([data-theme="dark"]) .asma-hero .ah-s,:root:not([data-theme="dark"]) .asma-hero .ah-star{color:#7A5A10}.asma-hero .ah-h{color:#3a2d0d}
+:root:not([data-theme="dark"]) .skm .skb{background:var(--surface)}
+:root:not([data-theme="dark"]) .zr .dk .dua{color:var(--fg)}
+:root:not([data-theme="dark"])[data-skin="rawda"]{--bg:#EDF5EE;--surface:#FFFFFF;--surface2:#E4F0E7;--paper:#FFFFFF;--line:rgba(30,107,74,.28)}
+:root:not([data-theme="dark"])[data-skin="haram"]{--bg:#F3F1EC;--surface:#FFFFFF;--surface2:#EAE6DC;--paper:#FFFFFF;--line:rgba(138,100,22,.38)}
+:root:not([data-theme="dark"])[data-skin="sky"]{--bg:#EEF1FA;--surface:#FFFFFF;--surface2:#E3E8F6;--paper:#FFFFFF;--line:rgba(28,47,107,.28)}
+:root:not([data-theme="dark"])[data-skin="geo"]{--bg:#F6F1E4;--surface:rgba(255,255,255,.92);--surface2:rgba(246,240,224,.95)}
+}
 </style>
 </head>
 <body>
@@ -1785,7 +1839,7 @@ var FONT_OK = false, ADHAN_URL = '';
 function loadFont(buf) { var ff = new FontFace('RLMadina', buf); return ff.load().then(function (f) { document.fonts.add(f); FONT_OK = true; applyQuranStyle(); }); }
 
 /* ---------- مظهر ---------- */
-function applyTheme() { try { skinApply(); } catch (e) {} var r = document.documentElement; if (S.set.theme === 'light' || S.set.theme === 'dark') r.setAttribute('data-theme', S.set.theme); else r.removeAttribute('data-theme'); }
+function applyTheme() { try { skinApply(); localStorage.setItem('ruh-theme', S.set.theme || 'auto'); } catch (e) {} var r = document.documentElement; if (S.set.theme === 'light' || S.set.theme === 'dark') r.setAttribute('data-theme', S.set.theme); else r.removeAttribute('data-theme'); }
 function applyQuranStyle() {
   var fam = S.set.qfont === 'ruqaa' ? '"Aref Ruqaa","Amiri",serif' : (FONT_OK ? '"RLMadina",' : '') + '"KFGQPC Uthmanic Script HAFS","Amiri Quran","Amiri",serif';
   var r = document.documentElement.style; r.setProperty('--quran-font', fam); r.setProperty('--qsize', S.set.qsize + 'px');
@@ -1808,8 +1862,8 @@ function playAlert(kind) {
 }
 var TQ = [], TCUR = null, TTMR = null, TLAST = 0;
 function sysNotify(title, body, kind, id) {
-  if (NAT) {   // في تطبيق الأندرويد تتولّى الإشعارات المحلية المجدولة العرض؛ نعرض هنا الإشعار التجريبي فقط
-    if (kind === 'test' && NATP === 'granted') NAT.schedule({ notifications: [{ id: natId('t' + Date.now()), title: String(title), body: String(body || ''), schedule: { at: new Date(Date.now() + 1500), allowWhileIdle: true }, channelId: 'ruh5', smallIcon: 'ic_stat_icon', iconColor: '#D4AF37' }] }).catch(function () {});
+  if (NAT) {   // تطبيق الأندرويد: الإشعارات كلها عبر منبّه النظام الأصلي؛ هنا الإشعار التجريبي فقط
+    if (kind === 'test' && NATP === 'granted') natCall('scheduleAlarms', { alarms: [{ at: Date.now() + 1500, title: String(title), body: String(body || '') }], append: true }).catch(function () {});
     return;
   }
   try {
@@ -1928,71 +1982,52 @@ setInterval(tick, 1000);
 
 /* ---------- تطبيق الأندرويد (Capacitor): إشعارات محلية تعمل بدون إنترنت والتطبيق مغلق ---------- */
 var NAT = null, NATP = 'default', NATL = { sig: '', t: 0 };
-try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications) NAT = Capacitor.Plugins.LocalNotifications; } catch (e) {}
-function natId(s) { var x = 7; for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return (Math.abs(x) % 2000000000) + 1; }
-function natAsk() { return NAT.requestPermissions().then(function (p) { NATP = p.display === 'granted' ? 'granted' : 'denied'; window.Notification.permission = NATP; return NATP; }); }
+/* تطبيق الأندرويد الأصلي: لا @capacitor/local-notifications ولا sw.js؛ كل التذكيرات تُرسل إلى ملحق RuhBattery (AlarmManager.setAlarmClock) */
+try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) NAT = { native: 1 }; } catch (e) {}
+function natCall(method, opts) {
+  try { if (window.Capacitor && typeof Capacitor.nativePromise === 'function') return Promise.resolve(Capacitor.nativePromise('RuhBattery', method, opts || {})); } catch (e) {}
+  return Promise.reject(new Error('native unavailable'));
+}
+function natAsk() { return natCall('requestNotif').then(function (r) { NATP = r && r.granted ? 'granted' : 'denied'; window.Notification.permission = NATP; return NATP; }); }
 if (NAT) {
   window.Notification = { permission: 'default', requestPermission: natAsk };   // تجعل واجهة الإعدادات تعمل كما في المتصفح
-  NAT.checkPermissions().then(function (p) { NATP = p.display === 'granted' ? 'granted' : (p.display === 'denied' ? 'denied' : 'default'); window.Notification.permission = NATP; }).catch(function () {});
-}
-function natExactCheck() {
-  try { if (typeof NAT.checkExactNotificationSetting === 'function') return Promise.resolve(NAT.checkExactNotificationSetting()).catch(function () { return null; }); } catch (e) {}
-  return Promise.resolve(null);
+  natCall('notifStatus').then(function (r) { NATP = r && r.granted ? 'granted' : 'default'; window.Notification.permission = NATP; }).catch(function () {});
 }
 function natClear() {   // يمسح الإشعارات المتراكمة في شريط الإشعارات
-  try { if (NAT && typeof NAT.removeAllDeliveredNotifications === 'function') { var p = NAT.removeAllDeliveredNotifications(); if (p && typeof p.catch === 'function') p.catch(function () {}); } } catch (e) {}
+  try { natCall('clearAll').catch(function () {}); } catch (e) {}
 }
 function natResume() {
   if (!NAT) return;
-  try { var n = Date.now(); if (n - (NATL.res || 0) < 3000) return; NATL.res = n; natClear(); natSched(true); } catch (e) {}
+  try { var n = Date.now(); if (n - (NATL.res || 0) < 3000) return; NATL.res = n; natSched(true); } catch (e) {}   // الجدولة تمسح القديم والمتراكم أصلًا
 }
 function natSched(force) {
   if (!NAT) return;
   try { natSched0(force); } catch (e) { NATL.busy = 0; }
 }
 var NAT_SETKEYS = function () { var x = S.set; return [x.alerts, x.fast, x.salawat, x.dhikr, x.fajrEarly, x.jumuah, x.mAdhkar, x.eAdhkar, x.adk, x.kahf, x.duha, x.wird, x.city, x.method, x.asr, x.lat, x.lng]; };
-function natExactAsk() {   // تنبيه واضح مرة واحدة فقط لتفعيل «السماح بضبط المنبهات والتذكيرات»
-  try { if (localStorage.getItem('ruh-exact-asked') === '1' || document.getElementById('exov')) return; localStorage.setItem('ruh-exact-asked', '1'); } catch (e) { return; }
-  var o = document.createElement('div'); o.className = 'updov'; o.id = 'exov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
-  o.innerHTML = '<div class="updbox"><div class="ico">⏰</div><h3>تفعيل المنبّهات الدقيقة</h3><p>لتصل الأذان والأذكار في وقتها بالثانية والتطبيق مغلق وبلا إنترنت، فعّل خيار «السماح بضبط المنبهات والتذكيرات» لروح المسلم في الشاشة التالية. تفعله مرة واحدة فقط.</p><div class="row2"><button class="go" type="button" id="exgo">فتح الإعدادات</button><button type="button" id="exlater">لاحقاً</button></div></div>';
-  document.body.appendChild(o);
-  document.getElementById('exlater').onclick = function () { o.remove(); };
-  document.getElementById('exgo').onclick = function () { o.remove(); try { if (typeof NAT.changeExactNotificationSetting === 'function') Promise.resolve(NAT.changeExactNotificationSetting()).catch(function () {}); } catch (e) {} };
-}
 function natSched0(force) {
   if (NATL.busy && Date.now() - NATL.busy < 60000) return;
   NATL.busy = Date.now();
   var done = function () { NATL.busy = 0; };
-  NAT.checkPermissions().then(function (p) { return p.display === 'prompt' || p.display === 'prompt-with-rationale' ? NAT.requestPermissions() : p; }).then(function (p) {
-    NATP = p.display === 'granted' ? 'granted' : 'denied'; window.Notification.permission = NATP; try { natStatusFill(); } catch (e) {}
+  natCall('notifStatus').then(function (p) { return p && p.granted ? p : natCall('requestNotif'); }).then(function (p) {
+    NATP = p && p.granted ? 'granted' : 'denied'; window.Notification.permission = NATP; try { natStatusFill(); } catch (e) {}
     if (NATP !== 'granted') return;
-    // ٤) فحص صلاحية المنبّهات الدقيقة (أندرويد ١٢+)
-    var exChk = natExactCheck();
-    return exChk.then(function (r) {
-      var exact = !!r && r.exact_alarm === 'granted';   // لا نستعمل allowWhileIdle إلا إذا كانت المنبّهات الدقيقة مفعّلة فعلًا
-      try { if (exact) localStorage.removeItem('ruh-exact-asked'); else if (r) natExactAsk(); } catch (e) {}
-      // ٢) لا نعيد الجدولة إلا إذا تغيّر اليوم أو الإعدادات أو حالة المنبّهات الدقيقة
-      var day = RL.ymdKey(Date.now(), S.set.tz || devTz()), sig = JSON.stringify([NAT_SETKEYS(), day, exact]), last = '';
-      try { last = localStorage.getItem('ruh-sched-sig') || ''; } catch (e) {}
-      return NAT.getPending().then(function (pd) {
-        var pend = (pd && pd.notifications) || [];
-        if (!force && last === sig && pend.length >= 5) return;   // الجدول سليم وموجود
-        return Promise.resolve().then(function () { try { return NAT.createChannel({ id: 'ruh5', name: 'تذكيرات روح المسلم', description: 'الأذان والأذكار والصيام', importance: 5, visibility: 1, vibration: true, lights: true }); } catch (e) { return null; } }).catch(function () {})
-          .then(function () { return pend.length ? NAT.cancel({ notifications: pend.map(function (x) { return { id: x.id }; }) }) : null; })   // مسح القديم كله قبل الجديد
-          .then(function () {
-            var seen = {}, items = [], list = buildSched(2, 48, 30);   // ٤٨ ساعة قادمة فقط وبحد أقصى ٣٠ إشعارًا
-            for (var i = 0; i < list.length; i++) {
-              var ev = list[i], scheduleDate = new Date(ev.at);
-              if (scheduleDate.getTime() <= Date.now() + 20000) continue;   // لا نمرّر إلا المستقبل القادم (بعد ٢٠ ثانية)
-              var id = natId(ev.id + '@' + ev.at + '#5'); if (seen[id]) continue; seen[id] = 1;
-              items.push({ id: id, title: ev.title, body: ev.body, largeBody: ev.body, schedule: exact ? { at: scheduleDate, allowWhileIdle: true } : { at: scheduleDate }, channelId: 'ruh5', smallIcon: 'ic_stat_icon', iconColor: '#D4AF37', extra: { kind: ev.kind } });
-            }
-            items = items.slice(0, 30);   // أقل بكثير من حد ٥٠٠ منبّه في أندرويد
-            var ch = Promise.resolve(); for (var q = 0; q < items.length; q += 40) (function (part) { ch = ch.then(function () { return NAT.schedule({ notifications: part }); }); })(items.slice(q, q + 40));
-            return ch;
-          })
-          .then(function () { try { localStorage.setItem('ruh-sched-sig', sig); } catch (e) {} });
-      });
+    // لا نعيد الجدولة إلا إذا تغيّر اليوم أو الإعدادات، أو فُقد الجدول، أو طُلب ذلك صراحة
+    var day = RL.ymdKey(Date.now(), S.set.tz || devTz()), sig = JSON.stringify([NAT_SETKEYS(), day]), last = '';
+    try { last = localStorage.getItem('ruh-sched-sig') || ''; } catch (e) {}
+    return natCall('pending').catch(function () { return { count: 0 }; }).then(function (pd) {
+      if (!force && last === sig && pd && pd.count >= 5) return;   // الجدول سليم وموجود
+      var now = Date.now(), seen = {}, alarms = [], list = buildSched(2, 48, 35);   // ٤٨ ساعة قادمة فقط وبحد أقصى ٣٥ إشعارًا
+      for (var i = 0; i < list.length; i++) {
+        var ev = list[i], at = +ev.at, title = String(ev.title || '').trim(), body = String(ev.body || '').trim();
+        if (!(at > now + 20000) || at > now + 48 * 3600000) continue;   // المستقبل القريب فقط
+        if (!title || !body) continue;                                   // لا إشعار فارغ أبدًا
+        var k = at + '|' + title; if (seen[k]) continue; seen[k] = 1;
+        alarms.push({ at: at, title: title, body: body });
+      }
+      alarms.sort(function (a, b) { return a.at - b.at; });
+      alarms = alarms.slice(0, 35);
+      return natCall('scheduleAlarms', { alarms: alarms }).then(function () { try { localStorage.setItem('ruh-sched-sig', sig); } catch (e) {} });
     });
   }).then(done, function () { done(); });
 }
@@ -2067,18 +2102,7 @@ function buildSched(DAYS, HRS, CAP) {   // الافتراضي ٣ أيام للـ
 }
 function pushSched(force) {
   if (NAT) { if (!document.hidden) natSched(force); return; }   // تطبيق الأندرويد: لا شيء يُرسل إلى sw.js إطلاقًا
-  try {
-    if (!('serviceWorker' in navigator) || !('Notification' in window) || Notification.permission !== 'granted') return;
-    var sig = JSON.stringify([S.set.alerts, S.set.fast, S.set.salawat, S.set.dhikr, S.set.fajrEarly, S.set.jumuah, S.set.mAdhkar, S.set.eAdhkar, S.set.adk, S.set.kahf, S.set.duha, S.set.wird, S.set.city, S.set.method, S.set.asr, S.set.lat, S.set.lng, Math.floor(Date.now() / 21600000)]);
-    if (!force && sig === SCH.last) return;
-    SCH.last = sig;
-    var ev = buildSched();
-    navigator.serviceWorker.ready.then(function (r) {
-      var w = r.active; if (w) w.postMessage({ type: 'sched', events: ev });
-      if (r.periodicSync) r.periodicSync.register('ruh-sched', { minInterval: 15 * 60 * 1000 }).catch(function () {});
-      if (r.sync) r.sync.register('ruh-sched').catch(function () {});
-    });
-  } catch (e) {}
+  // في المتصفح لا يُرسل الجدول إلى sw.js بعد الآن: الـ Service Worker مخصّص لتخزين الملفات فقط، والتذكيرات الخلفية مهمّة تطبيق الأندرويد الأصلي
 }
 setTimeout(function () { try { if (NAT) natClear(); pushSched(true); } catch (e) {} }, NAT ? 4000 : 3000);   // بعد اكتمال الواجهة، لا أثناء الإقلاع
 setInterval(function () { pushSched(false); }, 10 * 60 * 1000);
@@ -2150,8 +2174,20 @@ function zItem(list, it, i) {
     '<button class="cnt tnum' + (done ? ' done' : '') + '" data-act="zc" data-key="' + key + '" data-n="' + n + '" aria-label="عدّاد الذكر">' + (done ? svg('check', 'ck') : ar(c) + '/' + ar(n)) + '</button></div></article>';
 }
 function zSummary(list, items) { var d = 0; items.forEach(function (it, i) { if (zcGet(list + ':' + i) >= (it.n || 1)) d++; }); return { d: d, n: items.length }; }
-var Z = { list: '', i: 0, t: 0 };
+var Z = { anim: 0, list: '', i: 0, t: 0 };
 function zItemsOf(list) { return list === 'm' ? RC.morning : list === 'e' ? RC.evening : list === 's' ? RC.sleep : list === 'w' ? RC.wake : list === 'p' ? RC.salah : list.charAt(0) === 'b' ? chapItems(+list.slice(1)) : RC.ruqya; }
+function zHint(c, n, done) { return done ? 'تمّ • اضغط للإعادة' : n > 1 ? 'المتبقي ' + ar(n - c) + ' • اضغط في أي مكان للعدّ' : 'مرة واحدة • اضغط في أي مكان للعدّ'; }
+function zLive(L, I, items) {   // تحديث العدّاد والشريط في مكانهما دون إعادة رسم البطاقة
+  var art = document.querySelector('.zr .dk'), btn = art && art.querySelector('.zbtn'); if (!btn || Z.list !== L || Z.i !== I) return false;
+  var it = items[I], n = it.n || 1, c = zcGet(L + ':' + I), done = c >= n, b = btn.querySelector('b'), cs = btn.querySelectorAll('circle');
+  if (done !== art.classList.contains('done') || (!done && (!b || cs.length < 2))) { btn.innerHTML = zRing(c, n, done) + '<span class="zin">' + (done ? svg('check', 'ck') : '<b>' + ar(n - c) + '</b>') + '</span>'; }
+  else if (!done) { b.textContent = ar(n - c); var C = 2 * Math.PI * 46; cs[1].setAttribute('stroke-dashoffset', (C * (1 - Math.min(1, c / n))).toFixed(1)); b.classList.add('pop'); setTimeout(function () { b.classList.remove('pop'); }, 110); }
+  art.classList.toggle('done', done);
+  var h = art.querySelector('.zhint'); if (h) h.textContent = zHint(c, n, done);
+  var segs = document.querySelectorAll('.zbarx i'); for (var k = 0; k < segs.length; k++) { var dn = zcGet(L + ':' + k) >= (items[k].n || 1); segs[k].className = k === I ? 'cur' : dn ? 'on' : ''; }
+  var sm = document.querySelectorAll('.zr > .row.sb .tnum'); if (sm[1]) sm[1].textContent = ar(zSummary(L, items).d) + ' مكتمل';
+  return true;
+}
 function zRing(c, n, done) {
   var C = 2 * Math.PI * 46, off = C * (1 - Math.min(1, c / n));
   return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="50" cy="50" r="46" fill="none" stroke="' + (done ? 'var(--ok)' : 'var(--accent)') + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 50 50)"/></svg>';
@@ -2174,9 +2210,11 @@ function zView(list, title, items, intro) {
   var segs = items.map(function (x, k) { var dn = zcGet(list + ':' + k) >= (x.n || 1); return '<i class="' + (k === Z.i ? 'cur' : dn ? 'on' : '') + '" data-act="zgo" data-i="' + k + '"></i>'; }).join('');
   var h = '<div class="stack zr"><div class="zbarx" role="group" aria-label="التقدم">' + segs + '</div><div class="row sb meta"><span class="tnum">' + ar(Z.i + 1) + ' من ' + ar(items.length) + '</span><span class="tnum">' + ar(s.d) + ' مكتمل</span></div>';
   if (all) h += '<div class="card flat" style="text-align:center"><b>أتممتَ هذه الأذكار</b><div class="meta">تقبّل الله منك.</div></div>';
-  h += '<article class="dk' + (done ? ' done' : '') + '"><i class="topo"></i>' + dkBody(it) +
+  var anim = Z.anim ? ' zanim' : ''; Z.anim = 0;
+  var lg = it.p && it.p.length > 3 ? ' dkl' : '';
+  h += '<article class="dk' + lg + (done ? ' done' : '') + anim + '" data-act="zc" data-key="' + key + '" data-n="' + n + '"><i class="topo"></i>' + dkBody(it) +
     '<button class="zbtn tnum" data-act="zc" data-key="' + key + '" data-n="' + n + '" aria-label="عدّ الذكر">' + zRing(c, n, done) + '<span class="zin">' + (done ? svg('check', 'ck') : '<b>' + ar(n - c) + '</b>') + '</span></button>' +
-    '<div class="meta zhint">' + (done ? 'تمّ، اضغط للإعادة' : n > 1 ? 'يُقال ' + ar(n) + ' مرات، اضغط للعدّ' : 'مرة واحدة، اضغط للعدّ') + '</div></article>';
+    '<div class="meta zhint">' + zHint(c, n, done) + '</div></article>';
   h += '<div class="znav"><button class="btn" data-act="znav" data-d="-1"' + (Z.i <= 0 ? ' disabled' : '') + '>' + svg('back', 'ck') + 'السابق</button><button class="btn sm ghost" data-act="zreset" data-list="' + list + '" data-len="' + items.length + '">إعادة العدّ</button><button class="btn" data-act="znav" data-d="1"' + (Z.i >= items.length - 1 ? ' disabled' : '') + '>التالي<span class="flip">' + svg('back', 'ck') + '</span></button></div></div>';
   return { title: title, back: 'adhkar', html: h };
 }
@@ -3077,13 +3115,11 @@ function viewWird() {
 /* ---------- إشعارات النظام: حالة الأذونات والبطارية (الأندرويد) ---------- */
 function natStatusFill() {
   var el = document.getElementById('natst'); if (!el || !NAT) return;
-  Promise.all([
-    Promise.resolve().then(function () { return NAT.checkPermissions(); }).catch(function () { return null; }),
-    natExactCheck()
-  ]).then(function (r) {
+  Promise.all([natCall('notifStatus').catch(function () { return null; }), natCall('pending').catch(function () { return null; }), natCall('status').catch(function () { return null; })]).then(function (r) {
     var ln = function (ok, label, okT, badT) { return '<div class="meta">' + label + ': <span class="' + (ok ? 'ok' : 'bad') + '">' + (ok ? okT : badT) + '</span></div>'; }, html = '';
-    if (r[0]) html += ln(r[0].display === 'granted', 'إذن الإشعارات', 'مفعّل', 'غير مفعّل');
-    if (r[1]) html += ln(r[1].exact_alarm === 'granted', 'المنبّهات الدقيقة', 'مفعّلة', 'غير مفعّلة، وقد تتأخر الإشعارات');
+    if (r[0]) html += ln(!!r[0].granted, 'إذن الإشعارات', 'مفعّل', 'غير مفعّل');
+    if (r[1]) html += '<div class="meta">منبّهات النظام المجدولة: <b class="tnum">' + ar(r[1].count || 0) + '</b></div>';
+    if (r[2]) html += ln(!!r[2].unrestricted, 'البطارية', 'غير مقيّدة', 'مقيّدة، فعّل «غير مقيّد» من إرشاد البطارية');
     var cur = document.getElementById('natst'); if (cur) cur.innerHTML = html;
   });
 }
@@ -3462,7 +3498,6 @@ function viewRemind() {
   if (NAT) {
     h += '<div class="card stack batt"><b>ضمان وصول الإشعارات في وقتها</b><div id="natst"><p class="meta">جارٍ فحص الحالة…</p></div>' +
       '<button class="btn primary" type="button" data-act="batt">كيف أضمن وصول الإشعارات؟ (إرشاد البطارية)</button>' +
-      '<div class="row"><button class="btn" type="button" data-act="exact">المنبّهات الدقيقة</button></div>' +
       '<div class="row"><button class="btn" type="button" data-act="notif">تفعيل الإشعارات</button><button class="btn ghost" type="button" data-act="test10">اختبار الإشعار (بعد ١٠ ثوانٍ)</button></div>' +
       '<p class="meta">تظهر الإشعارات في شريط الهاتف خارج التطبيق. في بعض الهواتف (شاومي، هواوي، أوبو…) فعّل أيضًا «التشغيل التلقائي» للتطبيق من إعداداته.</p></div>';
   } else {
@@ -4044,7 +4079,7 @@ function viewReels() {
     '<div class="row"><label class="fld" style="flex:1">من الآية<input type="number" inputmode="numeric" id="rlf" min="1" max="' + cnt + '" value="' + R.from + '"></label><label class="fld" style="flex:1">إلى الآية<input type="number" inputmode="numeric" id="rlt" min="1" max="' + cnt + '" value="' + R.to + '"></label></div>' +
     '<p class="meta" id="rlest">عدد الآيات: ' + ar(R.to - R.from + 1) + ' · المدة التقريبية: ' + rlFmt(rlEst()) + '</p></div>';
   h += '<div class="card stack"><b>القارئ</b><label class="fld">اختر القارئ<select id="rlr">' + RLR.map(function (r) { return '<option value="' + r.id + '"' + (r.id === R.rec ? ' selected' : '') + '>' + r.n + '</option>'; }).join('') + '</select></label>' +
-    '<button class="btn" type="button" id="rlpv" data-act="rlpv">استمع للمعاينة</button><p class="meta">التلاوات من مصادر مجانية للنشر الدعوي (EveryAyah وIslamic Network) وتحتاج اتصالًا بالإنترنت.</p></div>';
+    '<button class="btn" type="button" id="rlpv" data-act="rlpv">استمع للمعاينة</button><p class="meta">التلاوات من مصدر مجاني للنشر الدعوي EveryAyah.com وتحتاج اتصالًا بالإنترنت.</p></div>';
   h += '<div class="card stack"><b>الخلفية</b><div class="seg" role="group"><button type="button" data-act="rlbg" data-v="black" aria-pressed="' + (R.bg === 'black') + '">أسود فخم</button><button type="button" data-act="rlbg" data-v="nature" aria-pressed="' + (R.bg === 'nature') + '">طبيعة هادئة</button><button type="button" data-act="rlbg" data-v="islamic" aria-pressed="' + (R.bg === 'islamic') + '">صور إسلامية</button><button type="button" data-act="rlbg" data-v="media" aria-pressed="' + (R.bg === 'media') + '">خلفيتي</button></div>';
   if (R.bg === 'nature' || R.bg === 'islamic') {
     h += '<div class="rlg">' + (R.bg === 'nature' ? NSC : ISC).map(function (x) { return '<button type="button" class="rlsc" data-act="rlsc" data-v="' + x.id + '" aria-pressed="' + (R.sc === x.id) + '"><canvas width="72" height="128" data-sc="' + x.id + '"></canvas><span>' + x.n + '</span></button>'; }).join('') + '</div>' +
@@ -4182,8 +4217,7 @@ document.addEventListener('click', function (e) {
     if (wdn[wi]) { delete wdn[wi]; S.wpos = ((cp - 1 - wp) % 604 + 604) % 604 + 1; } else { wdn[wi] = 1; S.wpos = (cp - 1 + wp) % 604 + 1; }
     save(); render(true); return;
   }
-  if (a === 'batt') { toast('ضمان وصول الإشعارات', 'افتح إعدادات الهاتف ثم التطبيقات ثم روح المسلم ثم البطارية، واختر «غير مقيّد»، وفعّل «التشغيل التلقائي» ثم «السماح بضبط المنبهات والتذكيرات».', 'local'); return; }
-  if (a === 'exact') { try { if (typeof NAT.changeExactNotificationSetting === 'function') Promise.resolve(NAT.changeExactNotificationSetting()).then(function () { setTimeout(natStatusFill, 1500); }).catch(function () {}); } catch (e) {} return; }
+  if (a === 'batt') { toast('ضمان وصول الإشعارات', 'افتح إعدادات الهاتف ثم التطبيقات ثم روح المسلم ثم البطارية، واختر «غير مقيّد»، وفعّل «التشغيل التلقائي».', 'local'); return; }
   if (a === 'geoloc') {
     var gm = $('#geomsg'); if (gm) gm.textContent = 'جارٍ تحديد موقعك…';
     if (!navigator.geolocation) { if (gm) gm.textContent = 'متصفحك لا يدعم تحديد الموقع.'; return; }
@@ -4197,13 +4231,15 @@ document.addEventListener('click', function (e) {
   }
   if (a === 'theme') { S.set.theme = d.v; applyTheme(); save(); render(true); return; }
   if (a === 'zc') {
+    if (el.tagName === 'ARTICLE') { var tg = e.target; if ((tg.closest && tg.closest('details,summary,a,input,textarea,select')) || (window.getSelection && String(window.getSelection()).length > 0)) return; }
     var day = today(), m = S.zc[day] || (S.zc[day] = {}), n = +d.n, c = m[d.key] || 0;
     m[d.key] = c >= n ? 0 : c + 1; persistLocal(); vib(10);
     var fin = m[d.key] === n, L = Z.list, I = Z.i, items = zItemsOf(L);
-    render(true); clearTimeout(Z.t);
+    clearTimeout(Z.t);
+    if (!zLive(L, I, items)) render(true);
     if (fin) {
-      if (zSummary(L, items).d === items.length) toast('أتممتَ الأذكار', 'تقبّل الله منك.');
-      else Z.t = setTimeout(function () { if (Z.list === L && Z.i === I && $('.zr')) { var nx = I + 1; while (nx < items.length && zcGet(L + ':' + nx) >= (items[nx].n || 1)) nx++; if (nx >= items.length) nx = I + 1; if (nx < items.length) { Z.i = nx; render(); } } }, 550);
+      if (zSummary(L, items).d === items.length) { render(true); toast('أتممتَ الأذكار', 'تقبّل الله منك.'); }
+      else Z.t = setTimeout(function () { if (Z.list === L && Z.i === I && $('.zr')) { var nx = I + 1; while (nx < items.length && zcGet(L + ':' + nx) >= (items[nx].n || 1)) nx++; if (nx >= items.length) nx = I + 1; if (nx < items.length) { Z.i = nx; Z.anim = 1; render(); } } }, 550);
     }
     return;
   }
@@ -4255,13 +4291,11 @@ document.addEventListener('click', function (e) {
   if (a === 'dtab') { D.tab = d.v; render(true); return; }
   if (a === 'testalert') { toast('حان الآن موعد الصلاة', 'هكذا يبدو التنبيه.', 'adhan'); return; }
   if (a === 'test10') {
-    if (NAT) {
-      NAT.checkPermissions().then(function (p) { return p.display === 'granted' ? p : NAT.requestPermissions(); }).then(function (p) {
-        if (p.display !== 'granted') { toast('الإشعارات غير مفعّلة', 'فعّلها من إعدادات الهاتف ثم أعد المحاولة.'); return; }
-        return NAT.createChannel({ id: 'ruh5', name: 'تذكيرات روح المسلم', description: 'الأذان والأذكار والصيام', importance: 5, visibility: 1, vibration: true, lights: true }).catch(function () {}).then(function () {
-          return NAT.schedule({ notifications: [{ id: 1999999000 + Math.floor(Math.random() * 900), title: 'اختبار روح المسلم', body: 'وصل الإشعار من منبّه النظام بلا إنترنت ✓', schedule: { at: new Date(Date.now() + 10000), allowWhileIdle: true }, channelId: 'ruh5', smallIcon: 'ic_stat_icon', iconColor: '#D4AF37' }] });
-        }).then(function () { toast('تمت الجدولة', 'سيصلك الإشعار بعد ١٠ ثوانٍ. افصل الإنترنت وأغلق التطبيق الآن.'); });
-      }).catch(function () { toast('تعذّرت الجدولة', 'تحقق من أذونات الإشعارات.'); });
+    if (NAT) {   // منبّه واحد بعد ١٠ ثوانٍ عبر RuhBattery.scheduleAlarms (append كي لا يمسح جدول الأيام القادمة)
+      natCall('notifStatus').then(function (p) { return p && p.granted ? p : natCall('requestNotif'); }).then(function (p) {
+        if (!p || !p.granted) { toast('الإشعارات غير مفعّلة', 'فعّلها من إعدادات الهاتف ثم أعد المحاولة.'); return; }
+        return natCall('scheduleAlarms', { alarms: [{ at: Date.now() + 10000, title: 'اختبار روح المسلم', body: 'وصل الإشعار من منبّه النظام بلا إنترنت' }], append: true }).then(function () { toast('تمت الجدولة', 'سيرنّ المنبّه بعد ١٠ ثوانٍ. شغّل وضع الطيران وأغلق التطبيق الآن.'); });
+      }).catch(function () { toast('تعذّرت الجدولة', 'تأكد أنك تستخدم أحدث نسخة من التطبيق وأن الإشعارات مفعّلة.'); });
       return;
     }
     toast('للتطبيق فقط', 'اختبار منبّه النظام يعمل داخل تطبيق الأندرويد.'); return;
