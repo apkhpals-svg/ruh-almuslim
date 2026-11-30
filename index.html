@@ -855,6 +855,13 @@ nav.tabs a .emo{display:none}
 :root:not([data-theme="dark"])[data-skin="sky"]{--bg:#EEF1FA;--surface:#FFFFFF;--surface2:#E3E8F6;--paper:#FFFFFF;--line:rgba(28,47,107,.28)}
 :root:not([data-theme="dark"])[data-skin="geo"]{--bg:#F6F1E4;--surface:rgba(255,255,255,.92);--surface2:rgba(246,240,224,.95)}
 }
+.rlar{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.rlarc{flex:none;scroll-snap-align:start;width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface2);color:var(--fg);font:inherit;cursor:pointer}
+.rlarc b{font-size:.82rem;line-height:1.2}
+.rlbox{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.rlbox i{display:block;border:2px solid currentColor;border-radius:4px;opacity:.85}
+.rlarc[aria-pressed="true"]{background:linear-gradient(160deg,#FFF6D6,#F1D98A);color:#2a2108;border-color:#D4AF37;box-shadow:0 0 0 2px rgba(212,175,55,.35)}
+.rlarc[aria-pressed="true"] i{opacity:1}
 </style>
 </head>
 <body>
@@ -3817,6 +3824,28 @@ var NSC = [
     scSky(c, W, H, '#07080d', '#14110a', '#241a0a');
     for (var i = 0; i < 34; i++) { var r = W * (0.025 + 0.07 * rnd(i + 2)), x = rnd(i + 5) * W + Math.sin(t * 0.3 + i) * W * 0.03, y = (((rnd(i + 8) * 1.2 - t * 0.012 * (0.4 + rnd(i + 3))) % 1.2) + 1.2) % 1.2 * H - 0.1 * H, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(240,200,100,' + (0.28 * (0.5 + rnd(i + 4))) + ')'); g.addColorStop(1, 'rgba(240,200,100,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); } } }
 ];
+NSC.push(
+  { id: 'n7', n: 'غيوم ومطر', f: function (c, W, H, t) {
+    scSky(c, W, H, '#14181f', '#2c3440', '#4b5666'); scClouds(c, W, H, t, 7, 0.0, 0.35, 0.55, '110,120,135', 0.02);
+    c.strokeStyle = 'rgba(190,205,225,.38)'; c.lineWidth = Math.max(1, W / 480); c.beginPath();
+    for (var i = 0; i < 140; i++) { var sp = 0.5 + rnd(i + 3), x = (rnd(i + 1) * 1.2 * W + t * W * 0.03) % (1.2 * W) - 0.1 * W, y = ((rnd(i + 2) + t * sp * 0.9) % 1) * H, l = H * (0.025 + 0.03 * rnd(i + 5)); c.moveTo(x, y); c.lineTo(x - l * 0.18, y + l); }
+    c.stroke(); var g = c.createLinearGradient(0, H * 0.85, 0, H); g.addColorStop(0, 'rgba(120,140,170,0)'); g.addColorStop(1, 'rgba(120,140,170,.25)'); c.fillStyle = g; c.fillRect(0, H * 0.85, W, H * 0.15); } },
+  { id: 'n8', n: 'طريق هادئ', f: function (c, W, H, t) {
+    scSky(c, W, H, '#1b2a45', '#8b7f8f', '#f0c79a'); var hz = H * 0.5; scLayer(c, W, H, 0.5, H * 0.02, 1.4, 3.1, 1.2, '#2c3a3d');
+    c.fillStyle = '#1b1f26'; c.beginPath(); c.moveTo(W * 0.46, hz); c.lineTo(W * 0.54, hz); c.lineTo(W * 1.05, H); c.lineTo(-W * 0.05, H); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(240,215,150,.85)'; for (var i = 0; i < 9; i++) { var f1 = ((i / 9 + t * 0.06) % 1), f2 = Math.min(1, f1 + 0.05), y1 = hz + (H - hz) * f1 * f1, y2 = hz + (H - hz) * f2 * f2, w1 = W * 0.004 + W * 0.014 * f1 * f1, w2 = W * 0.004 + W * 0.014 * f2 * f2; c.beginPath(); c.moveTo(W / 2 - w1, y1); c.lineTo(W / 2 + w1, y1); c.lineTo(W / 2 + w2, y2); c.lineTo(W / 2 - w2, y2); c.closePath(); c.fill(); }
+    var g = c.createLinearGradient(0, hz - H * 0.08, 0, hz + H * 0.1); g.addColorStop(0, 'rgba(255,225,190,0)'); g.addColorStop(0.5, 'rgba(255,225,190,.35)'); g.addColorStop(1, 'rgba(255,225,190,0)'); c.fillStyle = g; c.fillRect(0, hz - H * 0.08, W, H * 0.18); } },
+  { id: 'n9', n: 'شلال', f: function (c, W, H, t) {
+    scSky(c, W, H, '#0f1f1c', '#1d3a33', '#2b5a4c'); scLayer(c, W, H, 0.3, H * 0.03, 1.1, 2.3, 0.4, '#0d1a17'); c.fillStyle = '#0b1513'; c.fillRect(0, H * 0.3, W * 0.28, H * 0.7); c.fillRect(W * 0.72, H * 0.3, W * 0.28, H * 0.7);
+    var x0 = W * 0.3, w = W * 0.4; c.fillStyle = 'rgba(210,235,240,.35)'; c.fillRect(x0, H * 0.3, w, H * 0.6);
+    for (var i = 0; i < 46; i++) { var x = x0 + rnd(i + 1) * w, sp = 0.5 + rnd(i + 2), y = ((rnd(i + 3) + t * sp * 0.5) % 1) * H * 0.6 + H * 0.3, l = H * (0.05 + 0.08 * rnd(i + 4)); c.fillStyle = 'rgba(255,255,255,' + (0.25 + 0.4 * rnd(i + 5)) + ')'; c.fillRect(x, y, Math.max(1, W * 0.004), Math.min(l, H * 0.9 - y)); }
+    var g = c.createRadialGradient(W / 2, H * 0.9, 0, W / 2, H * 0.9, W * 0.5); g.addColorStop(0, 'rgba(235,250,255,.7)'); g.addColorStop(1, 'rgba(235,250,255,0)'); c.fillStyle = g; c.fillRect(0, H * 0.7, W, H * 0.3);
+    scClouds(c, W, H, t, 3, 0.8, 0.95, 0.2, '230,245,250', 0.01); } },
+  { id: 'n10', n: 'نهر', f: function (c, W, H, t) {
+    scSky(c, W, H, '#1c2f4a', '#6c8aa0', '#d8c9a8'); scLayer(c, W, H, 0.42, H * 0.04, 1.2, 2.6, 2, '#3b5a52'); scLayer(c, W, H, 0.5, H * 0.03, 1.8, 3.4, 4, '#274037');
+    c.fillStyle = '#35586a'; c.beginPath(); c.moveTo(W * 0.46, H * 0.52); for (var y = H * 0.52; y <= H; y += H / 40) { var f = (y - H * 0.52) / (H * 0.48); c.lineTo(W * (0.5 - (0.04 + 0.5 * f) + Math.sin(f * 5) * 0.05 * f), y); } for (var y2 = H; y2 >= H * 0.52; y2 -= H / 40) { var f2 = (y2 - H * 0.52) / (H * 0.48); c.lineTo(W * (0.5 + (0.04 + 0.5 * f2) + Math.sin(f2 * 5) * 0.05 * f2), y2); } c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(235,245,250,.35)'; c.lineWidth = Math.max(1, W / 360); for (var i = 0; i < 26; i++) { var f3 = ((rnd(i + 1) + t * 0.05) % 1), yy = H * 0.52 + f3 * f3 * H * 0.48, ww = (0.02 + 0.25 * f3 * f3) * W * (0.3 + rnd(i + 2)), xx = W * (0.5 + (rnd(i + 3) - 0.5) * (0.06 + 0.7 * f3)); c.beginPath(); c.moveTo(xx - ww / 2, yy); c.lineTo(xx + ww / 2, yy); c.stroke(); } } }
+);
 var ISC = [
   { id: 'i1', n: 'مسجد في الليل', f: function (c, W, H, t) {
     scSky(c, W, H, '#03050d', '#0b1630', '#1c2a4c'); scDots(c, W, H, 0, 70, 0.6); scCrescent(c, W * 0.8, H * 0.15, W * 0.05, 'rgba(255,230,160,.3)', '#0b1630');
@@ -3847,9 +3876,44 @@ var ISC = [
     for (var k = 0; k < 3; k++) { var x = W * (0.06 + k * 0.3), w = W * 0.28; c.beginPath(); scArch(c, x, H * 0.18, w, H * 0.72); c.closePath(); c.fillStyle = '#0c0905'; c.fill(); c.strokeStyle = 'rgba(212,175,55,.8)'; c.lineWidth = Math.max(1.5, W / 240); c.beginPath(); scArch(c, x, H * 0.18, w, H * 0.72); c.stroke(); c.beginPath(); scArch(c, x + w * 0.1, H * 0.18 + w * 0.12, w * 0.8, H * 0.72 - w * 0.12); c.stroke(); }
     var g = c.createLinearGradient(0, H * 0.9, 0, H); g.addColorStop(0, 'rgba(212,175,55,.45)'); g.addColorStop(1, 'rgba(0,0,0,.6)'); c.fillStyle = g; c.fillRect(0, H * 0.9, W, H * 0.1); } }
 ];
+function scDome(c, cx, base, r, col1, col2) { var g = c.createRadialGradient(cx - r * 0.3, base - r * 0.6, r * 0.1, cx, base, r * 1.1); g.addColorStop(0, col1); g.addColorStop(1, col2); c.fillStyle = g; c.beginPath(); c.arc(cx, base, r, Math.PI, 0); c.closePath(); c.fill(); }
+ISC.push(
+  { id: 'i7', n: 'قبة الصخرة', f: function (c, W, H, t) {
+    scSky(c, W, H, '#0c1a3a', '#3b5f8e', '#e8c89a'); scClouds(c, W, H, 5, 4, 0.15, 0.5, 0.3, '255,240,225', 0);
+    var cx = W / 2, by = H * 0.6, bw = W * 0.62;
+    c.fillStyle = '#e9e1cf'; c.fillRect(0, H * 0.78, W, H * 0.22);   // ساحة
+    c.fillStyle = '#2f6aa8'; c.fillRect(cx - bw / 2, by, bw, H * 0.18);   // الجسم المثمّن (من الأمام)
+    c.fillStyle = '#244f80'; c.fillRect(cx - bw / 2, by + H * 0.13, bw, H * 0.05);
+    c.fillStyle = '#f3ecd8'; for (var k = 0; k < 7; k++) { c.beginPath(); scArch(c, cx - bw / 2 + bw * (0.05 + k * 0.133), by + H * 0.035, bw * 0.08, H * 0.09); c.closePath(); c.fill(); }
+    c.fillStyle = '#2b5f98'; c.fillRect(cx - W * 0.2, by - H * 0.05, W * 0.4, H * 0.055);   // الرقبة
+    scDome(c, cx, by - H * 0.05, W * 0.2, '#f6e3a1', '#a8801f');
+    c.fillStyle = '#d4af37'; c.fillRect(cx - 2, by - H * 0.05 - W * 0.2 - H * 0.04, 4, H * 0.04); } },
+  { id: 'i8', n: 'المسجد الأقصى', f: function (c, W, H, t) {
+    scSky(c, W, H, '#162646', '#5d7ba3', '#f0d3a8'); var cx = W * 0.5, gy = H * 0.74;
+    c.fillStyle = '#d9d2bd'; c.fillRect(0, gy, W, H - gy);
+    c.fillStyle = '#c7bea6'; c.fillRect(W * 0.1, gy - H * 0.12, W * 0.8, H * 0.12);
+    c.fillStyle = '#6f7b84'; scDome(c, cx, gy - H * 0.12, W * 0.2, '#b9c2c8', '#6a767f');
+    c.fillStyle = '#8f9aa2'; c.fillRect(cx - W * 0.2, gy - H * 0.12, W * 0.4, H * 0.01);
+    c.fillStyle = '#3d4a54'; for (var k = 0; k < 8; k++) { c.beginPath(); scArch(c, W * (0.14 + k * 0.095), gy - H * 0.095, W * 0.05, H * 0.095); c.closePath(); c.fill(); }
+    c.fillStyle = '#cfc6ad'; c.fillRect(W * 0.82, gy - H * 0.38, W * 0.05, H * 0.38); c.fillStyle = '#b6ad94'; c.fillRect(W * 0.8, gy - H * 0.4, W * 0.09, H * 0.025);
+    c.beginPath(); c.moveTo(W * 0.82, gy - H * 0.4); c.lineTo(W * 0.845, gy - H * 0.47); c.lineTo(W * 0.87, gy - H * 0.4); c.closePath(); c.fillStyle = '#6f7b84'; c.fill(); } },
+  { id: 'i9', n: 'مسبحة', f: function (c, W, H, t) {
+    var g = c.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, Math.max(W, H) * 0.7); g.addColorStop(0, '#3a2a14'); g.addColorStop(1, '#0d0905'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    var cx = W / 2, cy = H * 0.42, R = W * 0.34, n = 33;
+    for (var i = 0; i < n; i++) { var a = Math.PI / 2 + i / n * 2 * Math.PI, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 1.15, r = W * 0.034, gr = c.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r); gr.addColorStop(0, '#f6e3a1'); gr.addColorStop(0.55, '#c9a13a'); gr.addColorStop(1, '#6e5214'); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+    var bx = cx, by = cy + R * 1.15 + W * 0.05; c.strokeStyle = '#c9a13a'; c.lineWidth = Math.max(2, W / 200);
+    for (var j = 0; j < 4; j++) { var y2 = by + j * W * 0.075, r2 = W * 0.036, g2 = c.createRadialGradient(bx - r2 * 0.35, y2 - r2 * 0.35, r2 * 0.1, bx, y2, r2); g2.addColorStop(0, '#f6e3a1'); g2.addColorStop(0.55, '#c9a13a'); g2.addColorStop(1, '#6e5214'); c.fillStyle = g2; c.beginPath(); c.arc(bx, y2, r2, 0, 6.2832); c.fill(); }
+    c.fillStyle = '#b8902a'; c.beginPath(); c.moveTo(bx, by + 4 * W * 0.075 - W * 0.02); c.lineTo(bx + W * 0.03, by + 4 * W * 0.075 + H * 0.1); c.lineTo(bx - W * 0.03, by + 4 * W * 0.075 + H * 0.1); c.closePath(); c.fill(); } },
+  { id: 'i10', n: 'مسجد من الداخل', f: function (c, W, H, t) {
+    scSky(c, W, H, '#1b140b', '#3a2c17', '#5c4524'); var vx = W / 2, vy = H * 0.42;
+    c.fillStyle = '#0e0a05'; c.beginPath(); scArch(c, W * 0.34, H * 0.2, W * 0.32, H * 0.42); c.closePath(); c.fill(); c.strokeStyle = 'rgba(212,175,55,.85)'; c.lineWidth = Math.max(1.5, W / 240); c.stroke();
+    for (var k = 0; k < 4; k++) { var f = 1 - k * 0.22, xl = vx - W * 0.5 * f, xr = vx + W * 0.5 * f - W * 0.09 * f; c.fillStyle = 'rgba(30,22,12,' + (0.95 - k * 0.1) + ')'; c.fillRect(xl, vy - H * 0.3 * f, W * 0.09 * f, H * 0.62 * f); c.fillRect(xr, vy - H * 0.3 * f, W * 0.09 * f, H * 0.62 * f); c.strokeStyle = 'rgba(212,175,55,' + (0.7 - k * 0.12) + ')'; c.beginPath(); scArch(c, xl + W * 0.09 * f, vy - H * 0.3 * f - H * 0.05 * f, xr - xl - W * 0.09 * f, H * 0.1 * f); c.stroke(); }
+    var g = c.createLinearGradient(0, H * 0.62, 0, H); g.addColorStop(0, '#2d4a3a'); g.addColorStop(1, '#10201a'); c.fillStyle = g; c.beginPath(); c.moveTo(vx - W * 0.1, H * 0.62); c.lineTo(vx + W * 0.1, H * 0.62); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(212,175,55,.35)'; for (var r = 1; r < 7; r++) { var y = H * 0.62 + (H * 0.38) * (r / 7) * (r / 7); c.beginPath(); c.moveTo(vx - (W * 0.1 + W * 0.9 * ((y - H * 0.62) / (H * 0.38))), y); c.lineTo(vx + (W * 0.1 + W * 0.9 * ((y - H * 0.62) / (H * 0.38))), y); c.stroke(); } } }
+);
 function rlScene(id) { return NSC.concat(ISC).filter(function (s) { return s.id === id; })[0]; }
 
-var RLS = { s: 1, from: 1, to: 7, rec: 'afs', fmt: 'v', res: 720, bg: 'black', sc: 'n1', total: 30, shSig: 1, dim: 25, fs: 100, color: '#F6E3A1', shS: 1, shN: 1, shR: 1, taf: 0, media: null, mkind: '', busy: false, out: null, prev: null, tafs: {}, st: '', pg: 0 };
+var RLS = { s: 1, from: 1, to: 7, rec: 'afs', fmt: '9:16', res: 720, bg: 'black', sc: 'n1', total: 30, shSig: 1, dim: 25, fs: 100, color: '#F6E3A1', shS: 1, shN: 1, shR: 1, taf: 0, media: null, mkind: '', busy: false, out: null, prev: null, tafs: {}, st: '', pg: 0 };
 function rlCount(s) { return RS.counts[s - 1]; }
 function rlGlobal(s, a) { var g = 0; for (var i = 0; i < s - 1; i++) g += RS.counts[i]; return g + a; }
 function rlPad(n) { return ('00' + n).slice(-3); }
@@ -3861,9 +3925,21 @@ function rlEst() {
   return Math.round(w * 0.55 + (RLS.to - RLS.from + 1) * 0.7 + 1.3);
 }
 function rlFmt(sec) { var m = Math.floor(sec / 60), s = sec % 60; return ar(m + ':' + ('0' + s).slice(-2)); }
-function rlDims(res) { var r = res || RLS.res; return RLS.fmt === 'v' ? [r, Math.round(r * 16 / 9 / 2) * 2] : [r, r]; }
+var RLAR = ['orig', '9:16', '1:1', '16:9', '4:5', '3:4', '4:3', '2:3'];
+function rlRatio() {   // نسبة العرض إلى الارتفاع للمقاس المختار («أصلي» = نسبة صورة/فيديو الخلفية، وإلا ٩:١٦)
+  var f = RLS.fmt, w = 9, h = 16;
+  if (f === 'orig') { var m = RLS.media, mw = m && (RLS.mkind === 'v' ? m.videoWidth : m.naturalWidth), mh = m && (RLS.mkind === 'v' ? m.videoHeight : m.naturalHeight); if (mw && mh) { w = mw; h = mh; } }
+  else { var p = f.split(':'); w = +p[0] || 9; h = +p[1] || 16; }
+  return w / h;
+}
+function rlDims(res) {   // الدقة = الضلع الأقصر (٧٢٠ أو ١٠٨٠)، والأبعاد زوجية دائمًا
+  var r = res || RLS.res, q = rlRatio(), W, H;
+  if (q >= 1) { H = r; W = Math.round(r * q / 2) * 2; } else { W = r; H = Math.round(r / q / 2) * 2; }
+  return [W, H];
+}
 function rlWrap(ctx, text, maxW) {
-  var words = text.split(/\s+/), lines = [], cur = '';
+  var words = text.split(/ +/).filter(Boolean), lines = [], cur = '';   // الفصل على المسافة العادية فقط، فيبقى رقم الآية ملتصقًا بآخر كلمة
+ 
   words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (cur && ctx.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t; });
   if (cur) lines.push(cur); return lines;
 }
@@ -3895,7 +3971,7 @@ function rlBg(ctx, W, H, t) {
 }
 function rlFrame(ctx, W, H, it, t, tIn, tOut) {   // it: {a, text, taf, dur}  — t: الزمن العام، tIn: منذ بداية الآية، tOut: المتبقي منها
   rlBg(ctx, W, H, t);
-  var k = W / 720, gold = '#D4AF37', dur = it.dur || 6, prog = Math.max(0, Math.min(0.999, tIn / dur)), outF = Math.max(0, Math.min(1, (tOut == null ? 9 : tOut) / 0.3));
+  var k = Math.min(W, H) / 720, gold = '#D4AF37', dur = it.dur || 6, prog = Math.max(0, Math.min(0.999, tIn / dur)), outF = Math.max(0, Math.min(1, (tOut == null ? 9 : tOut) / 0.3));
   ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   var top = H * 0.05;
   if (RLS.shS) {
@@ -3908,18 +3984,17 @@ function rlFrame(ctx, W, H, it, t, tIn, tOut) {   // it: {a, text, taf, dur}  �
   var foot = (RLS.shR ? 50 * k : 0) + (RLS.shSig ? 40 * k : 0) + 16 * k, bottom = H - foot, y0 = RLS.shS ? top + 100 * k : top + 20 * k;
   var hasTaf = !!(RLS.taf && it.taf), tafH = hasTaf ? (H > W * 1.2 ? (bottom - y0) * 0.3 : (bottom - y0) * 0.36) : 0, ayTop = y0, ayBot = bottom - tafH - (hasTaf ? 14 * k : 0), areaH = ayBot - ayTop, maxW = W * 0.82;
   var size = Math.round(66 * k * RLS.fs / 100), minS = Math.max(30 * k, 20), lines, lh;
-  var txt = it.text;
+  var txt = it.text.replace(/\s+$/, '') + (RLS.shN ? '\u00A0' + ar(it.a) : '');   // رقم الآية بزخرفة المصحف في نفس سطر آخر كلمة
   for (var n = 0; n < 30; n++) {   // أكبر حجم ممكن؛ الآية الطويلة تُقسَّم إلى صفحات متتابعة مع التلاوة بدل تصغير الخط حتى لا يُقرأ
     ctx.font = size + 'px "KFGQPC Uthmanic Script HAFS", "Amiri Quran", Amiri, serif'; lines = rlWrap(ctx, txt, maxW); lh = size * 2.05;
     if (lines.length * lh <= areaH || size <= minS) break; size = Math.round(size * 0.94);
   }
   var lpp = Math.max(1, Math.floor(areaH / lh)), pages = Math.ceil(lines.length / lpp), pg = Math.min(pages - 1, Math.floor(prog * pages)), pT = tIn - pg * dur / pages;
   var fade = Math.max(0, Math.min(1, pT / 0.4)) * (pg === pages - 1 ? outF : 1), vis = lines.slice(pg * lpp, pg * lpp + lpp);
-  if (pg === pages - 1 && RLS.shN) { vis = vis.slice(); vis.push('• ' + ar(it.a) + ' •'); }
   var bh = vis.length * lh, sy = ayTop + (areaH - bh) / 2 + lh / 2;
   if (RLS.bg !== 'black') { ctx.globalAlpha = 0.9 * fade; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); var px = W * 0.06, pw = W * 0.88, ph = Math.min(areaH, bh + 30 * k), py = ayTop + (areaH - ph) / 2; if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, 24 * k); else ctx.rect(px, py, pw, ph); ctx.fill(); }
   ctx.globalAlpha = fade; ctx.fillStyle = RLS.color; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 12 * k;
-  vis.forEach(function (l, i) { if (i === vis.length - 1 && pg === pages - 1 && RLS.shN) { ctx.fillStyle = gold; ctx.font = Math.round(size * 0.8) + 'px "KFGQPC Uthmanic Script HAFS", Amiri, serif'; } ctx.fillText(l, W / 2, sy + i * lh); });
+  vis.forEach(function (l, i) { ctx.fillText(l, W / 2, sy + i * lh); });
   ctx.shadowBlur = 0;
   if (hasTaf) {
     var ty = ayBot + 14 * k, th = tafH, rx = W * 0.05, rw = W * 0.9;
@@ -3931,7 +4006,7 @@ function rlFrame(ctx, W, H, it, t, tIn, tOut) {   // it: {a, text, taf, dur}  �
     tv.forEach(function (l, i) { ctx.fillText(l, W / 2, t0 + i * tlh); });
   }
   ctx.globalAlpha = 1;
-  if (RLS.shR) { ctx.fillStyle = 'rgba(246,227,161,.92)'; ctx.font = Math.round(30 * k) + 'px Tajawal, Cairo, sans-serif'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 6 * k; ctx.fillText('القارئ: ' + rlRec().n, W / 2, H - (RLS.shSig ? 66 * k : 30 * k)); ctx.shadowBlur = 0; }
+  if (RLS.shR) { ctx.fillStyle = 'rgba(246,227,161,.92)'; ctx.font = Math.round(30 * k) + 'px Tajawal, Cairo, sans-serif'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 6 * k; ctx.fillText('القارئ ' + rlRec().n, W / 2, H - (RLS.shSig ? 66 * k : 30 * k)); ctx.shadowBlur = 0; }
   if (RLS.shSig) { ctx.fillStyle = 'rgba(246,227,161,.55)'; ctx.font = Math.round(23 * k) + 'px Tajawal, Cairo, sans-serif'; ctx.fillText('تطبيق روح المسلم', W / 2, H - 26 * k); }
   ctx.restore();
 }
@@ -3941,11 +4016,13 @@ function rlLoop() {
   (function f() {
     var cv = document.getElementById('rlcv');
     if (!cv) { RLS.loop = 0; return; }
-    if (!RLS.busy) {
+    if (!RLS.busy && !document.hidden) {
       var dm = rlDims(360), W = dm[0], H = dm[1];
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      var a = RLS.from + (RLS.pg || 0); if (a > RLS.to) a = RLS.from;
-      RLS.total = 24; var pi = rlItem(a); pi.dur = 8; rlFrame(cv.getContext('2d'), W, H, pi, (performance.now() / 1000) % 24, (performance.now() / 1000) % 8, 9);
+      var pv = rlPvIndex(), a, tin, tout, tt = (performance.now() / 1000) % 24;
+      if (pv) { RLS.pg = pv.i; a = RLS.from + pv.i; tin = pv.t; tout = (RLP.end - (RLP.starts[pv.i] || 0)) - pv.t; if (pv.i + 1 < RLP.starts.length) tout = RLP.starts[pv.i + 1] - RLP.starts[pv.i] - pv.t; }
+      else { a = RLS.from + (RLS.pg || 0); if (a > RLS.to) a = RLS.from; tin = (performance.now() / 1000) % 8; tout = 9; }
+      RLS.total = 24; var pi = rlItem(a); pi.dur = 8; rlFrame(cv.getContext('2d'), W, H, pi, tt, tin, tout);
     }
     setTimeout(function () { requestAnimationFrame(f); }, 60);
   })();
@@ -3981,7 +4058,7 @@ function rlSave(share) {
       if (share) {
         return FS.writeFile({ path: o.name, data: b64, directory: 'CACHE' }).then(function (r) { var SH = Capacitor.Plugins.Share; if (SH) return SH.share({ dialogTitle: 'مشاركة المقطع', url: r.uri }); });
       }
-      return FS.writeFile({ path: 'QuranReels/' + o.name, data: b64, directory: 'DOCUMENTS', recursive: true }).then(function () { rlSt('تم الحفظ في هاتفك: المستندات ← QuranReels ← ' + o.name, null); }, function () {
+      return FS.writeFile({ path: 'QuranReels/' + o.name, data: b64, directory: 'DOCUMENTS', recursive: true }).then(function () { rlSt('تم الحفظ في هاتفك • المستندات ← QuranReels ← ' + o.name, null); }, function () {
         return FS.writeFile({ path: o.name, data: b64, directory: 'CACHE' }).then(function (r) { rlSt('تعذّر الحفظ في المستندات، استخدم «مشاركة» ثم اختر «حفظ في الجهاز».', null); });
       });
     }).catch(function () { rlSt('تعذّر حفظ الملف. جرّب زر المشاركة.', null); });
@@ -3990,7 +4067,7 @@ function rlSave(share) {
   try {
     if (share && navigator.canShare && navigator.share) { var f = new File([o.blob], o.name, { type: o.blob.type }); if (navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; } }
     var u = URL.createObjectURL(o.blob), a = document.createElement('a'); a.href = u; a.download = o.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
-    rlSt('تم تنزيل الفيديو إلى جهازك: ' + o.name, null);
+    rlSt('تم تنزيل الفيديو إلى جهازك • ' + o.name, null);
   } catch (e) { rlSt('تعذّر الحفظ.', null); }
 }
 function rlExport() {
@@ -3999,7 +4076,7 @@ function rlExport() {
   if (cnt < 1 || RLS.to > rlCount(RLS.s)) { rlSt('نطاق الآيات غير صحيح.', null); return; }
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { rlSt('هذا المتصفح لا يدعم تسجيل الفيديو. افتح التطبيق في كروم حديث أو استخدم تطبيق الأندرويد.', null); return; }
   if (rlEst() > 300) { rlSt('المقطع أطول من ٥ دقائق تقريبًا. قلّل عدد الآيات.', null); return; }
-  RLS.busy = true; RLS.out = null; var bt = document.getElementById('rlgo'); if (bt) bt.disabled = true;
+  rlPreviewStop(); if (RLS.out && RLS.out.url) { try { URL.revokeObjectURL(RLS.out.url); } catch (e) {} } RLS.busy = true; RLS.out = null; var bt = document.getElementById('rlgo'); if (bt) bt.disabled = true;
   var AC2 = new (window.AudioContext || window.webkitAudioContext)(), items = [], total = 0, timer = 0;
   function fail(m) { RLS.busy = false; try { AC2.close(); } catch (e) {} var b = document.getElementById('rlgo'); if (b) b.disabled = false; rlSt(m, null); }
   var chain = Promise.resolve();
@@ -4007,7 +4084,7 @@ function rlExport() {
   chain.then(function () {
     var p = Promise.resolve();
     for (var a = RLS.from; a <= RLS.to; a++) (function (a) {
-      p = p.then(function () { rlSt('جارٍ تحميل التلاوة: الآية ' + ar(a) + ' • ' + ar(a - RLS.from + 1) + ' من ' + ar(cnt), (a - RLS.from) / cnt); return rlFetchBuf(AC2, RLS.s, a); }).then(function (buf) { var it = rlItem(a); it.buf = buf; items.push(it); });
+      p = p.then(function () { rlSt('جارٍ تحميل التلاوة • الآية ' + ar(a) + ' • ' + ar(a - RLS.from + 1) + ' من ' + ar(cnt), (a - RLS.from) / cnt); return rlFetchBuf(AC2, RLS.s, a); }).then(function (buf) { var it = rlItem(a); it.buf = buf; items.push(it); });
     })(a);
     return p;
   }).then(function () {
@@ -4052,32 +4129,81 @@ function rlOutHtml(box) {
   var o = RLS.out; if (!o) { box.innerHTML = ''; return; }
   box.innerHTML = '<video controls playsinline src="' + o.url + '"></video><div class="row"><button class="btn primary" type="button" data-act="rlsave">حفظ في الهاتف</button><button class="btn" type="button" data-act="rlshare">مشاركة</button></div>';
 }
-var RLP = { on: false, els: [], cur: 0 };
+var RLP = { on: false, els: [], ctx: null, srcs: [], starts: [], t0: 0, end: 0, tok: 0 };
+var RLBUF = {};   // ذاكرة الصوت المحمَّل مسبقًا (مفتاحها القارئ والسورة والآية)
 function rlPvBtn(on) { var b = document.getElementById('rlpv'); if (b) b.textContent = on ? 'إيقاف المعاينة' : 'استمع للمعاينة'; }
-function rlPreviewStop() { RLP.on = false; RLP.els.forEach(function (a) { try { a.pause(); a.onended = null; a.onerror = null; a.removeAttribute('src'); a.load(); } catch (e) {} }); RLP.els = []; rlPvBtn(false); }
-function rlPreviewAudio() {   // تلاوة متصلة: عنصران صوتيان بالتناوب، الثاني يُحمَّل مسبقًا ويبدأ فور انتهاء الأول
-  if (RLP.on) { rlPreviewStop(); return; }
+function rlPreviewStop() {
+  RLP.on = false; RLP.tok++;
+  RLP.srcs.forEach(function (n) { try { n.onended = null; n.stop(0); n.disconnect(); } catch (e) {} }); RLP.srcs = []; RLP.starts = [];
+  if (RLP.ctx) { try { RLP.ctx.close(); } catch (e) {} RLP.ctx = null; }
+  RLP.els.forEach(function (a) { try { a.pause(); a.onended = null; a.onerror = null; a.removeAttribute('src'); a.load(); } catch (e) {} }); RLP.els = [];
+  RLS.pg = 0; rlPvBtn(false);
+}
+function rlPreviewFallback() {   // احتياط: عنصران صوتيان بالتناوب إذا تعذّر التحميل إلى الذاكرة
   var A = new Audio(), B = new Audio(), els = [A, B], from = RLS.from, to = RLS.to;
   RLP.on = true; RLP.els = els; rlPvBtn(true);
   els.forEach(function (a) { a.preload = 'auto'; });
-  function load(el, a) { var u = rlUrls(RLS.s, a)[0]; el.dataset.a = a; el.src = u; el.load(); }
+  function load(el, a) { el.src = rlUrls(RLS.s, a)[0]; el.load(); }
   function play(idx, a) {
-    if (!RLP.on) return; var el = els[idx], nx = els[1 - idx];
-    if (a > to) { rlPreviewStop(); RLS.pg = 0; return; }
+    if (!RLP.on) return; var el = els[idx];
+    if (a > to) { rlPreviewStop(); return; }
     RLS.pg = a - from; el.onended = function () { play(1 - idx, a + 1); };
     el.onerror = function () { rlPreviewStop(); rlSt('تعذّر تشغيل التلاوة. تحقق من الإنترنت.', null); };
     var go = el.play(); if (go && go.catch) go.catch(function () {});
-    if (a + 1 <= to) load(nx, a + 1);   // تحميل الآية التالية في الخلفية فور بدء الحالية
+    if (a + 1 <= to) load(els[1 - idx], a + 1);
   }
   load(A, from); A.oncanplay = function () { A.oncanplay = null; play(0, from); };
   A.onerror = function () { rlPreviewStop(); rlSt('تعذّر تشغيل التلاوة. تحقق من الإنترنت.', null); };
+}
+function rlPreviewAudio() {   // تحميل كل الآيات إلى الذاكرة أولًا ثم تشغيلها متصلة بلا فجوات، والنص يتبدّل مع الصوت على الساعة نفسها
+  if (RLP.on) { rlPreviewStop(); return; }
+  var from = RLS.from, to = RLS.to, cnt = to - from + 1, s = RLS.s, rec = RLS.rec, tok = ++RLP.tok;
+  if (cnt < 1) return;
+  var AC2; try { AC2 = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { rlPreviewFallback(); return; }
+  RLP.on = true; RLP.ctx = AC2; rlPvBtn(true);
+  var bufs = [], p = Promise.resolve();
+  for (var a = from; a <= to; a++) (function (a) {
+    p = p.then(function () {
+      if (RLP.tok !== tok) throw 'stop';
+      var key = rec + '/' + s + '/' + a; if (RLBUF[key]) return RLBUF[key];
+      rlSt('جارٍ تحميل التلاوة قبل التشغيل • الآية ' + ar(a) + ' • ' + ar(a - from + 1) + ' من ' + ar(cnt), (a - from) / cnt);
+      return rlFetchBuf(AC2, s, a).then(function (b) { RLBUF[key] = b; return b; });
+    }).then(function (b) { bufs.push(b); });
+  })(a);
+  p.then(function () {
+    if (RLP.tok !== tok) return;
+    rlSt('', null);
+    var t0 = AC2.currentTime + 0.15, t = 0;
+    bufs.forEach(function (b, i) {
+      var n = AC2.createBufferSource(); n.buffer = b; n.connect(AC2.destination); n.start(t0 + t);
+      RLP.starts.push(t); t += b.duration; RLP.srcs.push(n);
+    });
+    RLP.t0 = t0; RLP.end = t;
+    RLP.srcs[RLP.srcs.length - 1].onended = function () { if (RLP.tok === tok) rlPreviewStop(); };
+  }).catch(function (e) {
+    if (e === 'stop' || RLP.tok !== tok) return;
+    try { AC2.close(); } catch (x) {} RLP.ctx = null; RLP.on = false; rlSt('', null);
+    rlPreviewFallback();
+  });
+}
+function rlPvIndex() {   // رقم الآية الحالية ووقتها المحلي من ساعة الصوت نفسها
+  if (!RLP.on || !RLP.ctx || !RLP.starts.length) return null;
+  var t = RLP.ctx.currentTime - RLP.t0; if (t < 0) return { i: 0, t: 0 };
+  var i = 0; for (var k = 0; k < RLP.starts.length; k++) if (t >= RLP.starts[k]) i = k;
+  return { i: i, t: t - RLP.starts[i] };
+}
+function rlCleanup() {   // عند مغادرة الاستوديو: إيقاف كل شيء وتحرير الذاكرة
+  rlPreviewStop();
+  if (RLS.media && RLS.mkind === 'v') { try { RLS.media.pause(); } catch (e) {} }
+  if (RLS.out && RLS.out.url) { try { URL.revokeObjectURL(RLS.out.url); } catch (e) {} RLS.out = null; }
+  RLBUF = {};
 }
 function viewReels() {
   var R = RLS, cnt = rlCount(R.s); if (R.to > cnt) R.to = cnt; if (R.from > R.to) R.from = R.to;
   var h = '<div class="stack rl">';
   h += '<div class="card stack"><b>السورة والآيات</b><label class="fld">السورة<select id="rls">' + RS.names.map(function (n, i) { return '<option value="' + (i + 1) + '"' + (i + 1 === R.s ? ' selected' : '') + '>' + ar(i + 1) + '. ' + n + '</option>'; }).join('') + '</select></label>' +
     '<div class="row"><label class="fld" style="flex:1">من الآية<input type="number" inputmode="numeric" id="rlf" min="1" max="' + cnt + '" value="' + R.from + '"></label><label class="fld" style="flex:1">إلى الآية<input type="number" inputmode="numeric" id="rlt" min="1" max="' + cnt + '" value="' + R.to + '"></label></div>' +
-    '<p class="meta" id="rlest">عدد الآيات: ' + ar(R.to - R.from + 1) + ' · المدة التقريبية: ' + rlFmt(rlEst()) + '</p></div>';
+    '<p class="meta" id="rlest">عدد الآيات ' + ar(R.to - R.from + 1) + ' · المدة التقريبية ' + rlFmt(rlEst()) + '</p></div>';
   h += '<div class="card stack"><b>القارئ</b><label class="fld">اختر القارئ<select id="rlr">' + RLR.map(function (r) { return '<option value="' + r.id + '"' + (r.id === R.rec ? ' selected' : '') + '>' + r.n + '</option>'; }).join('') + '</select></label>' +
     '<button class="btn" type="button" id="rlpv" data-act="rlpv">استمع للمعاينة</button><p class="meta">التلاوات من مصدر مجاني للنشر الدعوي EveryAyah.com وتحتاج اتصالًا بالإنترنت.</p></div>';
   h += '<div class="card stack"><b>الخلفية</b><div class="seg" role="group"><button type="button" data-act="rlbg" data-v="black" aria-pressed="' + (R.bg === 'black') + '">أسود فخم</button><button type="button" data-act="rlbg" data-v="nature" aria-pressed="' + (R.bg === 'nature') + '">طبيعة هادئة</button><button type="button" data-act="rlbg" data-v="islamic" aria-pressed="' + (R.bg === 'islamic') + '">صور إسلامية</button><button type="button" data-act="rlbg" data-v="media" aria-pressed="' + (R.bg === 'media') + '">خلفيتي</button></div>';
@@ -4085,10 +4211,10 @@ function viewReels() {
     h += '<div class="rlg">' + (R.bg === 'nature' ? NSC : ISC).map(function (x) { return '<button type="button" class="rlsc" data-act="rlsc" data-v="' + x.id + '" aria-pressed="' + (R.sc === x.id) + '"><canvas width="72" height="128" data-sc="' + x.id + '"></canvas><span>' + x.n + '</span></button>'; }).join('') + '</div>' +
       '<p class="meta">' + (R.bg === 'nature' ? 'مشاهد طبيعية متحركة هادئة.' : 'مشاهد إسلامية بحركة تقريب بطيئة وناعمة (Ken Burns).') + ' مرسومة داخل التطبيق نفسه، فلا حقوق نشر لأحد عليها.</p>';
   }
-  if (R.bg !== 'black') h += '<label class="fld">درجة تعتيم الخلفية: <span id="rldv">' + ar(R.dim) + '٪</span><input type="range" id="rldim" min="0" max="90" value="' + R.dim + '"></label>';
+  if (R.bg !== 'black') h += '<label class="fld">درجة تعتيم الخلفية <span id="rldv">' + ar(R.dim) + '٪</span><input type="range" id="rldim" min="0" max="90" value="' + R.dim + '"></label>';
   if (R.bg === 'media') h += '<label class="fld">صورة أو فيديو من جهازك<input type="file" id="rlfile" accept="image/*,video/*"></label><label class="fld">أو الصق رابطًا مباشرًا لصورة أو فيديو (.jpg .png .mp4 .webm)<input type="url" id="rlurl" placeholder="https://" dir="ltr"></label><button class="btn" type="button" data-act="rlurlgo">استخدام الرابط</button><p class="meta" id="rlurlst"></p><p class="meta">الصورة تتحرك بتقريب ناعم، والفيديو يُدمج كما هو. تأكد أن ما تختاره من جهازك لا يخالف حقوق أحد.</p>';
   h += '</div>';
-  h += '<div class="card stack"><b>النص</b><label class="fld">حجم الخط: <span id="rlfv">' + ar(R.fs) + '٪</span><input type="range" id="rlfs" min="60" max="140" value="' + R.fs + '"></label>' +
+  h += '<div class="card stack"><b>النص</b><label class="fld">حجم الخط <span id="rlfv">' + ar(R.fs) + '٪</span><input type="range" id="rlfs" min="60" max="140" value="' + R.fs + '"></label>' +
     '<div class="row"><span>لون الآية</span><input type="color" id="rlcol" value="' + R.color + '"></div>' +
     '<div class="chks">' +
     '<label class="rlchk"><span>إظهار اسم السورة</span><input type="checkbox" id="rlshS"' + (R.shS ? ' checked' : '') + '></label>' +
@@ -4096,7 +4222,10 @@ function viewReels() {
     '<label class="rlchk"><span>إظهار التفسير الميسر أسفل الآية • يحتاج إنترنت</span><input type="checkbox" id="rltaf"' + (R.taf ? ' checked' : '') + '></label>' +
     '<label class="rlchk"><span>إظهار اسم القارئ</span><input type="checkbox" id="rlshR"' + (R.shR ? ' checked' : '') + '></label>' +
     '<label class="rlchk"><span>إظهار توقيع خفيف باسم روح المسلم</span><input type="checkbox" id="rlshSig"' + (R.shSig ? ' checked' : '') + '></label>' + '</div></div>';
-  h += '<div class="card stack"><b>المقاس والدقة</b><div class="seg" role="group"><button type="button" data-act="rlfmt" data-v="v" aria-pressed="' + (R.fmt === 'v') + '">طولي ٩:١٦</button><button type="button" data-act="rlfmt" data-v="s" aria-pressed="' + (R.fmt === 's') + '">مربع ١:١</button></div>' +
+  h += '<div class="card stack"><b>المقاس والدقة</b><div class="rlar" role="group" aria-label="المقاس">' + RLAR.map(function (q) {
+    var p = q === 'orig' ? [1, 1] : q.split(':'), w = +p[0], hh = +p[1], bw = w >= hh ? 40 : Math.round(40 * w / hh), bh = w >= hh ? Math.round(40 * hh / w) : 40;
+    return '<button type="button" class="rlarc" data-act="rlfmt" data-v="' + q + '" aria-pressed="' + (R.fmt === q) + '"><span class="rlbox"><i style="width:' + bw + 'px;height:' + bh + 'px' + (q === 'orig' ? ';border-style:dashed' : '') + '"></i></span><b>' + (q === 'orig' ? 'أصلي' : ar(w) + ':' + ar(hh)) + '</b></button>';
+  }).join('') + '</div>' +
     '<div class="seg" role="group"><button type="button" data-act="rlres" data-v="720" aria-pressed="' + (R.res === 720) + '">٧٢٠p</button><button type="button" data-act="rlres" data-v="1080" aria-pressed="' + (R.res === 1080) + '">١٠٨٠p</button></div></div>';
   h += '<div class="card stack"><b>المعاينة</b><div class="pv"><canvas id="rlcv" width="360" height="640"></canvas></div>' +
     '<div class="row" style="justify-content:center"><button class="btn ghost" type="button" data-act="rlprev">الآية السابقة</button><button class="btn ghost" type="button" data-act="rlnext">الآية التالية</button></div>' +
@@ -4109,7 +4238,7 @@ function viewReels() {
 function rlThumbs() {
   var l = document.querySelectorAll('canvas[data-sc]'); for (var i = 0; i < l.length; i++) { var sc = rlScene(l[i].getAttribute('data-sc')); if (sc) { try { sc.f(l[i].getContext('2d'), l[i].width, l[i].height, 4); } catch (e) {} } }
 }
-function rlRefresh() { var e = document.getElementById('rlest'); if (e) e.textContent = 'عدد الآيات: ' + ar(RLS.to - RLS.from + 1) + ' · المدة التقريبية: ' + rlFmt(rlEst()); }
+function rlRefresh() { var e = document.getElementById('rlest'); if (e) e.textContent = 'عدد الآيات ' + ar(RLS.to - RLS.from + 1) + ' · المدة التقريبية ' + rlFmt(rlEst()); }
 function rlTafLoad() { if (RLS.taf && !RLS.tafs[RLS.s]) rlTafsir().catch(function () {}); }
 document.addEventListener('click', function (e) {
   var el = e.target.closest && e.target.closest('[data-act^="rl"]'); if (!el) return;
@@ -4176,7 +4305,7 @@ function render(keep) {
   if (!keep) window.scrollTo(0, 0);
   if (v.after) v.after();
 }
-window.addEventListener('hashchange', function () { ROUTE = null; if (!Q.goto) Q.s = 0; render(); });
+window.addEventListener('hashchange', function () { if (!/reels/.test(location.hash)) rlCleanup(); ROUTE = null; if (!Q.goto) Q.s = 0; render(); });
 window.addEventListener('popstate', function () { ROUTE = null; if (!Q.goto) Q.s = 0; render(); });
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
