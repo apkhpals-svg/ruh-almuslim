@@ -1,0 +1,584 @@
+#!/usr/bin/env python3
+"""يجهّز مشروع الأندرويد بعد `npx cap add android`:
+- أيقونة التطبيق (عادية ودائرية وأمامية للأيقونة التكيّفية)
+- أيقونة شريط الإشعارات ic_stat_icon (هلال أبيض على خلفية شفافة)
+- صلاحيات الإشعارات والتنبيه الدقيق والموقع
+- رقم الإصدار: versionCode = GITHUB_RUN_NUMBER و versionName = 1.0.<GITHUB_RUN_NUMBER>
+- التوقيع بمفتاح ثابت (KS_PATH / KS_PASS / KS_ALIAS) كي يتحدّث التطبيق فوق القديم بدون حذف بياناته
+- حقن رقم البناء داخل index.html ليعرف التطبيق نسخته عند فحص التحديثات
+- طبقة جافا أصلية للمنبّهات: RuhAlarmReceiver (setAlarmClock) + ملحق RuhBattery.scheduleAlarms + إعدادات WebView في MainActivity
+"""
+import os, re, sys
+from PIL import Image, ImageDraw
+
+RES = 'android/app/src/main/res'
+MANIFEST = 'android/app/src/main/AndroidManifest.xml'
+if not os.path.isdir(RES):
+    sys.exit('android project not found: run `npx cap add android` first')
+
+def load(*names):
+    for n in names:
+        if os.path.exists(n):
+            return Image.open(n).convert('RGBA')
+    sys.exit('icon not found: ' + ', '.join(names))
+
+icon = load('icon-512.png', 'www/icon-512.png')
+maskable = load('icon-maskable-512.png', 'icon-512.png', 'www/icon-512.png')
+
+def save(img, path, size):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.resize((size, size), Image.LANCZOS).save(path)
+
+def circle(img, size):
+    im = img.resize((size, size), Image.LANCZOS)
+    mask = Image.new('L', (size * 4, size * 4), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, size * 4 - 1, size * 4 - 1), fill=255)
+    mask = mask.resize((size, size), Image.LANCZOS)
+    out = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    out.paste(im, (0, 0), mask)
+    return out
+
+launcher = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
+foreground = {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}
+for d, s in launcher.items():
+    base = os.path.join(RES, 'mipmap-' + d)
+    save(icon, os.path.join(base, 'ic_launcher.png'), s)
+    circle(icon, s).save(os.path.join(base, 'ic_launcher_round.png'))
+    save(maskable, os.path.join(base, 'ic_launcher_foreground.png'), foreground[d])
+
+os.makedirs(os.path.join(RES, 'values'), exist_ok=True)
+with open(os.path.join(RES, 'values', 'ic_launcher_background.xml'), 'w') as f:
+    f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0B0D10</color>\n</resources>\n')
+
+# الأيقونة التكيّفية تشير صراحةً إلى صور mipmap التي كتبناها
+os.makedirs(os.path.join(RES, 'mipmap-anydpi-v26'), exist_ok=True)
+for n in ('ic_launcher', 'ic_launcher_round'):
+    with open(os.path.join(RES, 'mipmap-anydpi-v26', n + '.xml'), 'w') as f:
+        f.write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n')
+# حذف نسخة الأيقونة المتجهة الافتراضية كي لا يحدث تعارض بالأسماء
+import glob
+for p in glob.glob(os.path.join(RES, 'drawable*', 'ic_launcher_foreground.xml')):
+    os.remove(p)
+
+# أيقونة الإشعار: يجب أن تكون بيضاء على شفاف (أندرويد يلوّنها بـ iconColor)
+# الهلال بقناع: قرص كبير ناقص قرص أصغر (بلا أي نجمة)
+def crescent(size):
+    S = 768
+    mask = Image.new('L', (S, S), 0)
+    md = ImageDraw.Draw(mask)
+    md.ellipse((90, 120, 90 + 540, 120 + 540), fill=255)
+    cut = Image.new('L', (S, S), 0)
+    ImageDraw.Draw(cut).ellipse((230, 60, 230 + 500, 60 + 500), fill=255)
+    from PIL import ImageChops
+    mask = ImageChops.subtract(mask, cut)
+    white = Image.new('RGBA', (S, S), (255, 255, 255, 255))
+    out = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    out.paste(white, (0, 0), mask)
+    return out.resize((size, size), Image.LANCZOS)
+
+for d, s in {'mdpi': 24, 'hdpi': 36, 'xhdpi': 48, 'xxhdpi': 72, 'xxxhdpi': 96}.items():
+    p = os.path.join(RES, 'drawable-' + d, 'ic_stat_icon.png')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    crescent(s).save(p)
+
+# صلاحيات
+perms = [
+    'android.permission.POST_NOTIFICATIONS',
+    'android.permission.SCHEDULE_EXACT_ALARM',
+    'android.permission.USE_EXACT_ALARM',
+    'android.permission.RECEIVE_BOOT_COMPLETED',
+    'android.permission.VIBRATE',
+    'android.permission.WAKE_LOCK',
+    'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+    'android.permission.ACCESS_COARSE_LOCATION',
+    'android.permission.ACCESS_FINE_LOCATION',
+]
+m = open(MANIFEST, encoding='utf-8').read()
+add = ''.join('    <uses-permission android:name="%s" />\n' % p for p in perms if p not in m)
+if add:
+    m = re.sub(r'(\s*<application)', '\n' + add.rstrip('\n') + r'\n\1', m, count=1)
+open(MANIFEST, 'w', encoding='utf-8').write(m)
+print('prepared icons, notification icon and permissions')
+
+# ---------- رقم الإصدار ----------
+run = os.environ.get('GITHUB_RUN_NUMBER', '1')
+if not run.isdigit():
+    run = '1'
+GRADLE = 'android/app/build.gradle'
+g = open(GRADLE, encoding='utf-8').read()
+g, n1 = re.subn(r'versionCode\s+\d+', 'versionCode ' + run, g, count=1)
+g, n2 = re.subn(r'versionName\s+"[^"]*"', 'versionName "1.0.' + run + '"', g, count=1)
+if not (n1 and n2):
+    sys.exit('versionCode/versionName not found in build.gradle')
+
+# ---------- التوقيع بمفتاح ثابت ----------
+if os.environ.get('KS_PATH') and 'signingConfigs {' not in g:
+    signing = (
+        '    signingConfigs {\n'
+        '        release {\n'
+        '            storeFile file(System.getenv("KS_PATH"))\n'
+        '            storePassword System.getenv("KS_PASS")\n'
+        '            keyAlias System.getenv("KS_ALIAS")\n'
+        '            keyPassword System.getenv("KS_PASS")\n'
+        '        }\n'
+        '    }\n'
+    )
+    g, n3 = re.subn(r'(\n\s*buildTypes\s*\{)', '\n' + signing + r'\1', g, count=1)
+    g, n4 = re.subn(r'(buildTypes\s*\{\s*release\s*\{)', r'\1\n            signingConfig signingConfigs.release', g, count=1)
+    if not (n3 and n4):
+        sys.exit('could not patch signing config into build.gradle')
+open(GRADLE, 'w', encoding='utf-8').write(g)
+print('versionCode', run, 'versionName 1.0.' + run)
+
+# ---------- رقم البناء داخل التطبيق ----------
+for page in ('www/index.html',):
+    if os.path.exists(page):
+        t = open(page, encoding='utf-8').read()
+        if 'var APP_BUILD = 0;' in t:
+            open(page, 'w', encoding='utf-8').write(t.replace('var APP_BUILD = 0;', 'var APP_BUILD = ' + run + ';', 1))
+            print('APP_BUILD =', run)
+
+
+# ---------- طبقة الأندرويد الأصلية (Java) ----------
+# ١) RuhAlarmReceiver: مستقبِل المنبّهات (يعرض الإشعار بلا إنترنت، ويرفض الفارغ والمتأخر أكثر من دقيقتين، ويعيد الجدولة بعد إعادة التشغيل)
+# ٢) BatteryPlugin (RuhBattery): scheduleAlarms / pending / clearAll / notifStatus / requestNotif + إرشاد البطارية
+# ٣) MainActivity: إعدادات WebView الأصلية + تسجيل الملحق
+PKG = 'com.ruhalmuslim.app'
+JDIR = os.path.join('android/app/src/main/java', *PKG.split('.'))
+os.makedirs(JDIR, exist_ok=True)
+
+RECEIVER_JAVA = r"""package __PKG__;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * مستقبِل منبّهات روح المسلم الأصلي.
+ * - يعرض الإشعار عند رنين المنبّه حتى والتطبيق مغلق وبلا إنترنت.
+ * - يرفض أي إشعار بلا عنوان أو نص، وأي إشعار فات موعده أكثر من دقيقتين، فلا يتراكم شيء ولا ينطلق متأخر دفعة واحدة.
+ * - بعد إعادة تشغيل الهاتف أو تحديث التطبيق يعيد جدولة المنبّهات المحفوظة التي لم يحن موعدها.
+ */
+public class RuhAlarmReceiver extends BroadcastReceiver {
+    public static final String ACTION_ALARM = "__PKG__.RUH_ALARM";
+    public static final String CHANNEL_ID = "ruh_native";
+    static final String PREFS = "ruh_alarms";
+    static final String KEY = "list";
+    static final int MAX_ALARMS = 40;
+    static final long LATE_LIMIT_MS = 120000L;
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (context == null || intent == null) return;
+        String action = intent.getAction();
+        if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+            try {
+                restore(context);
+            } catch (Throwable t) {
+            }
+            return;
+        }
+        if (!ACTION_ALARM.equals(action)) return;
+        try {
+            show(context, intent.getLongExtra("at", 0L), intent.getStringExtra("title"), intent.getStringExtra("body"));
+        } catch (Throwable t) {
+        }
+    }
+
+    private static void show(Context context, long at, String title, String body) {
+        // 1) لا إشعار بلا عنوان أو نص
+        if (title == null || title.trim().length() == 0 || body == null || body.trim().length() == 0) return;
+        // 2) لا إشعار فات موعده أكثر من دقيقتين
+        if (System.currentTimeMillis() - at > LATE_LIMIT_MS) return;
+        NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        ensureChannel(context);
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(context, CHANNEL_ID);
+        else b = new Notification.Builder(context);
+        int icon = context.getResources().getIdentifier("ic_stat_icon", "drawable", context.getPackageName());
+        if (icon == 0) icon = android.R.drawable.ic_popup_reminder;
+        b.setSmallIcon(icon);
+        b.setContentTitle(title.trim());
+        b.setContentText(body.trim());
+        b.setStyle(new Notification.BigTextStyle().bigText(body.trim()));
+        b.setAutoCancel(true);
+        b.setShowWhen(true);
+        b.setWhen(at);
+        b.setCategory(Notification.CATEGORY_REMINDER);
+        b.setColor(0xFFD4AF37);
+        if (Build.VERSION.SDK_INT < 26) {
+            b.setPriority(Notification.PRIORITY_HIGH);
+            b.setDefaults(Notification.DEFAULT_ALL);
+        }
+        Intent open = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        if (open != null) {
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            b.setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | immutable()));
+        }
+        nm.notify((int) (at / 60000L), b.build());
+    }
+
+    static int immutable() {
+        return Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
+    }
+
+    public static void ensureChannel(Context context) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null || nm.getNotificationChannel(CHANNEL_ID) != null) return;
+        NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "تذكيرات روح المسلم", NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription("الأذان والأذكار والصيام");
+        ch.enableVibration(true);
+        ch.enableLights(true);
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(ch);
+    }
+
+    private static Intent baseIntent(Context app) {
+        Intent i = new Intent(ACTION_ALARM);
+        i.setClass(app, RuhAlarmReceiver.class);
+        return i;
+    }
+
+    private static int code(long at) {
+        return (int) (at / 1000L);
+    }
+
+    private static void cancelOne(AlarmManager am, Context app, long at) {
+        try {
+            PendingIntent pi = PendingIntent.getBroadcast(app, code(at), baseIntent(app), PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+            am.cancel(pi);
+            pi.cancel();
+        } catch (Throwable t) {
+        }
+    }
+
+    private static JSONArray readStored(Context app) {
+        try {
+            String s = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "[]");
+            return new JSONArray(s);
+        } catch (Throwable t) {
+            return new JSONArray();
+        }
+    }
+
+    public static int pendingCount(Context context) {
+        Context app = context.getApplicationContext();
+        JSONArray a = readStored(app);
+        long now = System.currentTimeMillis();
+        int n = 0;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && o.optLong("at", 0L) > now) n++;
+        }
+        return n;
+    }
+
+    /** يمسح كل المنبّهات المجدولة سابقًا والإشعارات المتراكمة في الشريط. */
+    public static void cancelAllAlarms(Context context) {
+        Context app = context.getApplicationContext();
+        AlarmManager am = (AlarmManager) app.getSystemService(Context.ALARM_SERVICE);
+        JSONArray old = readStored(app);
+        if (am != null) {
+            for (int i = 0; i < old.length(); i++) {
+                JSONObject o = old.optJSONObject(i);
+                if (o != null) cancelOne(am, app, o.optLong("at", 0L));
+            }
+        }
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, "[]").apply();
+        NotificationManager nm = (NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancelAll();
+    }
+
+    /**
+     * يجدول المنبّهات عبر setAlarmClock (يعامله النظام كمنبّه ساعة حقيقي فلا يؤجّله ولا يجمّده).
+     * append=false: يمسح كل ما سبق (المنبّهات والإشعارات المتراكمة) قبل الجدولة. append=true: يضيف فقط (للاختبار).
+     * يعيد عدد المنبّهات المجدولة فعلًا.
+     */
+    public static int scheduleAll(Context context, JSONArray list, boolean append) {
+        Context app = context.getApplicationContext();
+        AlarmManager am = (AlarmManager) app.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return 0;
+        long now = System.currentTimeMillis();
+        JSONArray store = new JSONArray();
+        if (append) {
+            JSONArray old = readStored(app);
+            for (int i = 0; i < old.length(); i++) {
+                JSONObject o = old.optJSONObject(i);
+                if (o != null && o.optLong("at", 0L) > now) store.put(o);
+            }
+        } else {
+            cancelAllAlarms(app);
+        }
+        Intent open = app.getPackageManager().getLaunchIntentForPackage(app.getPackageName());
+        PendingIntent show = null;
+        if (open != null) {
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            show = PendingIntent.getActivity(app, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+        }
+        int n = 0;
+        for (int i = 0; i < list.length() && store.length() < MAX_ALARMS; i++) {
+            JSONObject o = list.optJSONObject(i);
+            if (o == null) continue;
+            long at = o.optLong("at", 0L);
+            String title = o.optString("title", "");
+            String body = o.optString("body", "");
+            if (at <= now + 1000L) continue;
+            if (title.trim().length() == 0 || body.trim().length() == 0) continue;
+            try {
+                Intent it = baseIntent(app);
+                it.putExtra("at", at);
+                it.putExtra("title", title);
+                it.putExtra("body", body);
+                PendingIntent op = PendingIntent.getBroadcast(app, code(at), it, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show != null ? show : op), op);
+                JSONObject keep = new JSONObject();
+                keep.put("at", at);
+                keep.put("title", title);
+                keep.put("body", body);
+                store.put(keep);
+                n++;
+            } catch (Throwable t) {
+            }
+        }
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, store.toString()).apply();
+        return n;
+    }
+
+    /** بعد إعادة التشغيل أو تحديث التطبيق: نعيد جدولة المحفوظ الذي لم يحن موعده. */
+    static void restore(Context context) {
+        Context app = context.getApplicationContext();
+        JSONArray old = readStored(app);
+        if (old.length() == 0) return;
+        ensureChannel(app);
+        scheduleAll(app, old, false);
+    }
+}
+"""
+
+BATTERY_JAVA = r"""package __PKG__;
+
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.PowerManager;
+import android.provider.Settings;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+
+@CapacitorPlugin(
+    name = "RuhBattery",
+    permissions = {
+        @Permission(alias = "notifications", strings = { "android.permission.POST_NOTIFICATIONS" })
+    }
+)
+public class BatteryPlugin extends Plugin {
+    private boolean unrestricted() {
+        if (Build.VERSION.SDK_INT < 23) return true;
+        PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+        return pm != null && pm.isIgnoringBatteryOptimizations(getContext().getPackageName());
+    }
+
+    private boolean notifEnabled() {
+        NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return false;
+        if (Build.VERSION.SDK_INT >= 24) return nm.areNotificationsEnabled();
+        return true;
+    }
+
+    @PluginMethod
+    public void status(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("unrestricted", unrestricted());
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void open(PluginCall call) {
+        String pkg = getContext().getPackageName();
+        try {
+            Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + pkg));
+            getActivity().startActivity(i);
+        } catch (Exception e1) {
+            try {
+                getActivity().startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            } catch (Exception e2) {
+                try {
+                    getActivity().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg)));
+                } catch (Exception e3) {
+                    call.reject("no settings");
+                    return;
+                }
+            }
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void appSettings(PluginCall call) {
+        try {
+            getActivity().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName())));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("no settings");
+        }
+    }
+
+    /** حالة إذن الإشعارات. */
+    @PluginMethod
+    public void notifStatus(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("granted", notifEnabled());
+        call.resolve(r);
+    }
+
+    /** يطلب إذن الإشعارات (أندرويد 13+) أو يعيد حالته الحالية في الإصدارات الأقدم. */
+    @PluginMethod
+    public void requestNotif(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
+            requestPermissionForAlias("notifications", call, "notifPermCallback");
+            return;
+        }
+        JSObject r = new JSObject();
+        r.put("granted", notifEnabled());
+        call.resolve(r);
+    }
+
+    @PermissionCallback
+    private void notifPermCallback(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("granted", notifEnabled());
+        call.resolve(r);
+    }
+
+    /**
+     * يستقبل { alarms: [{ at, title, body }], append?: boolean } ويجدولها عبر AlarmManager.setAlarmClock.
+     * بدون append يمسح كل المنبّهات القديمة والإشعارات المتراكمة أولًا.
+     */
+    @PluginMethod
+    public void scheduleAlarms(PluginCall call) {
+        try {
+            JSArray arr = call.getArray("alarms");
+            Boolean ap = call.getBoolean("append", false);
+            boolean append = ap != null && ap.booleanValue();
+            if (arr == null) {
+                call.reject("alarms missing");
+                return;
+            }
+            RuhAlarmReceiver.ensureChannel(getContext());
+            int n = RuhAlarmReceiver.scheduleAll(getContext(), arr, append);
+            JSObject r = new JSObject();
+            r.put("count", n);
+            call.resolve(r);
+        } catch (Throwable t) {
+            call.reject("schedule failed");
+        }
+    }
+
+    /** عدد المنبّهات المحفوظة التي لم يحن موعدها بعد. */
+    @PluginMethod
+    public void pending(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("count", RuhAlarmReceiver.pendingCount(getContext()));
+        call.resolve(r);
+    }
+
+    /** يمسح الإشعارات المتراكمة في الشريط فقط (دون المساس بالمنبّهات المجدولة). */
+    @PluginMethod
+    public void clearAll(PluginCall call) {
+        try {
+            NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancelAll();
+        } catch (Throwable t) {
+        }
+        call.resolve();
+    }
+}
+"""
+
+MAIN_JAVA = r"""package __PKG__;
+
+import android.os.Bundle;
+import android.view.View;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(BatteryPlugin.class);
+        super.onCreate(savedInstanceState);
+        try {
+            WebView wv = getBridge().getWebView();
+            WebSettings ws = wv.getSettings();
+            ws.setDomStorageEnabled(true);
+            ws.setCacheMode(WebSettings.LOAD_DEFAULT);
+            wv.setOverScrollMode(View.OVER_SCROLL_NEVER);   // بلا سحب للتحديث ولا توهّج الحافة كالمتصفح
+            wv.setVerticalScrollBarEnabled(false);
+            wv.setHorizontalScrollBarEnabled(false);
+        } catch (Throwable t) {
+        }
+        try {
+            getBridge().addWebViewListener(new WebViewListener() {
+                @Override
+                public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                    // لا يُغلق التطبيق إن مات مُصيِّر الويب؛ نعيد إنشاء الواجهة
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            try {
+                                recreate();
+                            } catch (Exception e) {
+                            }
+                        }
+                    });
+                    return true;
+                }
+            });
+        } catch (Throwable t) {
+        }
+    }
+}
+"""
+
+for name, src in (('RuhAlarmReceiver.java', RECEIVER_JAVA), ('BatteryPlugin.java', BATTERY_JAVA), ('MainActivity.java', MAIN_JAVA)):
+    with open(os.path.join(JDIR, name), 'w', encoding='utf-8') as f:
+        f.write(src.replace('__PKG__', PKG))
+
+# تسجيل المستقبِل في AndroidManifest.xml (داخل <application>)
+m = open(MANIFEST, encoding='utf-8').read()
+if 'RuhAlarmReceiver' not in m:
+    receiver = (
+        '\n        <receiver android:name="%s.RuhAlarmReceiver" android:enabled="true" android:exported="false">\n'
+        '            <intent-filter>\n'
+        '                <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
+        '                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />\n'
+        '            </intent-filter>\n'
+        '        </receiver>\n    ' % PKG
+    )
+    if '</application>' not in m:
+        sys.exit('</application> not found in AndroidManifest.xml')
+    m = m.replace('</application>', receiver + '</application>', 1)
+    open(MANIFEST, 'w', encoding='utf-8').write(m)
+print('native alarm layer written: RuhAlarmReceiver, BatteryPlugin (RuhBattery), MainActivity, manifest receiver')
