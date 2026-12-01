@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap">
 <style>
 /* التصميم: تطبيق ذو عمود واحد بحجم الهاتف، أخضر عميق مع نحاسيّ دافئ للتمييز، بلا صور لكائنات حية */
 :root {
@@ -863,7 +863,7 @@ nav.tabs a .emo{display:none}
 .rlarc[aria-pressed="true"]{background:linear-gradient(160deg,#FFF6D6,#F1D98A);color:#2a2108;border-color:#D4AF37;box-shadow:0 0 0 2px rgba(212,175,55,.35)}
 .rlarc[aria-pressed="true"] i{opacity:1}
 </style>
-<style>.rlch{display:flex;gap:6px;overflow-x:auto;padding:2px 0}.rlch button{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px}.rlch button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}.rlsc img{width:100%;aspect-ratio:9/12;object-fit:cover;border-radius:8px;display:block}.rlfonts{flex-wrap:wrap}.rlfonts button{flex:1 1 40%}</style></head>
+<style>.rlch{display:flex;gap:6px;overflow-x:auto;padding:2px 0}.rlch button{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px}.rlch button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}.rlsc img{width:100%;aspect-ratio:9/12;object-fit:cover;border-radius:8px;display:block}.rlfonts{flex-wrap:wrap}.rlfonts button{flex:1 1 40%}</style><style>.dzk{margin:2px 0;padding:18px 16px;border-radius:20px;text-align:center;border:1px solid rgba(212,175,55,.45);background:radial-gradient(120% 140% at 50% 0%,rgba(212,175,55,.16),rgba(212,175,55,.03) 60%),var(--card);box-shadow:0 8px 24px rgba(0,0,0,.18)}.dzk p{margin:0;font-family:"Amiri",serif;line-height:2}.dzs{font-size:25px;color:var(--accent);text-shadow:0 0 18px rgba(212,175,55,.28)}.dzt{font-size:19px;color:var(--ink)}.dzd{display:block;height:1px;width:56%;margin:6px auto;background:linear-gradient(90deg,transparent,rgba(212,175,55,.8),transparent)}</style></head>
 <body>
 <div id="app"><header class="top" id="top"></header><main id="main"></main></div>
 <nav class="tabs" id="tabs" aria-label="التنقل"></nav>
@@ -3387,6 +3387,7 @@ function dayIndex() { return Math.floor(Date.now() / 86400000); }
 function viewHome() {
   var tt = todayTimes(), t = tt.t, now = Date.now(), nx = nextPrayer(tt), cur = currentKey(tt), hl = hlKey(tt), fri = isFriday(tt), tz = tt.tz;
   var h = '<div class="stack"><div class="hero"><div class="hijri">' + esc(hijriStr(now, tz)) + '</div><div class="greg">' + esc(gregStr(now, tz)) + '</div>' + ORN + '</div>';
+  h += '<div class="dzk"><p class="dzs" lang="ar">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ ﷺ</p><span class="dzd"></span><p class="dzt" lang="ar">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، أَسْتَغْفِرُ اللَّهَ</p></div>';
   var fq = fastPair(tt), fnote = fq.a && FLAB[fq.a.kind] ? 'اليوم ' + flab(fq.a) : fq.b && FLAB[fq.b.kind] ? 'غدًا ' + flab(fq.b) : '', fk = fq.a && FLAB[fq.a.kind] ? fq.a.kind : fq.b && FLAB[fq.b.kind] ? fq.b.kind : '';
   if (fnote) h += '<div class="card fastcard stack"><a href="#fast" style="color:inherit;text-decoration:none"><div class="label">الصيام</div><b>' + fnote + '</b><p class="meta" style="margin-top:6px;line-height:1.8">' + esc(fadlOf(fk)) + '</p></a>' + shBtn('data-act="fastshare" data-k="' + fk + '" data-w="' + (fq.a && FLAB[fq.a.kind] ? 'a' : 'b') + '"') + '</div>';
   if (fri) h += '<div class="card" style="background:var(--accent-soft)"><b>يوم الجمعة</b><p class="meta" style="margin-top:4px">اغتسل وبكّر إلى المسجد، واقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ، وتحرَّ ساعة الإجابة.</p>' + shBtn('data-act="jmshare"') + '</div>';
@@ -3759,29 +3760,29 @@ document.addEventListener('click', function (e) {
 
 /* ---------- صانع الفيديو القرآني (ريلز) ---------- */
 var RLR = [
-  { id: 'afs', n: 'مشاري العفاسي', ea: 'Alafasy_128kbps' },
-  { id: 'mhr', n: 'ماهر المعيقلي', ea: 'MaherAlMuaiqly128kbps' },
-  { id: 'shr', n: 'سعود الشريم', ea: 'Saood_ash-Shuraym_128kbps' },
-  { id: 'hsr', n: 'محمود خليل الحصري', ea: 'Husary_128kbps' },
+  { id: 'afs', n: 'مشاري العفاسي • مرتّل', ea: 'Alafasy_128kbps' },
+  { id: 'mhr', n: 'ماهر المعيقلي • مرتّل', ea: 'MaherAlMuaiqly128kbps' },
+  { id: 'shr', n: 'سعود الشريم • مرتّل', ea: 'Saood_ash-Shuraym_128kbps' },
+  { id: 'hsr', n: 'محمود خليل الحصري • مرتّل', ea: 'Husary_128kbps' },
   { id: 'mnh', n: 'محمد صديق المنشاوي • مرتّل', ea: 'Minshawy_Murattal_128kbps' },
   { id: 'abd', n: 'عبد الباسط عبد الصمد • مرتّل', ea: 'Abdul_Basit_Murattal_192kbps' },
-  { id: 'sds', n: 'عبد الرحمن السديس', ea: 'Abdurrahmaan_As-Sudais_192kbps' },
-  { id: 'hdf', n: 'علي الحذيفي', ea: 'Hudhaify_128kbps' },
-  { id: 'gmd', n: 'سعد الغامدي', ea: 'Ghamadi_40kbps' },
-  { id: 'shy', n: 'أبو بكر الشاطري', ea: 'Abu_Bakr_Ash-Shaatree_128kbps' },
-  { id: 'ajm', n: 'أحمد العجمي', ea: 'Ahmed_ibn_Ali_al_Ajamy_128kbps_ketaballah.net' },
-  { id: 'hni', n: 'هاني الرفاعي', ea: 'Hani_Rifai_192kbps' },
-  { id: 'qtm', n: 'ناصر القطامي', ea: 'Nasser_Alqatami_128kbps' },
-  { id: 'dsr', n: 'ياسر الدوسري', ea: 'Yasser_Ad-Dussary_128kbps' },
-  { id: 'jhn', n: 'عبد الله الجهني', ea: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps' },
-  { id: 'ayb', n: 'محمد أيوب', ea: 'Muhammad_Ayyoub_128kbps' },
-  { id: 'jbr', n: 'محمد جبريل', ea: 'Muhammad_Jibreel_128kbps' },
+  { id: 'sds', n: 'عبد الرحمن السديس • مرتّل', ea: 'Abdurrahmaan_As-Sudais_192kbps' },
+  { id: 'hdf', n: 'علي الحذيفي • مرتّل', ea: 'Hudhaify_128kbps' },
+  { id: 'gmd', n: 'سعد الغامدي • مرتّل', ea: 'Ghamadi_40kbps' },
+  { id: 'shy', n: 'أبو بكر الشاطري • مرتّل', ea: 'Abu_Bakr_Ash-Shaatree_128kbps' },
+  { id: 'ajm', n: 'أحمد العجمي • مرتّل', ea: 'Ahmed_ibn_Ali_al_Ajamy_128kbps_ketaballah.net' },
+  { id: 'hni', n: 'هاني الرفاعي • مرتّل', ea: 'Hani_Rifai_192kbps' },
+  { id: 'qtm', n: 'ناصر القطامي • مرتّل', ea: 'Nasser_Alqatami_128kbps' },
+  { id: 'dsr', n: 'ياسر الدوسري • مرتّل', ea: 'Yasser_Ad-Dussary_128kbps' },
+  { id: 'jhn', n: 'عبد الله الجهني • مرتّل', ea: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps' },
+  { id: 'ayb', n: 'محمد أيوب • مرتّل', ea: 'Muhammad_Ayyoub_128kbps' },
+  { id: 'jbr', n: 'محمد جبريل • مرتّل', ea: 'Muhammad_Jibreel_128kbps' },
   { id: 'snd', n: 'أيمن سويد • مرتّل', ea: 'Ayman_Sowaid_64kbps' },
   { id: 'hsm', n: 'الحصري • مجوّد', ea: 'Husary_Mujawwad_128kbps' },
   { id: 'mnm', n: 'المنشاوي • مجوّد', ea: 'Minshawy_Mujawwad_192kbps' },
   { id: 'abm', n: 'عبد الباسط • مجوّد', ea: 'Abdul_Basit_Mujawwad_128kbps' }
 ];
-var RLS = { s: 1, from: 1, to: 7, rec: 'afs', fmt: '9:16', res: 720, bg: 'lib', font: 'madina', lib: [], libq: 'sky', libSt: '', libCur: '', total: 30, shSig: 1, dim: 25, fs: 100, color: '#F6E3A1', shS: 1, shN: 1, shR: 1, taf: 0, media: null, mkind: '', busy: false, out: null, prev: null, tafs: {}, st: '', pg: 0 };
+var RLS = { s: 1, from: 1, to: 7, rec: 'afs', fmt: '9:16', res: 720, bg: 'lib', font: 'madina', off: 0, lib: [], libq: 'sky', libSt: '', libCur: '', total: 30, shSig: 1, dim: 25, fs: 100, color: '#F6E3A1', shS: 1, shN: 1, shR: 1, taf: 0, media: null, mkind: '', busy: false, out: null, prev: null, tafs: {}, st: '', pg: 0 };
 function rlCount(s) { return RS.counts[s - 1]; }
 function rlGlobal(s, a) { var g = 0; for (var i = 0; i < s - 1; i++) g += RS.counts[i]; return g + a; }
 function rlPad(n) { return ('00' + n).slice(-3); }
@@ -3792,6 +3793,7 @@ function rlEst() {
   var w = 0; for (var a = RLS.from; a <= RLS.to; a++) w += rlText(RLS.s, a).split(/\s+/).length;
   return Math.round(w * 0.55 + (RLS.to - RLS.from + 1) * 0.7 + 1.3);
 }
+function rlOffTxt(v) { v = +v || 0; return v === 0 ? 'مع القارئ' : (v > 0 ? 'يتأخر ' : 'يسبق ') + ar(Math.abs(v).toFixed(2)) + ' ث'; }
 function rlFmt(sec) { var m = Math.floor(sec / 60), s = sec % 60; return ar(m + ':' + ('0' + s).slice(-2)); }
 var RLAR = ['orig', '9:16', '1:1', '16:9', '4:5', '3:4', '4:3', '2:3'];
 function rlRatio() {   // نسبة العرض إلى الارتفاع للمقاس المختار («أصلي» = نسبة صورة/فيديو الخلفية، وإلا ٩:١٦)
@@ -3826,9 +3828,13 @@ function rlBg(ctx, W, H, t) {
     }
     ctx.fillStyle = 'rgba(0,0,0,' + d + ')'; ctx.fillRect(0, 0, W, H);
   } else {
-    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0d0b08'); g.addColorStop(1, '#030302'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    var gl = ctx.createRadialGradient(W / 2, H * 0.32, 0, W / 2, H * 0.32, W * 0.9);
-    gl.addColorStop(0, 'rgba(212,175,55,' + (0.1 + 0.03 * Math.sin(t * 1.4)) + ')'); gl.addColorStop(1, 'rgba(212,175,55,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0e3a2d'); g.addColorStop(0.55, '#07201a'); g.addColorStop(1, '#020a07'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (var mi = 0; mi < 5; mi++) {   // ضباب شفاف يتحرك ببطء شديد
+      var mx = ((mi * 0.37 + t * 0.012 * (1 + mi * 0.3)) % 1.4 - 0.2) * W, my = H * (0.2 + 0.15 * mi), mr = W * (0.5 + 0.1 * mi), mg = ctx.createRadialGradient(mx, my, 0, mx, my, mr);
+      mg.addColorStop(0, 'rgba(160,215,190,.10)'); mg.addColorStop(1, 'rgba(160,215,190,0)'); ctx.fillStyle = mg; ctx.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
+    }
+    var gl = ctx.createRadialGradient(W / 2, H * 0.1, 0, W / 2, H * 0.1, W * 0.9);
+    gl.addColorStop(0, 'rgba(212,175,55,' + (0.2 + 0.04 * Math.sin(t * 0.8)) + ')'); gl.addColorStop(1, 'rgba(212,175,55,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
   }
   // إضاءة سينمائية: عتمة الحواف + تدرّج علوي وسفلي لقراءة واضحة فوق أي خلفية
   var v = ctx.createRadialGradient(W / 2, H * 0.48, Math.min(W, H) * 0.25, W / 2, H * 0.48, Math.max(W, H) * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
@@ -3836,10 +3842,8 @@ function rlBg(ctx, W, H, t) {
   var wm = ctx.createRadialGradient(W / 2, H * 0.12, 0, W / 2, H * 0.12, W * 0.7); wm.addColorStop(0, 'rgba(212,175,55,.14)'); wm.addColorStop(1, 'rgba(212,175,55,0)'); ctx.fillStyle = wm; ctx.fillRect(0, 0, W, H);
 }
 var RLF = {
-  madina: { n: 'مصحف المدينة ٢٠٠٥', f: '"KFGQPC Uthmanic Script HAFS", "Amiri Quran", Amiri, serif', lh: 2.05 },
-  amiri: { n: 'نسخ أميري', f: 'Amiri, "Amiri Quran", serif', lh: 1.9 },
-  ruqaa: { n: 'رقعة', f: '"Aref Ruqaa", Amiri, serif', lh: 2.0 },
-  kufi: { n: 'كوفي', f: '"Reem Kufi", Amiri, serif', lh: 1.9 }
+  madina: { n: 'مصحف المدينة ٢٠٠٥', f: '"KFGQPC Uthmanic Script HAFS", "Amiri Quran", Amiri, serif', lh: 1.75 },
+  amiriq: { n: 'أميري قرآن', f: '"Amiri Quran", Amiri, serif', lh: 1.8 }
 };
 function rlFont() { return RLF[RLS.font] || RLF.madina; }
 function rlPhrases(text) {   // عبارات من ٢ إلى ٤ كلمات، وتوقيت كل عبارة نسبي إلى عدد حروفها
@@ -3847,7 +3851,8 @@ function rlPhrases(text) {   // عبارات من ٢ إلى ٤ كلمات، وت
   for (k = 0; k < G; k++) { sz = Math.floor(n / G) + (k < n % G ? 1 : 0); var ws = w.slice(i, i + sz); i += sz; wt = ws.join('').replace(/[^ء-يٱ]/g, '').length || 1; out.push({ w: ws, wt: wt }); tot += wt; }
   cs = 0; out.forEach(function (o) { o.f0 = cs / tot; cs += o.wt; o.f1 = cs / tot; }); return out;
 }
-function rlFrame(ctx, W, H, it, t, tIn, tOut) {   // it: {a, text, taf, dur}  — t: الزمن العام، tIn: منذ بداية الآية، tOut: المتبقي منها
+function rlFrame(ctx, W, H, it, t, tIn, tOut) {
+  tIn = tIn - (RLS.off || 0);   // ضبط التزامن: موجب = النص يتأخر عن القارئ، سالب = يسبقه   // it: {a, text, taf, dur}  — t: الزمن العام، tIn: منذ بداية الآية، tOut: المتبقي منها
   rlBg(ctx, W, H, t);
   var k = Math.min(W, H) / 720, gold = '#D4AF37', dur = it.dur || 6, prog = Math.max(0, Math.min(0.999, tIn / dur)), outF = Math.max(0, Math.min(1, (tOut == null ? 9 : tOut) / 0.3));
   ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -3861,7 +3866,7 @@ function rlFrame(ctx, W, H, it, t, tIn, tOut) {   // it: {a, text, taf, dur}  �
   }
   var foot = (RLS.shR ? 50 * k : 0) + (RLS.shSig ? 40 * k : 0) + 16 * k, bottom = H - foot, y0 = RLS.shS ? top + 100 * k : top + 20 * k;
   var hasTaf = !!(RLS.taf && it.taf), tafH = hasTaf ? (H > W * 1.2 ? (bottom - y0) * 0.3 : (bottom - y0) * 0.36) : 0, ayTop = y0, ayBot = bottom - tafH - (hasTaf ? 14 * k : 0), areaH = ayBot - ayTop, maxW = W * 0.82;
-  var fo = rlFont(), size = Math.round(84 * k * RLS.fs / 100), minS = Math.max(30 * k, 20), lines, lh, ph = rlPhrases(it.text), pi = ph.length - 1, f = Math.max(0, Math.min(0.9999, tIn / dur));
+  var fo = rlFont(), size = Math.round(60 * k * RLS.fs / 100), minS = Math.max(30 * k, 20), lines, lh, ph = rlPhrases(it.text), pi = ph.length - 1, f = Math.max(0, Math.min(0.9999, tIn / dur));
   for (var q = 0; q < ph.length; q++) if (f >= ph[q].f0 && f < ph[q].f1) { pi = q; break; }
   var cp = ph[pi], txt = cp.w.join(' ') + (pi === ph.length - 1 ? ' ' + ar(it.a) : '');   // رقم الآية مع آخر كلمة منها فقط
   for (var n = 0; n < 30; n++) {
@@ -3870,7 +3875,7 @@ function rlFrame(ctx, W, H, it, t, tIn, tOut) {   // it: {a, text, taf, dur}  �
   }
   var ps = cp.f0 * dur, pe = cp.f1 * dur, fd = Math.min(0.22, (pe - ps) / 3), fade = Math.max(0, Math.min(1, (tIn - ps) / fd, (pe - tIn) / fd));
   if (pi === ph.length - 1) fade = Math.min(Math.max(0, Math.min(1, (tIn - ps) / fd)), outF);
-  var bh = lines.length * lh, sy = ayTop + (areaH - bh) / 2 + lh / 2 + (1 - fade) * 12 * k;
+  var bh = lines.length * lh, cyy = hasTaf ? ayTop + areaH / 2 : H / 2, sy = cyy - bh / 2 + lh / 2 + (1 - fade) * 12 * k;
   ctx.globalAlpha = fade; ctx.fillStyle = RLS.color;
   ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 22 * k; ctx.shadowOffsetY = 3 * k;
   lines.forEach(function (l, i) { ctx.fillText(l, W / 2, sy + i * lh); ctx.fillText(l, W / 2, sy + i * lh); });
@@ -3918,16 +3923,24 @@ function rlTrim(AC2, b) {   // قصّ الصمت الزائد في بداية ا
     function loud(i) { for (var c = 0; c < ch; c++) if (Math.abs(d[c][i]) > th) return true; return false; }
     var i0 = 0, i1 = n - 1; while (i0 < n && !loud(i0)) i0++; while (i1 > i0 && !loud(i1)) i1--;
     if (i1 - i0 < b.sampleRate * 0.2) return b;
-    var sr = b.sampleRate; i0 = Math.max(0, i0 - Math.round(sr * 0.04)); i1 = Math.min(n - 1, i1 + Math.round(sr * 0.12));
+    var sr = b.sampleRate; i0 = Math.max(0, i0 - Math.round(sr * 0.012)); i1 = Math.min(n - 1, i1 + Math.round(sr * 0.03));
     var len = i1 - i0 + 1, o = AC2.createBuffer(ch, len, sr), fi = Math.round(sr * 0.006), x, j;
     for (c = 0; c < ch; c++) { var od = o.getChannelData(c); od.set(d[c].subarray(i0, i1 + 1)); for (j = 0; j < fi && j < len; j++) { x = j / fi; od[j] *= x; od[len - 1 - j] *= x; } }
     return o;
   } catch (e) { return b; }
 }
-function rlMerge(AC2, bufs) {   // دمج كل الآيات في AudioBuffer واحد متصل
-  var ch = 1, tot = 0, sr = bufs[0].sampleRate; bufs.forEach(function (b) { ch = Math.max(ch, b.numberOfChannels); tot += b.length; });
-  var o = AC2.createBuffer(ch, tot, sr), pos = 0, starts = [], durs = [];
-  bufs.forEach(function (b) { for (var c = 0; c < ch; c++) o.getChannelData(c).set(b.getChannelData(Math.min(c, b.numberOfChannels - 1)), pos); starts.push(pos / sr); durs.push(b.length / sr); pos += b.length; });
+function rlMerge(AC2, bufs) {   // دمج كل الآيات في AudioBuffer واحد متصل مع تداخل بسيط جدًا بين نهاية الآية وبداية التالية لإلغاء الفجوة
+  var ch = 1, sr = bufs[0].sampleRate, ov = Math.round(sr * 0.035), tot = 0; bufs.forEach(function (b) { ch = Math.max(ch, b.numberOfChannels); tot += b.length; });
+  tot -= ov * (bufs.length - 1); var o = AC2.createBuffer(ch, Math.max(1, tot), sr), pos = 0, starts = [], durs = [];
+  bufs.forEach(function (b, bi) {
+    var n = b.length, hasPrev = bi > 0, hasNext = bi < bufs.length - 1;
+    for (var c = 0; c < ch; c++) {
+      var src = b.getChannelData(Math.min(c, b.numberOfChannels - 1)), dst = o.getChannelData(c);
+      for (var i = 0; i < n; i++) { var g = 1; if (hasPrev && i < ov) g = i / ov; if (hasNext && i >= n - ov) g = Math.min(g, (n - 1 - i) / ov); dst[pos + i] += src[i] * g; }
+    }
+    starts.push(pos / sr); pos += n - (hasNext ? ov : 0);
+  });
+  starts.forEach(function (st, i) { durs.push(i + 1 < starts.length ? starts[i + 1] - st : o.length / sr - st); });
   return { buf: o, starts: starts, durs: durs };
 }
 function rlFetchBuf(AC2, s, a) {
@@ -4098,9 +4111,9 @@ function viewReels() {
   h += '<div class="card stack"><b>السورة والآيات</b><label class="fld">السورة<select id="rls">' + RS.names.map(function (n, i) { return '<option value="' + (i + 1) + '"' + (i + 1 === R.s ? ' selected' : '') + '>' + ar(i + 1) + '. ' + n + '</option>'; }).join('') + '</select></label>' +
     '<div class="row"><label class="fld" style="flex:1">من الآية<input type="number" inputmode="numeric" id="rlf" min="1" max="' + cnt + '" value="' + R.from + '"></label><label class="fld" style="flex:1">إلى الآية<input type="number" inputmode="numeric" id="rlt" min="1" max="' + cnt + '" value="' + R.to + '"></label></div>' +
     '<p class="meta" id="rlest">عدد الآيات ' + ar(R.to - R.from + 1) + ' · المدة التقريبية ' + rlFmt(rlEst()) + '</p></div>';
-  h += '<div class="card stack"><b>القارئ</b><label class="fld">اختر القارئ<select id="rlr">' + RLR.map(function (r) { return '<option value="' + r.id + '"' + (r.id === R.rec ? ' selected' : '') + '>' + r.n + ' • مجاني بدون حقوق</option>'; }).join('') + '</select></label>' +
+  h += '<div class="card stack"><b>القارئ</b><label class="fld">اختر القارئ<select id="rlr">' + RLR.map(function (r) { return '<option value="' + r.id + '"' + (r.id === R.rec ? ' selected' : '') + '>' + r.n + '</option>'; }).join('') + '</select></label>' +
     '<button class="btn" type="button" id="rlpv" data-act="rlpv">استمع للمعاينة</button><p class="meta">التلاوات من موقع «إيفري آية» المجاني للنشر الدعوي وتحتاج اتصالًا بالإنترنت.</p></div>';
-  h += '<div class="card stack"><b>الخلفية</b><div class="seg" role="group"><button type="button" data-act="rlbg" data-v="lib" aria-pressed="' + (R.bg === 'lib') + '">صور حقيقية</button><button type="button" data-act="rlbg" data-v="media" aria-pressed="' + (R.bg === 'media') + '">خلفيتي</button><button type="button" data-act="rlbg" data-v="black" aria-pressed="' + (R.bg === 'black') + '">أسود فخم</button></div>';
+  h += '<div class="card stack"><b>الخلفية</b><div class="seg" role="group"><button type="button" data-act="rlbg" data-v="lib" aria-pressed="' + (R.bg === 'lib') + '">صور حقيقية</button><button type="button" data-act="rlbg" data-v="media" aria-pressed="' + (R.bg === 'media') + '">خلفيتي</button><button type="button" data-act="rlbg" data-v="black" aria-pressed="' + (R.bg === 'black') + '">أخضر هادئ</button></div>';
   if (R.bg === 'lib') {
     var LQ = [['sky', 'سماء وغيوم'], ['aqsa', 'الأقصى'], ['mosque', 'مساجد فارغة'], ['beads', 'مسبحة'], ['river', 'أنهار'], ['sea', 'بحر هادئ'], ['mount', 'جبال'], ['road', 'طريق هادئ']];
     h += '<div class="rlch" role="group">' + LQ.map(function (q) { return '<button type="button" data-act="rllib" data-v="' + q[0] + '" aria-pressed="' + (R.libq === q[0]) + '">' + q[1] + '</button>'; }).join('') + '</div>' +
@@ -4126,7 +4139,7 @@ function viewReels() {
     '<div class="seg" role="group"><button type="button" data-act="rlres" data-v="720" aria-pressed="' + (R.res === 720) + '">٧٢٠ بكسل</button><button type="button" data-act="rlres" data-v="1080" aria-pressed="' + (R.res === 1080) + '">١٠٨٠ بكسل</button></div></div>';
   h += '<div class="card stack"><b>المعاينة</b><div class="pv"><canvas id="rlcv" width="360" height="640"></canvas></div>' +
     '<div class="row" style="justify-content:center"><button class="btn ghost" type="button" data-act="rlprev">الآية السابقة</button><button class="btn ghost" type="button" data-act="rlnext">الآية التالية</button></div>' +
-    '<button class="btn primary" type="button" id="rlgo" data-act="rlgo"' + (R.busy ? ' disabled' : '') + '>إنشاء الفيديو وحفظه</button>' +
+    '<label class="fld">مزامنة النص مع القارئ <span id="rloffv">' + rlOffTxt(R.off) + '</span><input type="range" id="rloff" min="-1" max="1" step="0.05" value="' + R.off + '"></label><button class="btn primary" type="button" id="rlgo" data-act="rlgo"' + (R.busy ? ' disabled' : '') + '>إنشاء الفيديو وحفظه</button>' +
     '<progress id="rlpr" max="1" value="0" hidden></progress><p class="meta" id="rlst">' + esc(R.st) + '</p><div id="rlout" class="stack"></div>' +
     '<div class="card flat stack"><b>قبل النشر</b><p class="meta">صور المكتبة من ويكيميديا كومنز بترخيص حر، لكن راجع كل صورة بعينك قبل النشر. التلاوات من موقع إيفري آية المخصص للنشر الدعوي. ننصحك بذكر «التلاوات من موقع إيفري آية» في وصف المنشور، ولا تستخدم خلفية من جهازك إلا إن كانت ملكك. لا يوجد ضمان تقني كامل ضد أنظمة المطابقة الآلية في المنصات، فإن ظهر اعتراض آلي فاعترض عليه من المنصة موضحًا أنها تلاوة قرآنية للنشر الدعوي.</p></div>' +
     '<p class="meta">يُسجَّل الفيديو بزمن التلاوة نفسه، فأبقِ الشاشة مفتوحة حتى يكتمل. لا توجد أي علامة مائية على الفيديو.</p></div></div>';
@@ -4191,6 +4204,7 @@ document.addEventListener('input', function (e) {
   if (id === 'rldim') { RLS.dim = +e.target.value; var x = document.getElementById('rldv'); if (x) x.textContent = ar(RLS.dim) + '٪'; }
   else if (id === 'rlfs') { RLS.fs = +e.target.value; var y = document.getElementById('rlfv'); if (y) y.textContent = ar(RLS.fs) + '٪'; }
   else if (id === 'rlcol') RLS.color = e.target.value;
+  else if (id === 'rloff') { RLS.off = +e.target.value; var oo = document.getElementById('rloffv'); if (oo) oo.textContent = rlOffTxt(RLS.off); }
   else if (id === 'rlf' || id === 'rlt') {
     var n = Math.max(1, Math.min(rlCount(RLS.s), Math.round(+e.target.value) || 1));
     if (id === 'rlf') { RLS.from = n; if (RLS.to < n) RLS.to = n; } else { RLS.to = n; if (RLS.from > n) RLS.from = n; }
@@ -4399,7 +4413,6 @@ function showSplash() {
   el.hidden = false;
   var b = $('#splashbtn'); if (b) b.focus();
 }
-showSplash();
 render();
 initDb();
 })();
