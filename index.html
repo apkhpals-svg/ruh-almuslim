@@ -863,7 +863,7 @@ nav.tabs a .emo{display:none}
 .rlarc[aria-pressed="true"]{background:linear-gradient(160deg,#FFF6D6,#F1D98A);color:#2a2108;border-color:#D4AF37;box-shadow:0 0 0 2px rgba(212,175,55,.35)}
 .rlarc[aria-pressed="true"] i{opacity:1}
 </style>
-<style>.rlch{display:flex;gap:6px;overflow-x:auto;padding:2px 0}.rlch button{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px}.rlch button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}.rlsc img{width:100%;aspect-ratio:9/12;object-fit:cover;border-radius:8px;display:block}.rlfonts{flex-wrap:wrap}.rlfonts button{flex:1 1 40%}</style><style>.dzk{margin:2px 0;padding:18px 16px;border-radius:20px;text-align:center;border:1px solid rgba(212,175,55,.45);background:radial-gradient(120% 140% at 50% 0%,rgba(212,175,55,.16),rgba(212,175,55,.03) 60%),var(--card);box-shadow:0 8px 24px rgba(0,0,0,.18)}.dzk p{margin:0;font-family:"Amiri",serif;line-height:2}.dzs{font-size:25px;color:var(--accent);text-shadow:0 0 18px rgba(212,175,55,.28)}.dzt{font-size:19px;color:var(--ink)}.dzd{display:block;height:1px;width:56%;margin:6px auto;background:linear-gradient(90deg,transparent,rgba(212,175,55,.8),transparent)}</style><style>.rltp{display:flex;flex-direction:column;gap:8px}.rltp button{text-align:right;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:2px}.rltp button small{font-size:12px;color:var(--muted)}.rltp button[aria-pressed="true"]{border-color:#D4AF37;background:var(--accent-soft)}</style></head>
+<style>.rlch{display:flex;gap:6px;overflow-x:auto;padding:2px 0}.rlch button{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px}.rlch button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}.rlsc img{width:100%;aspect-ratio:9/12;object-fit:cover;border-radius:8px;display:block}.rlfonts{flex-wrap:wrap}.rlfonts button{flex:1 1 40%}</style><style>.dzk{margin:2px 0;padding:18px 16px;border-radius:20px;text-align:center;border:1px solid rgba(212,175,55,.45);background:radial-gradient(120% 140% at 50% 0%,rgba(212,175,55,.16),rgba(212,175,55,.03) 60%),var(--card);box-shadow:0 8px 24px rgba(0,0,0,.18)}.dzk p{margin:0;font-family:"Amiri",serif;line-height:2}.dzs{font-size:25px;color:var(--accent);text-shadow:0 0 18px rgba(212,175,55,.28)}.dzt{font-size:19px;color:var(--ink)}.dzd{display:block;height:1px;width:56%;margin:6px auto;background:linear-gradient(90deg,transparent,rgba(212,175,55,.8),transparent)}</style><style>.rltp{display:flex;flex-direction:column;gap:8px}.rltp button{text-align:right;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:2px}.rltp button small{font-size:12px;color:var(--muted)}.rltp button[aria-pressed="true"]{border-color:#D4AF37;background:var(--accent-soft)}</style><style>#rlcv{touch-action:none;cursor:grab}</style></head>
 <body>
 <div id="app"><header class="top" id="top"></header><main id="main"></main></div>
 <nav class="tabs" id="tabs" aria-label="التنقل"></nav>
@@ -3760,29 +3760,29 @@ document.addEventListener('click', function (e) {
 
 /* ---------- صانع الفيديو القرآني (ريلز) ---------- */
 var RLR = [
-  { id: 'afs', n: 'مشاري العفاسي • مرتّل', ea: 'Alafasy_128kbps' },
-  { id: 'mhr', n: 'ماهر المعيقلي • مرتّل', ea: 'MaherAlMuaiqly128kbps' },
-  { id: 'shr', n: 'سعود الشريم • مرتّل', ea: 'Saood_ash-Shuraym_128kbps' },
-  { id: 'hsr', n: 'محمود خليل الحصري • مرتّل', ea: 'Husary_128kbps' },
-  { id: 'mnh', n: 'محمد صديق المنشاوي • مرتّل', ea: 'Minshawy_Murattal_128kbps' },
-  { id: 'abd', n: 'عبد الباسط عبد الصمد • مرتّل', ea: 'Abdul_Basit_Murattal_192kbps' },
-  { id: 'sds', n: 'عبد الرحمن السديس • مرتّل', ea: 'Abdurrahmaan_As-Sudais_192kbps' },
-  { id: 'hdf', n: 'علي الحذيفي • مرتّل', ea: 'Hudhaify_128kbps' },
-  { id: 'gmd', n: 'سعد الغامدي • مرتّل', ea: 'Ghamadi_40kbps' },
-  { id: 'shy', n: 'أبو بكر الشاطري • مرتّل', ea: 'Abu_Bakr_Ash-Shaatree_128kbps' },
-  { id: 'ajm', n: 'أحمد العجمي • مرتّل', ea: 'Ahmed_ibn_Ali_al_Ajamy_128kbps_ketaballah.net' },
-  { id: 'hni', n: 'هاني الرفاعي • مرتّل', ea: 'Hani_Rifai_192kbps' },
-  { id: 'qtm', n: 'ناصر القطامي • مرتّل', ea: 'Nasser_Alqatami_128kbps' },
-  { id: 'dsr', n: 'ياسر الدوسري • مرتّل', ea: 'Yasser_Ad-Dussary_128kbps' },
-  { id: 'jhn', n: 'عبد الله الجهني • مرتّل', ea: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps' },
-  { id: 'ayb', n: 'محمد أيوب • مرتّل', ea: 'Muhammad_Ayyoub_128kbps' },
-  { id: 'jbr', n: 'محمد جبريل • مرتّل', ea: 'Muhammad_Jibreel_128kbps' },
-  { id: 'snd', n: 'أيمن سويد • مرتّل', ea: 'Ayman_Sowaid_64kbps' },
+  { id: 'afs', n: 'مشاري العفاسي', ea: 'Alafasy_128kbps' },
+  { id: 'mhr', n: 'ماهر المعيقلي', ea: 'MaherAlMuaiqly128kbps' },
+  { id: 'shr', n: 'سعود الشريم', ea: 'Saood_ash-Shuraym_128kbps' },
+  { id: 'hsr', n: 'محمود خليل الحصري', ea: 'Husary_128kbps' },
+  { id: 'mnh', n: 'محمد صديق المنشاوي', ea: 'Minshawy_Murattal_128kbps' },
+  { id: 'abd', n: 'عبد الباسط عبد الصمد', ea: 'Abdul_Basit_Murattal_192kbps' },
+  { id: 'sds', n: 'عبد الرحمن السديس', ea: 'Abdurrahmaan_As-Sudais_192kbps' },
+  { id: 'hdf', n: 'علي الحذيفي', ea: 'Hudhaify_128kbps' },
+  { id: 'gmd', n: 'سعد الغامدي', ea: 'Ghamadi_40kbps' },
+  { id: 'shy', n: 'أبو بكر الشاطري', ea: 'Abu_Bakr_Ash-Shaatree_128kbps' },
+  { id: 'ajm', n: 'أحمد العجمي', ea: 'Ahmed_ibn_Ali_al_Ajamy_128kbps_ketaballah.net' },
+  { id: 'hni', n: 'هاني الرفاعي', ea: 'Hani_Rifai_192kbps' },
+  { id: 'qtm', n: 'ناصر القطامي', ea: 'Nasser_Alqatami_128kbps' },
+  { id: 'dsr', n: 'ياسر الدوسري', ea: 'Yasser_Ad-Dussary_128kbps' },
+  { id: 'jhn', n: 'عبد الله الجهني', ea: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps' },
+  { id: 'ayb', n: 'محمد أيوب', ea: 'Muhammad_Ayyoub_128kbps' },
+  { id: 'jbr', n: 'محمد جبريل', ea: 'Muhammad_Jibreel_128kbps' },
+  { id: 'snd', n: 'أيمن سويد', ea: 'Ayman_Sowaid_64kbps' },
   { id: 'hsm', n: 'الحصري • مجوّد', ea: 'Husary_Mujawwad_128kbps' },
   { id: 'mnm', n: 'المنشاوي • مجوّد', ea: 'Minshawy_Mujawwad_192kbps' },
   { id: 'abm', n: 'عبد الباسط • مجوّد', ea: 'Abdul_Basit_Mujawwad_128kbps' }
 ];
-var RLS = { s: 1, from: 1, to: 7, rec: 'afs', fmt: '9:16', res: 720, bg: 'lib', font: 'madina', off: 0, lib: [], libq: 'sky', libSt: '', libCur: '', total: 30, shSig: 1, dim: 25, fs: 100, color: '#F6E3A1', shS: 1, shN: 1, shR: 1, taf: 0, media: null, mkind: '', busy: false, out: null, prev: null, tafs: {}, st: '', pg: 0 };
+var RLS = { s: 1, from: 1, to: 7, rec: 'afs', fmt: '9:16', res: 720, bg: 'black', font: 'madina', off: 0, intro: 1, shV: 1, py: 0.5, total: 30, shSig: 1, dim: 25, fs: 100, color: '#F6E3A1', shS: 1, shN: 1, shR: 1, taf: 0, media: null, mkind: '', busy: false, out: null, prev: null, tafs: {}, st: '', pg: 0 };
 function rlCount(s) { return RS.counts[s - 1]; }
 function rlGlobal(s, a) { var g = 0; for (var i = 0; i < s - 1; i++) g += RS.counts[i]; return g + a; }
 function rlPad(n) { return ('00' + n).slice(-3); }
@@ -3791,7 +3791,7 @@ function rlUrls(s, a) { return ['https://everyayah.com/data/' + rlRec().ea + '/'
 function rlText(s, a) { try { return ayahText(s, a); } catch (e) { return ''; } }
 function rlEst() {
   var w = 0; for (var a = RLS.from; a <= RLS.to; a++) w += rlText(RLS.s, a).split(/\s+/).length;
-  return Math.round(w * 0.55 + (RLS.to - RLS.from + 1) * 0.7 + 1.3 + RLINTRO);
+  return Math.round(w * 0.55 + (RLS.to - RLS.from + 1) * 0.7 + 1.3 + rlIn());
 }
 function rlOffTxt(v) { v = +v || 0; return v === 0 ? 'مع القارئ' : (v > 0 ? 'يتأخر ' : 'يسبق ') + ar(Math.abs(v).toFixed(2)) + ' ث'; }
 function rlFmt(sec) { var m = Math.floor(sec / 60), s = sec % 60; return ar(m + ':' + ('0' + s).slice(-2)); }
@@ -3820,6 +3820,7 @@ function rlCover(ctx, src, sw, sh, W, H) {
 }
 function rlBg(ctx, W, H, t) {
   var d = RLS.dim / 100;
+  if (RLS.bg === 'plain') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); return; }   // شاشة سوداء خالصة
   if (RLS.bg !== 'black' && RLS.media) {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     if (RLS.mkind === 'v') rlCover(ctx, RLS.media, RLS.media.videoWidth, RLS.media.videoHeight, W, H);
@@ -3851,26 +3852,17 @@ function rlPhrases(text) {   // عبارات من ٢ إلى ٤ كلمات، وت
   for (k = 0; k < G; k++) { sz = Math.floor(n / G) + (k < n % G ? 1 : 0); var ws = w.slice(i, i + sz); i += sz; wt = ws.join('').replace(/[^ء-يٱ]/g, '').length || 1; out.push({ w: ws, wt: wt }); tot += wt; }
   cs = 0; out.forEach(function (o) { o.f0 = cs / tot; cs += o.wt; o.f1 = cs / tot; }); return out;
 }
-var RLINTRO = 1.5;   // مدة شاشة الافتتاح بالثواني
-function rlIntro(ctx, W, H, e) {   // شاشة افتتاحية: اسم السورة ونطاق الآيات بالذهبي مع زخرفة هندسية رفيعة، ثم تتلاشى
-  var k = Math.min(W, H) / 720, gold = '#D4AF37', a = Math.max(0, Math.min(1, e / 0.35, (RLINTRO - e) / 0.4)), sc = 0.96 + 0.04 * Math.min(1, e / RLINTRO);
-  rlBg(ctx, W, H, e);
-  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, 0, W, H);
-  ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, H / 2); ctx.scale(sc, sc); ctx.translate(-W / 2, -H / 2);
-  ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = gold; ctx.fillStyle = gold;
-  var cx = W / 2, cy = H / 2, aw = Math.min(W * 0.62, 520 * k), ah = aw * 1.25;
-  ctx.lineWidth = Math.max(1.2, 2 * k);   // محراب رفيع: قوس مع إطار داخلي
-  [0, 14 * k].forEach(function (g, ix) {
-    var w2 = aw / 2 - g, top = cy - ah / 2 + g, base = cy + ah / 2 - g, r = w2; ctx.globalAlpha = a * (ix ? 0.5 : 0.95);
-    ctx.beginPath(); ctx.moveTo(cx - w2, base); ctx.lineTo(cx - w2, top + r); ctx.arc(cx, top + r, r, Math.PI, 0); ctx.lineTo(cx + w2, base); ctx.stroke();
-  });
-  ctx.globalAlpha = a;
-  function rings(y) { var r = 11 * k; for (var i = -2; i <= 2; i++) { ctx.beginPath(); ctx.arc(cx + i * r * 1.2, y, r, 0, Math.PI * 2); ctx.stroke(); } }   // سلسلة دوائر متداخلة
-  rings(cy - ah * 0.27); rings(cy + ah * 0.27);
-  ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 16 * k;
-  ctx.font = '800 ' + Math.round(76 * k) + 'px Tajawal, Cairo, sans-serif'; ctx.fillText('سورة ' + RS.names[RLS.s - 1], cx, cy - 22 * k);
-  ctx.font = '600 ' + Math.round(34 * k) + 'px Tajawal, Cairo, sans-serif'; ctx.shadowBlur = 8 * k;
-  ctx.fillText(RLS.from === RLS.to ? 'الآية ' + ar(RLS.from) : 'الآيات ' + ar(RLS.from) + ' – ' + ar(RLS.to), cx, cy + 52 * k);
+var RLIN = 1.5;   // مدة شاشة الافتتاحية بالثواني
+function rlIn() { return RLS.intro ? RLIN : 0; }
+function rlIntro(ctx, W, H, e) {   // اسم السورة فقط بالذهبي، ثم يتلاشى
+  var k = Math.min(W, H) / 720, a = Math.max(0, Math.min(1, e / 0.35, (RLIN - e) / 0.4)), sc = 0.95 + 0.05 * Math.min(1, e / RLIN);
+  rlBg(ctx, W, H, e); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, H / 2); ctx.scale(sc, sc); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var fs = Math.round(96 * k), nm = 'سورة ' + RS.names[RLS.s - 1]; ctx.font = '800 ' + fs + 'px Tajawal, Cairo, sans-serif';
+  while (ctx.measureText(nm).width > W * 0.86 && fs > 30) { fs -= 4; ctx.font = '800 ' + fs + 'px Tajawal, Cairo, sans-serif'; }
+  var g = ctx.createLinearGradient(0, -fs * 0.6, 0, fs * 0.6); g.addColorStop(0, '#FBEBB0'); g.addColorStop(0.5, '#D4AF37'); g.addColorStop(1, '#9C7A1E');
+  ctx.shadowColor = 'rgba(212,175,55,.55)'; ctx.shadowBlur = 34 * k; ctx.fillStyle = g; ctx.fillText(nm, 0, 0);
+  ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 10 * k; ctx.fillText(nm, 0, 0);
   ctx.restore();
 }
 function rlFrame(ctx, W, H, it, t, tIn, tOut) {
@@ -3883,11 +3875,10 @@ function rlFrame(ctx, W, H, it, t, tIn, tOut) {
   if (RLS.shS) {
     ctx.fillStyle = '#F6E3A1'; ctx.font = '700 ' + Math.round(46 * k) + 'px Tajawal, Cairo, sans-serif'; ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 8 * k;
     ctx.fillText('سورة ' + RS.names[RLS.s - 1], W / 2, top + 26 * k); ctx.shadowBlur = 0;
-    ctx.strokeStyle = gold; ctx.lineWidth = Math.max(1, 2 * k);
-    var ly = top + 68 * k; ctx.beginPath(); ctx.moveTo(W * 0.3, ly); ctx.lineTo(W * 0.47, ly); ctx.moveTo(W * 0.53, ly); ctx.lineTo(W * 0.7, ly); ctx.stroke();
-    ctx.fillStyle = gold; ctx.beginPath(); var d = 7 * k; ctx.moveTo(W / 2, ly - d); ctx.lineTo(W / 2 + d, ly); ctx.lineTo(W / 2, ly + d); ctx.lineTo(W / 2 - d, ly); ctx.closePath(); ctx.fill();
+    var ly = top + 62 * k, lg = ctx.createLinearGradient(W * 0.28, 0, W * 0.72, 0); lg.addColorStop(0, 'rgba(212,175,55,0)'); lg.addColorStop(0.5, 'rgba(212,175,55,1)'); lg.addColorStop(1, 'rgba(212,175,55,0)');
+    ctx.strokeStyle = lg; ctx.lineWidth = Math.max(1, 2 * k); ctx.beginPath(); ctx.moveTo(W * 0.28, ly); ctx.lineTo(W * 0.72, ly); ctx.stroke();   // سطر ذهبي ناعم يتلاشى من الطرفين
   }
-  var foot = (RLS.shR ? 50 * k : 0) + (RLS.shSig ? 40 * k : 0) + 16 * k, bottom = H - foot, y0 = RLS.shS ? top + 100 * k : top + 20 * k;
+  var foot = (RLS.shR ? 50 * k : 0) + (RLS.shSig ? 40 * k : 0) + 16 * k, bottom = H - foot, y0 = RLS.shS ? top + 84 * k : top + 20 * k;
   var hasTaf = !!(RLS.taf && it.taf), tafH = hasTaf ? (H > W * 1.2 ? (bottom - y0) * 0.3 : (bottom - y0) * 0.36) : 0, ayTop = y0, ayBot = bottom - tafH - (hasTaf ? 14 * k : 0), areaH = ayBot - ayTop, maxW = W * 0.82;
   var fo = rlFont(), size = Math.round(60 * k * RLS.fs / 100), minS = Math.max(30 * k, 20), lines, lh, ph = rlPhrases(it.text), pi = ph.length - 1, f = Math.max(0, Math.min(0.9999, tIn / dur));
   for (var q = 0; q < ph.length; q++) if (f >= ph[q].f0 && f < ph[q].f1) { pi = q; break; }
@@ -3896,9 +3887,10 @@ function rlFrame(ctx, W, H, it, t, tIn, tOut) {
     ctx.font = size + 'px ' + fo.f; lines = rlWrap(ctx, txt, maxW); lh = size * fo.lh;
     if (lines.length * lh <= areaH || size <= minS) break; size = Math.round(size * 0.94);
   }
+  if (!RLS.shV) lines = [];   // وضع الصوت فقط: بلا آية على الشاشة
   var ps = cp.f0 * dur, pe = cp.f1 * dur, fd = Math.min(0.22, (pe - ps) / 3), fade = Math.max(0, Math.min(1, (tIn - ps) / fd, (pe - tIn) / fd));
   if (pi === ph.length - 1) fade = Math.min(Math.max(0, Math.min(1, (tIn - ps) / fd)), outF);
-  var bh = lines.length * lh, cyy = hasTaf ? ayTop + areaH / 2 : H / 2, sy = cyy - bh / 2 + lh / 2 + (1 - fade) * 12 * k;
+  var bh = lines.length * lh, cyy = hasTaf ? ayTop + areaH / 2 : H * Math.max(0.2, Math.min(0.75, RLS.py)), sy = cyy - bh / 2 + lh / 2 + (1 - fade) * 12 * k;
   ctx.globalAlpha = fade; ctx.fillStyle = RLS.color;
   ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 22 * k; ctx.shadowOffsetY = 3 * k;
   lines.forEach(function (l, i) { ctx.fillText(l, W / 2, sy + i * lh); ctx.fillText(l, W / 2, sy + i * lh); });
@@ -3943,7 +3935,8 @@ function rlTafsir() {
 }
 function rlTrim(AC2, b) {   // قصّ الصمت الزائد في بداية الملف ونهايته (مع هامش صغير) وتنعيم الطرفين
   try {
-    var n = b.length, ch = b.numberOfChannels, th = 0.01, d = [], c; for (c = 0; c < ch; c++) d.push(b.getChannelData(c));
+    var n = b.length, ch = b.numberOfChannels, pk = 0, d = [], c, q; for (c = 0; c < ch; c++) { d.push(b.getChannelData(c)); for (q = 0; q < n; q += 7) pk = Math.max(pk, Math.abs(d[c][q])); }
+    var th = Math.max(0.006, pk * 0.04);   // عتبة نسبية إلى علوّ الصوت: تقصّ النَّفَس والصدى الخافت في أطراف الملف
     function loud(i) { for (var c = 0; c < ch; c++) if (Math.abs(d[c][i]) > th) return true; return false; }
     var i0 = 0, i1 = n - 1; while (i0 < n && !loud(i0)) i0++; while (i1 > i0 && !loud(i1)) i1--;
     if (i1 - i0 < b.sampleRate * 0.2) return b;
@@ -3954,7 +3947,7 @@ function rlTrim(AC2, b) {   // قصّ الصمت الزائد في بداية ا
   } catch (e) { return b; }
 }
 function rlMerge(AC2, bufs) {   // دمج كل الآيات في AudioBuffer واحد متصل مع تداخل بسيط جدًا بين نهاية الآية وبداية التالية لإلغاء الفجوة
-  var ch = 1, sr = bufs[0].sampleRate, ov = Math.round(sr * 0.035), tot = 0; bufs.forEach(function (b) { ch = Math.max(ch, b.numberOfChannels); tot += b.length; });
+  var ch = 1, sr = bufs[0].sampleRate, ov = Math.round(sr * 0.06), tot = 0; bufs.forEach(function (b) { ch = Math.max(ch, b.numberOfChannels); tot += b.length; });
   tot -= ov * (bufs.length - 1); var o = AC2.createBuffer(ch, Math.max(1, tot), sr), pos = 0, starts = [], durs = [];
   bufs.forEach(function (b, bi) {
     var n = b.length, hasPrev = bi > 0, hasNext = bi < bufs.length - 1;
@@ -4023,18 +4016,18 @@ function rlExport() {
     return p;
   }).then(function () {
     RLS.total = 30; var dm = rlDims(), W = dm[0], H = dm[1], cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var ctx = cv.getContext('2d'), st = RLINTRO;
-    var mg = rlMerge(AC2, items.map(function (it) { return it.buf; })); items.forEach(function (it, i) { it.start = RLINTRO + mg.starts[i]; it.dur = mg.durs[i]; it.end = it.start + it.dur; }); total = RLINTRO + mg.buf.duration + 0.4; RLS.total = total;
+    var ctx = cv.getContext('2d'), st = rlIn();
+    var mg = rlMerge(AC2, items.map(function (it) { return it.buf; })); items.forEach(function (it, i) { it.start = rlIn() + mg.starts[i]; it.dur = mg.durs[i]; it.end = it.start + it.dur; }); total = rlIn() + mg.buf.duration + 0.4; RLS.total = total;
     var fl = [];
     try { fl.push(document.fonts.load('40px "KFGQPC Uthmanic Script HAFS"')); fl.push(document.fonts.load('700 40px Tajawal')); } catch (e) {}
     return Promise.all(fl).catch(function () {}).then(function () {
       if (RLS.bg === 'media' && RLS.mkind === 'v' && RLS.media) { try { RLS.media.currentTime = 0; RLS.media.play(); } catch (e) {} }
       var dest = AC2.createMediaStreamDestination(), t0 = AC2.currentTime + 0.25;
-      var ms = AC2.createBufferSource(); ms.buffer = mg.buf; ms.connect(dest); ms.start(t0 + RLINTRO);
-      var stream = cv.captureStream(30); dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
+      var ms = AC2.createBufferSource(); ms.buffer = mg.buf; ms.connect(dest); ms.start(t0 + rlIn());
+      var stream = cv.captureStream(24); dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
       var mimes = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'], mime = '';
       for (var i = 0; i < mimes.length; i++) if (MediaRecorder.isTypeSupported(mimes[i])) { mime = mimes[i]; break; }
-      var rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: RLS.res >= 1080 ? 8000000 : 4000000, audioBitsPerSecond: 128000 } : undefined), chunks = [];
+      var rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: RLS.res >= 1080 ? 4500000 : 2200000, audioBitsPerSecond: 96000 } : undefined), chunks = [];
       rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = function () {
         clearInterval(timer); try { AC2.close(); } catch (e) {}
@@ -4045,12 +4038,11 @@ function rlExport() {
         RLS.busy = false; var b = document.getElementById('rlgo'); if (b) b.disabled = false;
         rlSt('تم إنشاء الفيديو (' + ext.toUpperCase() + '، ' + ar(Math.round(blob.size / 1048576 * 10) / 10) + ' م.ب).', null);
         var box = document.getElementById('rlout'); if (box) rlOutHtml(box);
-        rlSave(false);
       };
       rec.start(500);
       function draw() {
         var t = AC2.currentTime - t0, cur = items[0];
-        if (t < RLINTRO) { rlIntro(ctx, W, H, Math.max(0, t)); rlSt('جارٍ تسجيل الفيديو… أبقِ الشاشة مفتوحة', 0); return; }
+        if (rlIn() && t < rlIn()) { rlIntro(ctx, W, H, Math.max(0, t)); rlSt('جارٍ تسجيل الفيديو… أبقِ الشاشة مفتوحة', 0); return; }
         for (var j = 0; j < items.length; j++) if (t >= items[j].start) cur = items[j];
         rlFrame(ctx, W, H, cur, t, Math.max(0, t - cur.start), cur.end - t);
         rlSt('جارٍ تسجيل الفيديو… أبقِ الشاشة مفتوحة • ' + rlFmt(Math.min(Math.round(t), Math.round(total))) + ' من ' + rlFmt(Math.round(total)), Math.min(1, t / total));
@@ -4062,7 +4054,7 @@ function rlExport() {
 }
 function rlOutHtml(box) {
   var o = RLS.out; if (!o) { box.innerHTML = ''; return; }
-  box.innerHTML = '<video controls playsinline src="' + o.url + '"></video><div class="row"><button class="btn primary" type="button" data-act="rlsave">حفظ في الهاتف</button><button class="btn" type="button" data-act="rlshare">مشاركة</button></div>';
+  box.innerHTML = '<video controls playsinline src="' + o.url + '"></video><div class="row"><button class="btn primary" type="button" data-act="rlsave">تنزيل الفيديو على الجوال</button><button class="btn" type="button" data-act="rlshare">مشاركة</button></div>';
 }
 var RLP = { on: false, els: [], ctx: null, srcs: [], starts: [], durs: [], t0: 0, end: 0, tok: 0 };
 var RLBUF = {};   // ذاكرة الصوت المحمَّل مسبقًا (مفتاحها القارئ والسورة والآية)
@@ -4109,8 +4101,8 @@ function rlPreviewAudio() {   // تحميل كل الآيات إلى الذاك�
     if (RLP.tok !== tok) return;
     rlSt('', null);
     var t0 = AC2.currentTime + 0.15, t = 0;
-    var mg = rlMerge(AC2, bufs), n = AC2.createBufferSource(); n.buffer = mg.buf; n.connect(AC2.destination); n.start(t0 + RLINTRO);
-    RLP.srcs.push(n); RLP.starts = mg.starts; RLP.durs = mg.durs; RLP.t0 = t0 + RLINTRO; RLP.end = mg.buf.duration;
+    var mg = rlMerge(AC2, bufs), n = AC2.createBufferSource(); n.buffer = mg.buf; n.connect(AC2.destination); n.start(t0 + rlIn());
+    RLP.srcs.push(n); RLP.starts = mg.starts; RLP.durs = mg.durs; RLP.t0 = t0 + rlIn(); RLP.end = mg.buf.duration;
     RLP.srcs[0].onended = function () { if (RLP.tok === tok) rlPreviewStop(); };
   }).catch(function (e) {
     if (e === 'stop' || RLP.tok !== tok) return;
@@ -4120,7 +4112,7 @@ function rlPreviewAudio() {   // تحميل كل الآيات إلى الذاك�
 }
 function rlPvIndex() {   // رقم الآية الحالية ووقتها المحلي من ساعة الصوت نفسها
   if (!RLP.on || !RLP.ctx || !RLP.starts.length) return null;
-  var t = RLP.ctx.currentTime - RLP.t0; if (t < 0) return { i: 0, t: 0, intro: Math.max(0, RLINTRO + t) };
+  var t = RLP.ctx.currentTime - RLP.t0; if (t < 0) return { i: 0, t: 0, intro: rlIn() ? Math.max(0, rlIn() + t) : null };
   var i = 0; for (var k = 0; k < RLP.starts.length; k++) if (t >= RLP.starts[k]) i = k;
   return { i: i, t: t - RLP.starts[i] };
 }
@@ -4139,22 +4131,17 @@ function viewReels() {
     '<p class="meta" id="rlest">عدد الآيات ' + ar(R.to - R.from + 1) + ' · المدة التقريبية ' + rlFmt(rlEst()) + '</p></div>';
   h += '<div class="card stack"><b>القارئ</b><label class="fld">اختر القارئ<select id="rlr">' + RLR.map(function (r) { return '<option value="' + r.id + '"' + (r.id === R.rec ? ' selected' : '') + '>' + r.n + '</option>'; }).join('') + '</select></label>' +
     '<button class="btn" type="button" id="rlpv" data-act="rlpv">استمع للمعاينة</button><p class="meta">التلاوات من موقع «إيفري آية» المجاني للنشر الدعوي وتحتاج اتصالًا بالإنترنت.</p></div>';
-  h += '<div class="card stack"><b>الخلفية</b><div class="seg" role="group"><button type="button" data-act="rlbg" data-v="lib" aria-pressed="' + (R.bg === 'lib') + '">صور حقيقية</button><button type="button" data-act="rlbg" data-v="media" aria-pressed="' + (R.bg === 'media') + '">خلفيتي</button><button type="button" data-act="rlbg" data-v="black" aria-pressed="' + (R.bg === 'black') + '">أخضر هادئ</button></div>';
-  if (R.bg === 'lib') {
-    var LQ = [['night', 'سماء الليل'], ['rain', 'قطرات مطر'], ['fog', 'جبال وضباب'], ['water', 'بحر وأنهار'], ['haramain', 'الحرمين والأقصى'], ['sky', 'سماء وغيوم'], ['aqsa', 'الأقصى'], ['mosque', 'مساجد فارغة'], ['beads', 'مسبحة'], ['river', 'أنهار'], ['mount', 'جبال'], ['road', 'طريق هادئ']];
-    h += '<div class="rlch" role="group">' + LQ.map(function (q) { return '<button type="button" data-act="rllib" data-v="' + q[0] + '" aria-pressed="' + (R.libq === q[0]) + '">' + q[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="rlg" id="rllib">' + R.lib.map(function (x, i) { return '<button type="button" class="rlsc" data-act="rlpick" data-v="' + i + '" aria-pressed="' + (R.libCur === x.full) + '"><img src="' + esc(x.thumb) + '" alt="" loading="lazy" crossorigin="anonymous"></button>'; }).join('') + '</div>' +
-      '<p class="meta" id="rllibst">' + esc(R.libSt) + '</p>' +
-      '<p class="meta">الصور تُجلب مباشرة من ويكيميديا كومنز وتُعرض فقط الصور الحرة ذات الملكية العامة، مع استبعاد ما يشير وصفه إلى أشخاص. راجع الصورة بعينك قبل اختيارها. تتحرك بتقريب سينمائي بطيء.</p>' +
-      '<div class="row"><a class="btn ghost" target="_blank" rel="noopener" href="https://pixabay.com/images/search/' + encodeURIComponent(({ sky: 'clouds sky', rain: 'raindrops rain', night: 'night sky stars', fog: 'mountains fog mist', water: ['calm sea', 'river landscape'], haramain: ['Masjid al-Haram', 'Prophet Mosque Medina', 'Dome of the Rock Al-Aqsa'], aqsa: 'al aqsa', mosque: 'mosque', beads: 'prayer beads', river: 'river', sea: 'calm sea', mount: 'mountains', road: 'empty road' })[R.libq] || 'nature') + '/">بحث في بيكسابي</a><a class="btn ghost" target="_blank" rel="noopener" href="https://www.pexels.com/search/' + encodeURIComponent(({ sky: 'clouds sky', night: 'night sky stars', rain: 'rain drops', fog: 'mountains fog', water: 'calm sea', haramain: 'masjid al haram', aqsa: 'al aqsa', mosque: 'mosque', beads: 'prayer beads', river: 'river', sea: 'calm sea', mount: 'mountains', road: 'empty road' })[R.libq] || 'nature') + '/">بحث في بيكسلز</a></div>';
-  }
-  if (R.bg !== 'black') h += '<label class="fld">درجة تعتيم الخلفية <span id="rldv">' + ar(R.dim) + '٪</span><input type="range" id="rldim" min="0" max="90" value="' + R.dim + '"></label>';
-  if (R.bg === 'media') h += '<label class="fld">صورة أو فيديو من جهازك<input type="file" id="rlfile" accept="image/*,video/*"></label><label class="fld">أو الصق رابطًا مباشرًا لصورة أو فيديو (.jpg .png .mp4 .webm)<input type="url" id="rlurl" placeholder="https://" dir="ltr"></label><button class="btn" type="button" data-act="rlurlgo">استخدام الرابط</button><p class="meta" id="rlurlst"></p><p class="meta">تأكد أن ما تختاره لا يخالف حقوق أحد وأنه خالٍ من الأشخاص.</p>';
+  h += '<div class="card stack"><b>الخلفية</b><div class="seg" role="group"><button type="button" data-act="rlbg" data-v="black" aria-pressed="' + (R.bg === 'black') + '">أخضر هادئ</button><button type="button" data-act="rlbg" data-v="plain" aria-pressed="' + (R.bg === 'plain') + '">شاشة سوداء</button><button type="button" data-act="rlbg" data-v="media" aria-pressed="' + (R.bg === 'media') + '">خلفيتي</button></div>';
+  if (R.bg === 'media') h += '<label class="fld">درجة تعتيم الخلفية <span id="rldv">' + ar(R.dim) + '٪</span><input type="range" id="rldim" min="0" max="90" value="' + R.dim + '"></label>';
+  if (R.bg === 'media') h += '<label class="fld">صورة أو فيديو من جهازك<input type="file" id="rlfile" accept="image/*,video/*"></label><label class="fld">أو الصق رابطًا مباشرًا لصورة أو فيديو (.jpg .png .mp4 .webm)<input type="url" id="rlurl" placeholder="https://" dir="ltr"></label><button class="btn" type="button" data-act="rlurlgo">استخدام الرابط</button><p class="meta" id="rlurlst"></p><p class="meta">اختر صورة أو فيديو بنفسك، وتأكد أنها لا تخالف حقوق أحد وخالية من الأشخاص.</p>';
   h += '</div>';
   h += '<div class="card stack"><b>النص</b><div class="seg rlfonts" role="group" aria-label="الخط">' + Object.keys(RLF).map(function (k) { return '<button type="button" data-act="rlfont" data-v="' + k + '" aria-pressed="' + (R.font === k) + '">' + RLF[k].n + '</button>'; }).join('') + '</div><label class="fld">حجم الخط <span id="rlfv">' + ar(R.fs) + '٪</span><input type="range" id="rlfs" min="60" max="140" value="' + R.fs + '"></label>' +
     '<div class="row"><span>لون الآية</span><input type="color" id="rlcol" value="' + R.color + '"></div>' +
     '<div class="chks">' +
     '<label class="rlchk"><span>إظهار اسم السورة</span><input type="checkbox" id="rlshS"' + (R.shS ? ' checked' : '') + '></label>' +
+    '<label class="rlchk"><span>إظهار الآية على الشاشة</span><input type="checkbox" id="rlshV"' + (R.shV ? ' checked' : '') + '></label>' +
+    '<div class="fld">موضع الآية<div class="seg" role="group"><button type="button" data-act="rlpy" data-v="0.3" aria-pressed="' + (Math.abs(R.py - 0.3) < 0.02) + '">أعلى</button><button type="button" data-act="rlpy" data-v="0.5" aria-pressed="' + (Math.abs(R.py - 0.5) < 0.02) + '">الوسط</button><button type="button" data-act="rlpy" data-v="0.68" aria-pressed="' + (Math.abs(R.py - 0.68) < 0.02) + '">أسفل</button></div><input type="range" id="rlpysl" min="20" max="75" value="' + Math.round(R.py * 100) + '"><span class="meta">تقدر تحرّكها بإصبعك فوق المعاينة. تُحصر الآية في منطقة آمنة بعيدة عن أسفل الشاشة وعن الحواف، تعظيمًا لكلام الله وصونًا له أن يوضع في موضع امتهان.</span></div>' +
+    '<label class="rlchk"><span>شاشة افتتاحية باسم السورة</span><input type="checkbox" id="rlintro"' + (R.intro ? ' checked' : '') + '></label>' +
     '<label class="rlchk"><span>إظهار التفسير الميسر أسفل الآية • يحتاج إنترنت</span><input type="checkbox" id="rltaf"' + (R.taf ? ' checked' : '') + '></label>' +
     '<label class="rlchk"><span>إظهار اسم القارئ</span><input type="checkbox" id="rlshR"' + (R.shR ? ' checked' : '') + '></label>' +
     '<label class="rlchk"><span>إظهار توقيع خفيف باسم روح المسلم</span><input type="checkbox" id="rlshSig"' + (R.shSig ? ' checked' : '') + '></label>' + '</div></div>';
@@ -4169,59 +4156,27 @@ function viewReels() {
     '<progress id="rlpr" max="1" value="0" hidden></progress><p class="meta" id="rlst">' + esc(R.st) + '</p><div id="rlout" class="stack"></div>' +
     '<div class="card flat stack"><b>قبل النشر</b><p class="meta">صور المكتبة من ويكيميديا كومنز بترخيص حر، لكن راجع كل صورة بعينك قبل النشر. التلاوات من موقع إيفري آية المخصص للنشر الدعوي. ننصحك بذكر «التلاوات من موقع إيفري آية» في وصف المنشور، ولا تستخدم خلفية من جهازك إلا إن كانت ملكك. لا يوجد ضمان تقني كامل ضد أنظمة المطابقة الآلية في المنصات، فإن ظهر اعتراض آلي فاعترض عليه من المنصة موضحًا أنها تلاوة قرآنية للنشر الدعوي.</p></div>' +
     '<p class="meta">يُسجَّل الفيديو بزمن التلاوة نفسه، فأبقِ الشاشة مفتوحة حتى يكتمل. لا توجد أي علامة مائية على الفيديو.</p></div></div>';
-  return { title: 'صانع الفيديو القرآني', back: 'more', html: h, after: function () { var b = document.getElementById('rlout'); if (b) rlOutHtml(b); rlLoop(); rlLibInit(); } };
+  return { title: 'صانع الفيديو القرآني', back: 'more', html: h, after: function () { var b = document.getElementById('rlout'); if (b) rlOutHtml(b); rlLoop(); } };
 }
 var RLTPL = [
-  { id: 'reflect', n: 'التفكّر في خلق الله', d: 'طبيعة هادئة بإطار ذهبي', libq: 'night', dim: 55, frame: 1, taf: 0, color: '#F6E3A1' },
-  { id: 'tadab', n: 'آية وتدبّر', d: 'مع التفسير الميسر أسفل الآية', bg: 'black', dim: 60, frame: 0, taf: 1, color: '#F6E3A1' },
-  { id: 'haramain', n: 'رحاب الحرمين والأقصى', d: 'مآذن وقباب بلا بشر', libq: 'haramain', dim: 45, frame: 0, taf: 0, color: '#FFFFFF' }
+  { id: 'reflect', n: 'التفكّر في خلق الله', d: 'إطار ذهبي رفيع وتعتيم هادئ', dim: 55, frame: 1, taf: 0, color: '#F6E3A1' },
+  { id: 'tadab', n: 'آية وتدبّر', d: 'مع التفسير الميسر أسفل الآية', dim: 60, frame: 0, taf: 1, color: '#F6E3A1' },
+  { id: 'haramain', n: 'رحاب الحرمين والأقصى', d: 'نص أبيض وتعتيم خفيف', dim: 45, frame: 0, taf: 0, color: '#FFFFFF' }
 ];
-function rlApplyTpl(id) {
+function rlApplyTpl(id) {   // القوالب تضبط الخط والتعتيم والإطار واللون فقط، والخلفية تبقى كما اخترتها
   var t = RLTPL.filter(function (x) { return x.id === id; })[0]; if (!t) return;
   RLS.tpl = id; RLS.font = 'madina'; RLS.dim = t.dim; RLS.frame = t.frame; RLS.taf = t.taf; RLS.color = t.color; RLS.shS = 1; RLS.shR = 1;
-  if (t.bg === 'black') RLS.bg = 'black';
-  else { RLS.bg = 'lib'; RLS.libq = t.libq; RLS.lib = []; RLS.media = null; RLS.libAuto = 0; rlLibSearch(t.libq); }
   rlTafLoad(); render(true);
 }
-var RLQ = { sky: 'clouds sky', aqsa: 'Al-Aqsa Mosque', mosque: 'mosque interior empty', beads: 'prayer beads misbaha', river: 'river landscape', sea: 'calm sea', mount: 'mountains landscape', road: 'empty road landscape' };
-var RLBAD = /people|person|\bman\b|\bmen\b|woman|women|child|crowd|worship|pilgrim|portrait|pray(er|ing)|visitor|tourist|soldier|police|family|girl|boy|bride|wedding|protest|demonstrat|rally|queue|market|face|selfie|ناس|شخص|رجل|امرأة|مصل|حجاج/i;
-function rlLibStat(t) { RLS.libSt = t; var e = document.getElementById('rllibst'); if (e) e.textContent = t; }
-function rlLibSearch(q) {   // بحث حي في ويكيميديا كومنز: رخصة CC0 أو ملكية عامة فقط، ودقة لا تقل عن ١٠٠٠ بكسل، وبلا إشارة إلى أشخاص
-  var key = q; RLS.libSt = 'جارٍ جلب الصور…'; rlLibStat(RLS.libSt);
-  var base = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1280&gsrsearch=';
-  var stm = ['haswbstatement:P6216=Q19652', 'haswbstatement:P275=Q6938433'];
-  var qs = [].concat(RLQ[q] || q), reqs = []; qs.forEach(function (qq) { stm.forEach(function (x) { reqs.push([qq, x]); }); });
-  return Promise.all(reqs.map(function (rq) { return fetch(base + encodeURIComponent(rq[0] + ' filetype:bitmap ' + rq[1])).then(function (r) { return r.json(); }).catch(function () { return {}; }); })).then(function (rs) {
-    if (RLS.libq !== key) return;
-    var out = [], seen = {};
-    rs.forEach(function (j) { var pg = (j.query && j.query.pages) || {}; Object.keys(pg).forEach(function (k) {
-      var p = pg[k], ii = p.imageinfo && p.imageinfo[0]; if (!ii || seen[p.title] || ii.width < 1000 || ii.width < ii.height * 0.6) return;
-      var m = ii.extmetadata || {}, lic = (m.LicenseShortName && m.LicenseShortName.value) || '', txt = p.title + ' ' + ((m.ImageDescription && m.ImageDescription.value) || '') + ' ' + ((m.Categories && m.Categories.value) || '');
-      if (!/^(CC0|public domain|PD)/i.test(lic) && !/Public domain|CC0/i.test(lic)) return; if (RLBAD.test(txt)) return;
-      seen[p.title] = 1; out.push({ title: p.title.replace(/^File:/, ''), thumb: ii.thumburl || ii.url, full: ii.thumburl || ii.url, lic: lic });
-    }); });
-    RLS.lib = out.slice(0, 12); RLS.libSt = out.length ? 'اختر صورة (' + ar(RLS.lib.length) + ' نتائج).' : 'لا نتائج مناسبة الآن. جرّب قسمًا آخر أو ابحث في بيكسابي أو بيكسلز ثم ارفع الصورة من «خلفيتي».';
-    if (document.getElementById('rllib')) render(true);
-    if (!RLS.media && RLS.lib[0] && RLS.bg === 'lib' && !RLS.libAuto) { RLS.libAuto = 1; rlLibPick(RLS.lib[0]); }
-  }).catch(function () { RLS.libSt = 'تعذّر الاتصال بمكتبة الصور. تحتاج إنترنت، أو استخدم «خلفيتي».'; rlLibStat(RLS.libSt); });
-}
-function rlLibPick(x) {
-  if (!x) return; var im = new Image(); im.crossOrigin = 'anonymous';
-  im.onload = function () { RLS.media = im; RLS.mkind = 'i'; RLS.libCur = x.full; RLS.libSt = 'تم اختيار الخلفية • صورة حرة من ويكيميديا كومنز ولا يُشترط ذكر المصدر'; if (document.getElementById('rllib')) render(true); };
-  im.onerror = function () { rlLibStat('تعذّر تحميل هذه الصورة، جرّب غيرها.'); };
-  im.src = x.full;
-}
-function rlLibInit() { if (RLS.bg === 'lib' && !RLS.lib.length && !RLS.libBusy) { RLS.libBusy = 1; rlLibSearch(RLS.libq); } }
 function rlRefresh() { var e = document.getElementById('rlest'); if (e) e.textContent = 'عدد الآيات ' + ar(RLS.to - RLS.from + 1) + ' · المدة التقريبية ' + rlFmt(rlEst()); }
 function rlTafLoad() { if (RLS.taf && !RLS.tafs[RLS.s]) rlTafsir().catch(function () {}); }
 document.addEventListener('click', function (e) {
   var el = e.target.closest && e.target.closest('[data-act^="rl"]'); if (!el) return;
   var a = el.getAttribute('data-act'), v = el.getAttribute('data-v');
   if (a === 'rlpv') rlPreviewAudio();
-  else if (a === 'rlbg') { RLS.bg = v; if (v === 'lib' && !RLS.lib.length) rlLibSearch(RLS.libq); render(true); }
+  else if (a === 'rlbg') { RLS.bg = v; render(true); }
+  else if (a === 'rlpy') { RLS.py = +v; render(true); }
   else if (a === 'rltpl') rlApplyTpl(v);
-  else if (a === 'rllib') { RLS.libq = v; RLS.lib = []; rlLibSearch(v); render(true); }
-  else if (a === 'rlpick') rlLibPick(RLS.lib[+v]);
   else if (a === 'rlfont') { RLS.font = v; try { document.fonts.load('40px ' + rlFont().f.split(',')[0]); } catch (e) {} render(true); }
   else if (a === 'rlfmt') { RLS.fmt = v; render(true); }
   else if (a === 'rlres') { RLS.res = +v; render(true); }
@@ -4259,6 +4214,9 @@ document.addEventListener('change', function (e) {
   else if (id === 'rlshS') RLS.shS = el.checked ? 1 : 0;
   else if (id === 'rlshR') RLS.shR = el.checked ? 1 : 0;
   else if (id === 'rlshSig') RLS.shSig = el.checked ? 1 : 0;
+  else if (id === 'rlshV') RLS.shV = el.checked ? 1 : 0;
+  else if (id === 'rlpysl') RLS.py = +el.value / 100;
+  else if (id === 'rlintro') RLS.intro = el.checked ? 1 : 0;
   else if (id === 'rltaf') { RLS.taf = el.checked ? 1 : 0; rlTafLoad(); }
   else if (id === 'rlfile' && el.files && el.files[0]) {
     var f = el.files[0], u = URL.createObjectURL(f);
@@ -4282,6 +4240,12 @@ function render(keep) {
   if (!keep) window.scrollTo(0, 0);
   if (v.after) v.after();
 }
+(function () {   // سحب الآية فوق المعاينة ضمن المنطقة الآمنة
+  function mv(e) { var cv = document.getElementById('rlcv'); if (!cv || !RLS.drag) return; var r = cv.getBoundingClientRect(); RLS.py = Math.max(0.2, Math.min(0.75, (e.clientY - r.top) / r.height)); var sl = document.getElementById('rlpysl'); if (sl) sl.value = Math.round(RLS.py * 100); }
+  document.addEventListener('pointerdown', function (e) { if (e.target && e.target.id === 'rlcv') { RLS.drag = 1; mv(e); } });
+  document.addEventListener('pointermove', mv);
+  document.addEventListener('pointerup', function () { if (RLS.drag) { RLS.drag = 0; render(true); } });
+})();
 window.addEventListener('hashchange', function () { if (!/reels/.test(location.hash)) rlCleanup(); ROUTE = null; if (!Q.goto) Q.s = 0; render(); });
 window.addEventListener('popstate', function () { ROUTE = null; if (!Q.goto) Q.s = 0; render(); });
 document.addEventListener('click', function (e) {
