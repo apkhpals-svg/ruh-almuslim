@@ -3759,35 +3759,48 @@ document.addEventListener('click', function (e) {
 }, true);
 
 /* ---------- صانع الفيديو القرآني (ريلز) ---------- */
-var RLR = [
-  { id: 'afs', n: 'مشاري العفاسي', ea: 'Alafasy_128kbps' },
-  { id: 'mhr', n: 'ماهر المعيقلي', ea: 'MaherAlMuaiqly128kbps' },
-  { id: 'shr', n: 'سعود الشريم', ea: 'Saood_ash-Shuraym_128kbps' },
-  { id: 'hsr', n: 'محمود خليل الحصري', ea: 'Husary_128kbps' },
-  { id: 'mnh', n: 'محمد صديق المنشاوي', ea: 'Minshawy_Murattal_128kbps' },
-  { id: 'abd', n: 'عبد الباسط عبد الصمد', ea: 'Abdul_Basit_Murattal_192kbps' },
-  { id: 'sds', n: 'عبد الرحمن السديس', ea: 'Abdurrahmaan_As-Sudais_192kbps' },
-  { id: 'hdf', n: 'علي الحذيفي', ea: 'Hudhaify_128kbps' },
-  { id: 'gmd', n: 'سعد الغامدي', ea: 'Ghamadi_40kbps' },
-  { id: 'shy', n: 'أبو بكر الشاطري', ea: 'Abu_Bakr_Ash-Shaatree_128kbps' },
-  { id: 'ajm', n: 'أحمد العجمي', ea: 'Ahmed_ibn_Ali_al_Ajamy_128kbps_ketaballah.net' },
-  { id: 'hni', n: 'هاني الرفاعي', ea: 'Hani_Rifai_192kbps' },
-  { id: 'qtm', n: 'ناصر القطامي', ea: 'Nasser_Alqatami_128kbps' },
-  { id: 'dsr', n: 'ياسر الدوسري', ea: 'Yasser_Ad-Dussary_128kbps' },
-  { id: 'jhn', n: 'عبد الله الجهني', ea: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps' },
-  { id: 'ayb', n: 'محمد أيوب', ea: 'Muhammad_Ayyoub_128kbps' },
-  { id: 'jbr', n: 'محمد جبريل', ea: 'Muhammad_Jibreel_128kbps' },
-  { id: 'snd', n: 'أيمن سويد', ea: 'Ayman_Sowaid_64kbps' },
-  { id: 'hsm', n: 'الحصري • مجوّد', ea: 'Husary_Mujawwad_128kbps' },
-  { id: 'mnm', n: 'المنشاوي • مجوّد', ea: 'Minshawy_Mujawwad_192kbps' },
-  { id: 'abm', n: 'عبد الباسط • مجوّد', ea: 'Abdul_Basit_Mujawwad_128kbps' }
+var RLR = [   // معرّفات Quran.com للتلاوات المتصلة؛ يُتحقَّق منها بالاسم عند أول استخدام (rx) فإن تعارضت تُعتمد نتيجة الاسم
+  { id: 'hsr', n: 'محمود خليل الحصري', q: 6, rx: /husar|hussar|hosar|hosary/i, mur: 1 },
+  { id: 'hdf', n: 'علي بن عبد الرحمن الحذيفي', q: 12, rx: /hudhayf|hudhaif|huthayf|hudaif|hudhif/i },
+  { id: 'mnh', n: 'محمد صديق المنشاوي', q: 9, rx: /minshaw|minsh/i, mur: 1 },
+  { id: 'ayb', n: 'محمد أيوب', q: 11, rx: /ayyub|ayyoub|ayub|ayoub/i },
+  { id: 'abd', n: 'عبد الباسط عبد الصمد', q: 2, rx: /abdul.?basit|abdulbasit|abd.?al.?basit/i, mur: 1 },
+  { id: 'akh', n: 'إبراهيم الأخضر', q: 1, rx: /akhdar|akhdhar|akhder|akhdr/i }
 ];
-var RLS = { s: 1, from: 1, to: 7, rec: 'afs', fmt: '9:16', res: 720, bg: 'black', font: 'madina', off: 0, intro: 1, shV: 1, py: 0.5, total: 30, shSig: 1, dim: 25, fs: 100, color: '#F6E3A1', shS: 1, shN: 1, shR: 1, taf: 0, media: null, mkind: '', busy: false, out: null, prev: null, tafs: {}, st: '', pg: 0 };
+var RLS = { s: 1, from: 1, to: 7, rec: 'hsr', fmt: '9:16', res: 720, bg: 'black', font: 'madina', off: 0, intro: 1, shV: 1, py: 0.5, total: 30, shSig: 1, dim: 25, fs: 100, color: '#F6E3A1', shS: 1, shN: 1, shR: 1, taf: 0, media: null, mkind: '', busy: false, out: null, prev: null, tafs: {}, st: '', pg: 0 };
 function rlCount(s) { return RS.counts[s - 1]; }
 function rlGlobal(s, a) { var g = 0; for (var i = 0; i < s - 1; i++) g += RS.counts[i]; return g + a; }
 function rlPad(n) { return ('00' + n).slice(-3); }
 function rlRec() { return RLR.filter(function (r) { return r.id === RLS.rec; })[0] || RLR[0]; }
-function rlUrls(s, a) { return ['https://everyayah.com/data/' + rlRec().ea + '/' + rlPad(s) + rlPad(a) + '.mp3']; }
+var RLC = {};   // ذاكرة بيانات السور: رابط الملف المتصل وتوقيت كل آية بالميلي ثانية
+function rlIds() {   // مطابقة معرّفات القرّاء بالأسماء من قائمة Quran.com نفسها
+  if (RLC.ids) return RLC.ids;
+  RLC.ids = fetch('https://api.quran.com/api/v4/resources/chapter_reciters?language=ar').then(function (r) { return r.json(); }).then(function (j) {
+    var L = j.reciters || [];
+    RLR.forEach(function (r) {
+      var m = L.filter(function (x) { return r.rx.test(x.name || '') || r.rx.test((x.translated_name && x.translated_name.name) || ''); });
+      if (!m.length) return;
+      var pick = m.filter(function (x) { var sn = (x.style && x.style.name) || ''; return r.mur ? !/mujawwad|مجود/i.test(sn) : true; })[0] || m[0];
+      r.q = pick.id;
+    });
+  }).catch(function () {});
+  return RLC.ids;
+}
+function rlKey() { return RLS.rec + '/' + RLS.s; }
+function rlChapter() {   // ملف السورة المتصل الواحد مع توقيت الآيات والكلمات
+  var key = rlKey(), s = RLS.s; if (RLC[key]) return Promise.resolve(RLC[key]);
+  return rlIds().then(function () { return fetch('https://api.quran.com/api/v4/chapter_recitations/' + rlRec().q + '/' + s + '?segments=true'); }).then(function (x) { if (!x.ok) throw 0; return x.json(); }).then(function (j) {
+    var f = j.audio_file; if (!f || !f.audio_url || !f.timestamps || !f.timestamps.length) throw 0;
+    var ts = {}; f.timestamps.forEach(function (t) { var a = +String(t.verse_key).split(':')[1]; ts[a] = { from: t.timestamp_from, to: t.timestamp_to, segs: t.segments || null }; });
+    var u = f.audio_url; if (u.indexOf('//') === 0) u = 'https:' + u;
+    return (RLC[key] = { key: key, url: u, ts: ts });
+  });
+}
+function rlPt(t) {   // بداية كل كلمة كنسبة من زمن الآية (من segments)
+  if (!t || !t.segs || !t.segs.length || t.to <= t.from) return null;
+  var st = t.segs.map(function (g) { return g[1]; }), add = (st[0] < t.from - 200 && t.from > 1000) ? t.from : 0, d = t.to - t.from;
+  return st.map(function (x) { return Math.max(0, Math.min(1, (x + add - t.from) / d)); });
+}
 function rlText(s, a) { try { return ayahText(s, a); } catch (e) { return ''; } }
 function rlEst() {
   var w = 0; for (var a = RLS.from; a <= RLS.to; a++) w += rlText(RLS.s, a).split(/\s+/).length;
@@ -3829,13 +3842,13 @@ function rlBg(ctx, W, H, t) {
     }
     ctx.fillStyle = 'rgba(0,0,0,' + d + ')'; ctx.fillRect(0, 0, W, H);
   } else {
-    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0e3a2d'); g.addColorStop(0.55, '#07201a'); g.addColorStop(1, '#020a07'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#16120a'); g.addColorStop(0.55, '#0a0804'); g.addColorStop(1, '#020201'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     for (var mi = 0; mi < 5; mi++) {   // ضباب شفاف يتحرك ببطء شديد
       var mx = ((mi * 0.37 + t * 0.012 * (1 + mi * 0.3)) % 1.4 - 0.2) * W, my = H * (0.2 + 0.15 * mi), mr = W * (0.5 + 0.1 * mi), mg = ctx.createRadialGradient(mx, my, 0, mx, my, mr);
-      mg.addColorStop(0, 'rgba(160,215,190,.10)'); mg.addColorStop(1, 'rgba(160,215,190,0)'); ctx.fillStyle = mg; ctx.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
+      mg.addColorStop(0, 'rgba(212,175,55,.06)'); mg.addColorStop(1, 'rgba(212,175,55,0)'); ctx.fillStyle = mg; ctx.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
     }
     var gl = ctx.createRadialGradient(W / 2, H * 0.1, 0, W / 2, H * 0.1, W * 0.9);
-    gl.addColorStop(0, 'rgba(212,175,55,' + (0.2 + 0.04 * Math.sin(t * 0.8)) + ')'); gl.addColorStop(1, 'rgba(212,175,55,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+    gl.addColorStop(0, 'rgba(212,175,55,' + (0.12 + 0.03 * Math.sin(t * 0.8)) + ')'); gl.addColorStop(1, 'rgba(212,175,55,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
   }
   // إضاءة سينمائية: عتمة الحواف + تدرّج علوي وسفلي لقراءة واضحة فوق أي خلفية
   var v = ctx.createRadialGradient(W / 2, H * 0.48, Math.min(W, H) * 0.25, W / 2, H * 0.48, Math.max(W, H) * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
@@ -3847,10 +3860,16 @@ var RLF = {
   amiriq: { n: 'أميري قرآن', f: '"Amiri Quran", Amiri, serif', lh: 1.8 }
 };
 function rlFont() { return RLF[RLS.font] || RLF.madina; }
-function rlPhrases(text) {   // عبارات من ٢ إلى ٤ كلمات، وتوقيت كل عبارة نسبي إلى عدد حروفها
+function rlPhrases(text, pt) {   // عبارات من ٢ إلى ٤ كلمات؛ التوقيت من كلمات القارئ الفعلية إن توفرت وإلا بالتناسب مع عدد الحروف
   var w = text.replace(/\s+$/, '').split(/ +/).filter(Boolean), n = w.length, G = Math.max(1, Math.round(n / 3)), out = [], i = 0, tot = 0, k, sz, cs, wt;
-  for (k = 0; k < G; k++) { sz = Math.floor(n / G) + (k < n % G ? 1 : 0); var ws = w.slice(i, i + sz); i += sz; wt = ws.join('').replace(/[^ء-يٱ]/g, '').length || 1; out.push({ w: ws, wt: wt }); tot += wt; }
-  cs = 0; out.forEach(function (o) { o.f0 = cs / tot; cs += o.wt; o.f1 = cs / tot; }); return out;
+  for (k = 0; k < G; k++) { sz = Math.floor(n / G) + (k < n % G ? 1 : 0); var ws = w.slice(i, i + sz); out.push({ w: ws, wt: ws.join('').replace(/[^ء-يٱ]/g, '').length || 1, i0: i }); i += sz; tot += out[k].wt; }
+  cs = 0; out.forEach(function (o) { o.f0 = cs / tot; cs += o.wt; o.f1 = cs / tot; });
+  if (pt && pt.length >= 2) {
+    var M = pt.length, f0 = out.map(function (o, q) { return q === 0 ? 0 : pt[Math.min(M - 1, Math.round(o.i0 * M / n))]; }), ok = true;
+    for (k = 1; k < f0.length; k++) if (!(f0[k] > f0[k - 1])) ok = false;
+    if (ok) out.forEach(function (o, q) { o.f0 = f0[q]; o.f1 = q + 1 < out.length ? f0[q + 1] : 1; });
+  }
+  return out;
 }
 var RLIN = 1.5;   // مدة شاشة الافتتاحية بالثواني
 function rlIn() { return RLS.intro ? RLIN : 0; }
@@ -3880,7 +3899,7 @@ function rlFrame(ctx, W, H, it, t, tIn, tOut) {
   }
   var foot = (RLS.shR ? 50 * k : 0) + (RLS.shSig ? 40 * k : 0) + 16 * k, bottom = H - foot, y0 = RLS.shS ? top + 84 * k : top + 20 * k;
   var hasTaf = !!(RLS.taf && it.taf), tafH = hasTaf ? (H > W * 1.2 ? (bottom - y0) * 0.3 : (bottom - y0) * 0.36) : 0, ayTop = y0, ayBot = bottom - tafH - (hasTaf ? 14 * k : 0), areaH = ayBot - ayTop, maxW = W * 0.82;
-  var fo = rlFont(), size = Math.round(60 * k * RLS.fs / 100), minS = Math.max(30 * k, 20), lines, lh, ph = rlPhrases(it.text), pi = ph.length - 1, f = Math.max(0, Math.min(0.9999, tIn / dur));
+  var fo = rlFont(), size = Math.round(60 * k * RLS.fs / 100), minS = Math.max(30 * k, 20), lines, lh, ph = rlPhrases(it.text, it.pt), pi = ph.length - 1, f = Math.max(0, Math.min(0.9999, tIn / dur));
   for (var q = 0; q < ph.length; q++) if (f >= ph[q].f0 && f < ph[q].f1) { pi = q; break; }
   var cp = ph[pi], txt = cp.w.join(' ') + (pi === ph.length - 1 ? ' ' + ar(it.a) : '');   // رقم الآية مع آخر كلمة منها فقط
   for (var n = 0; n < 30; n++) {
@@ -3909,7 +3928,11 @@ function rlFrame(ctx, W, H, it, t, tIn, tOut) {
   if (RLS.shSig) { ctx.fillStyle = 'rgba(246,227,161,.55)'; ctx.font = Math.round(23 * k) + 'px Tajawal, Cairo, sans-serif'; ctx.fillText('تطبيق روح المسلم', W / 2, H - 26 * k); }
   ctx.restore();
 }
-function rlItem(a) { return { a: a, text: rlText(RLS.s, a), taf: (RLS.tafs[RLS.s] && RLS.tafs[RLS.s][a - 1]) || '' }; }
+function rlItem(a) {
+  var it = { a: a, text: rlText(RLS.s, a), taf: (RLS.tafs[RLS.s] && RLS.tafs[RLS.s][a - 1]) || '' }, C = RLS.ch;
+  if (C && C.key === rlKey() && C.ts[a]) { it.dur = (C.ts[a].to - C.ts[a].from) / 1000; it.pt = rlPt(C.ts[a]); }
+  return it;
+}
 function rlLoop() {
   if (RLS.loop) return; RLS.loop = 1;
   (function f() {
@@ -3920,9 +3943,9 @@ function rlLoop() {
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       var pv = rlPvIndex(); if (pv && pv.intro != null) { rlIntro(cv.getContext('2d'), W, H, pv.intro); setTimeout(function () { requestAnimationFrame(f); }, 60); return; }
       var a, tin, tout, pdur = 8, tt = (performance.now() / 1000) % 24;
-      if (pv) { RLS.pg = pv.i; a = RLS.from + pv.i; tin = pv.t; pdur = RLP.durs[pv.i]; tout = pdur - pv.t; }
+      if (pv) { RLS.pg = pv.a - RLS.from; a = pv.a; tin = pv.t; pdur = pv.dur; tout = pdur - pv.t; }
       else { a = RLS.from + (RLS.pg || 0); if (a > RLS.to) a = RLS.from; tin = (performance.now() / 1000) % 8; tout = 9; }
-      RLS.total = 24; var pi = rlItem(a); pi.dur = pdur; rlFrame(cv.getContext('2d'), W, H, pi, tt, tin, tout);
+      RLS.total = 24; var pi = rlItem(a); if (!pv) pi.pt = null; pi.dur = pdur; rlFrame(cv.getContext('2d'), W, H, pi, tt, tin, tout);
     }
     setTimeout(function () { requestAnimationFrame(f); }, 60);
   })();
@@ -3932,44 +3955,6 @@ function rlTafsir() {
   return fetch('https://api.alquran.cloud/v1/surah/' + RLS.s + '/ar.muyassar').then(function (r) { return r.json(); }).then(function (j) {
     RLS.tafs[RLS.s] = (j.data.ayahs || []).map(function (x) { return x.text; });
   });
-}
-function rlTrim(AC2, b) {   // قصّ الصمت الزائد في بداية الملف ونهايته (مع هامش صغير) وتنعيم الطرفين
-  try {
-    var n = b.length, ch = b.numberOfChannels, pk = 0, d = [], c, q; for (c = 0; c < ch; c++) { d.push(b.getChannelData(c)); for (q = 0; q < n; q += 7) pk = Math.max(pk, Math.abs(d[c][q])); }
-    var th = Math.max(0.006, pk * 0.04);   // عتبة نسبية إلى علوّ الصوت: تقصّ النَّفَس والصدى الخافت في أطراف الملف
-    function loud(i) { for (var c = 0; c < ch; c++) if (Math.abs(d[c][i]) > th) return true; return false; }
-    var i0 = 0, i1 = n - 1; while (i0 < n && !loud(i0)) i0++; while (i1 > i0 && !loud(i1)) i1--;
-    if (i1 - i0 < b.sampleRate * 0.2) return b;
-    var sr = b.sampleRate; i0 = Math.max(0, i0 - Math.round(sr * 0.012)); i1 = Math.min(n - 1, i1 + Math.round(sr * 0.03));
-    var len = i1 - i0 + 1, o = AC2.createBuffer(ch, len, sr), fi = Math.round(sr * 0.006), x, j;
-    for (c = 0; c < ch; c++) { var od = o.getChannelData(c); od.set(d[c].subarray(i0, i1 + 1)); for (j = 0; j < fi && j < len; j++) { x = j / fi; od[j] *= x; od[len - 1 - j] *= x; } }
-    return o;
-  } catch (e) { return b; }
-}
-function rlMerge(AC2, bufs) {   // دمج كل الآيات في AudioBuffer واحد متصل مع تداخل بسيط جدًا بين نهاية الآية وبداية التالية لإلغاء الفجوة
-  var ch = 1, sr = bufs[0].sampleRate, ov = Math.round(sr * 0.06), tot = 0; bufs.forEach(function (b) { ch = Math.max(ch, b.numberOfChannels); tot += b.length; });
-  tot -= ov * (bufs.length - 1); var o = AC2.createBuffer(ch, Math.max(1, tot), sr), pos = 0, starts = [], durs = [];
-  bufs.forEach(function (b, bi) {
-    var n = b.length, hasPrev = bi > 0, hasNext = bi < bufs.length - 1;
-    for (var c = 0; c < ch; c++) {
-      var src = b.getChannelData(Math.min(c, b.numberOfChannels - 1)), dst = o.getChannelData(c);
-      for (var i = 0; i < n; i++) { var g = 1; if (hasPrev && i < ov) g = i / ov; if (hasNext && i >= n - ov) g = Math.min(g, (n - 1 - i) / ov); dst[pos + i] += src[i] * g; }
-    }
-    starts.push(pos / sr); pos += n - (hasNext ? ov : 0);
-  });
-  starts.forEach(function (st, i) { durs.push(i + 1 < starts.length ? starts[i + 1] - st : o.length / sr - st); });
-  return { buf: o, starts: starts, durs: durs };
-}
-function rlFetchBuf(AC2, s, a) {
-  var urls = rlUrls(s, a), i = 0;
-  function next() {
-    if (i >= urls.length) return Promise.reject(new Error('audio'));
-    var u = urls[i++];
-    return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (ab) {
-      return new Promise(function (res, rej) { var p = AC2.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); });
-    }).then(function (b) { return rlTrim(AC2, b); }).catch(next);
-  }
-  return next();
 }
 function rlSt(t, p) {
   RLS.st = t; var e = document.getElementById('rlst'); if (e) e.textContent = t;
@@ -4004,123 +3989,108 @@ function rlExport() {
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { rlSt('هذا المتصفح لا يدعم تسجيل الفيديو. افتح التطبيق في كروم حديث أو استخدم تطبيق الأندرويد.', null); return; }
   if (rlEst() > 300) { rlSt('المقطع أطول من ٥ دقائق تقريبًا. قلّل عدد الآيات.', null); return; }
   rlPreviewStop(); if (RLS.out && RLS.out.url) { try { URL.revokeObjectURL(RLS.out.url); } catch (e) {} } RLS.busy = true; RLS.out = null; var bt = document.getElementById('rlgo'); if (bt) bt.disabled = true;
-  var AC2 = new (window.AudioContext || window.webkitAudioContext)(), items = [], total = 0, timer = 0;
-  function fail(m) { RLS.busy = false; try { AC2.close(); } catch (e) {} var b = document.getElementById('rlgo'); if (b) b.disabled = false; rlSt(m, null); }
+  var AC2 = new (window.AudioContext || window.webkitAudioContext)(), items = [], total = 0, timer = 0, el = null, C = null;
+  function fail(m) { RLS.busy = false; clearInterval(timer); try { if (el) { el.pause(); el.removeAttribute('src'); el.load(); } } catch (e) {} try { AC2.close(); } catch (e) {} var b = document.getElementById('rlgo'); if (b) b.disabled = false; rlSt(m, null); }
   var chain = Promise.resolve();
   if (RLS.taf) chain = rlSt('جارٍ جلب التفسير الميسر…', 0) || rlTafsir().catch(function () { RLS.taf = 0; });
-  chain.then(function () {
-    var p = Promise.resolve();
-    for (var a = RLS.from; a <= RLS.to; a++) (function (a) {
-      p = p.then(function () { rlSt('جارٍ تحميل التلاوة • الآية ' + ar(a) + ' • ' + ar(a - RLS.from + 1) + ' من ' + ar(cnt), (a - RLS.from) / cnt); return rlFetchBuf(AC2, RLS.s, a); }).then(function (buf) { var it = rlItem(a); it.buf = buf; items.push(it); });
-    })(a);
-    return p;
-  }).then(function () {
-    RLS.total = 30; var dm = rlDims(), W = dm[0], H = dm[1], cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var ctx = cv.getContext('2d'), st = rlIn();
-    var mg = rlMerge(AC2, items.map(function (it) { return it.buf; })); items.forEach(function (it, i) { it.start = rlIn() + mg.starts[i]; it.dur = mg.durs[i]; it.end = it.start + it.dur; }); total = rlIn() + mg.buf.duration + 0.4; RLS.total = total;
-    var fl = [];
-    try { fl.push(document.fonts.load('40px "KFGQPC Uthmanic Script HAFS"')); fl.push(document.fonts.load('700 40px Tajawal')); } catch (e) {}
-    return Promise.all(fl).catch(function () {}).then(function () {
-      if (RLS.bg === 'media' && RLS.mkind === 'v' && RLS.media) { try { RLS.media.currentTime = 0; RLS.media.play(); } catch (e) {} }
-      var dest = AC2.createMediaStreamDestination(), t0 = AC2.currentTime + 0.25;
-      var ms = AC2.createBufferSource(); ms.buffer = mg.buf; ms.connect(dest); ms.start(t0 + rlIn());
-      var stream = cv.captureStream(24); dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
-      var mimes = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'], mime = '';
-      for (var i = 0; i < mimes.length; i++) if (MediaRecorder.isTypeSupported(mimes[i])) { mime = mimes[i]; break; }
-      var rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: RLS.res >= 1080 ? 4500000 : 2200000, audioBitsPerSecond: 96000 } : undefined), chunks = [];
-      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-      rec.onstop = function () {
-        clearInterval(timer); try { AC2.close(); } catch (e) {}
-        if (RLS.media && RLS.mkind === 'v') { try { RLS.media.pause(); } catch (e) {} }
-        var type = (rec.mimeType || mime || 'video/webm').split(';')[0], ext = /mp4/.test(type) ? 'mp4' : 'webm';
-        var blob = new Blob(chunks, { type: type });
-        RLS.out = { blob: blob, name: 'quran-reel-' + RLS.s + '-' + RLS.from + '-' + RLS.to + '.' + ext, url: URL.createObjectURL(blob) };
-        RLS.busy = false; var b = document.getElementById('rlgo'); if (b) b.disabled = false;
-        rlSt('تم إنشاء الفيديو (' + ext.toUpperCase() + '، ' + ar(Math.round(blob.size / 1048576 * 10) / 10) + ' م.ب).', null);
-        var box = document.getElementById('rlout'); if (box) rlOutHtml(box);
-      };
-      rec.start(500);
-      function draw() {
-        var t = AC2.currentTime - t0, cur = items[0];
-        if (rlIn() && t < rlIn()) { rlIntro(ctx, W, H, Math.max(0, t)); rlSt('جارٍ تسجيل الفيديو… أبقِ الشاشة مفتوحة', 0); return; }
-        for (var j = 0; j < items.length; j++) if (t >= items[j].start) cur = items[j];
-        rlFrame(ctx, W, H, cur, t, Math.max(0, t - cur.start), cur.end - t);
-        rlSt('جارٍ تسجيل الفيديو… أبقِ الشاشة مفتوحة • ' + rlFmt(Math.min(Math.round(t), Math.round(total))) + ' من ' + rlFmt(Math.round(total)), Math.min(1, t / total));
-        if (t >= total && rec.state !== 'inactive') { clearInterval(timer); rec.stop(); }
-      }
-      draw(); timer = setInterval(draw, 33);
+  chain.then(function () { rlSt('جارٍ جلب ملف التلاوة المتصلة…', 0); return rlChapter(); }).then(function (c) {
+    C = c; RLS.ch = c; var t0 = C.ts[RLS.from], t1 = C.ts[RLS.to]; if (!t0 || !t1) throw 0;
+    var base = t0.from / 1000, endS = t1.to / 1000, IN = rlIn();
+    for (var a = RLS.from; a <= RLS.to; a++) { var it = rlItem(a); it.start = IN + (C.ts[a].from - t0.from) / 1000; it.end = IN + (C.ts[a].to - t0.from) / 1000; items.push(it); }
+    total = IN + (t1.to - t0.from) / 1000 + 0.4; RLS.total = total;
+    el = new Audio(); el.crossOrigin = 'anonymous'; el.preload = 'auto'; el.src = C.url;
+    rlSt('جارٍ تجهيز الصوت…', 0.1);
+    return new Promise(function (res, rej) {
+      var to = setTimeout(function () { rej('t'); }, 40000);
+      el.onerror = function () { clearTimeout(to); rej('e'); };
+      el.addEventListener('loadedmetadata', function () { try { el.currentTime = base; } catch (e) {} }, { once: true });
+      el.addEventListener('canplay', function () { if (Math.abs(el.currentTime - base) < 1.5) { clearTimeout(to); res(); } });
+    }).then(function () {
+      var dm = rlDims(), W = dm[0], H = dm[1], cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var ctx = cv.getContext('2d'), fl = [];
+      try { fl.push(document.fonts.load('40px "KFGQPC Uthmanic Script HAFS"')); fl.push(document.fonts.load('700 40px Tajawal')); } catch (e) {}
+      return Promise.all(fl).catch(function () {}).then(function () {
+        if (RLS.bg === 'media' && RLS.mkind === 'v' && RLS.media) { try { RLS.media.currentTime = 0; RLS.media.play(); } catch (e) {} }
+        var dest = AC2.createMediaStreamDestination(), gain = AC2.createGain(), srcN = AC2.createMediaElementSource(el); srcN.connect(gain); gain.connect(dest);
+        var stream = cv.captureStream(24); dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
+        var mimes = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'], mime = '';
+        for (var i = 0; i < mimes.length; i++) if (MediaRecorder.isTypeSupported(mimes[i])) { mime = mimes[i]; break; }
+        var rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: RLS.res >= 1080 ? 4500000 : 2200000, audioBitsPerSecond: 96000 } : undefined), chunks = [];
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          clearInterval(timer); try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} try { AC2.close(); } catch (e) {}
+          if (RLS.media && RLS.mkind === 'v') { try { RLS.media.pause(); } catch (e) {} }
+          var type = (rec.mimeType || mime || 'video/webm').split(';')[0], ext = /mp4/.test(type) ? 'mp4' : 'webm';
+          var blob = new Blob(chunks, { type: type });
+          RLS.out = { blob: blob, name: 'quran-reel-' + RLS.s + '-' + RLS.from + '-' + RLS.to + '.' + ext, url: URL.createObjectURL(blob) };
+          RLS.busy = false; var b = document.getElementById('rlgo'); if (b) b.disabled = false;
+          rlSt('تم إنشاء الفيديو (' + ext.toUpperCase() + '، ' + ar(Math.round(blob.size / 1048576 * 10) / 10) + ' م.ب).', null);
+          var box = document.getElementById('rlout'); if (box) rlOutHtml(box);
+        };
+        var w0 = performance.now(), played = false, ended = false, endWall = 0;
+        rec.start(500);
+        if (AC2.state === 'suspended') AC2.resume();
+        function draw() {
+          var now = (performance.now() - w0) / 1000, t;
+          if (!played) {
+            if (IN && now < IN) { rlIntro(ctx, W, H, now); rlSt('جارٍ تسجيل الفيديو… أبقِ الشاشة مفتوحة', 0); return; }
+            played = true; el.play().catch(function () {}); 
+          }
+          t = IN + Math.max(0, el.currentTime - base);
+          if (!ended && (el.currentTime >= endS || el.ended)) { ended = true; gain.gain.value = 0; try { el.pause(); } catch (e) {} endWall = performance.now(); }
+          if (ended) t = IN + (endS - base) + (performance.now() - endWall) / 1000;
+          var cur = items[0]; for (var j = 0; j < items.length; j++) if (t >= items[j].start) cur = items[j];
+          rlFrame(ctx, W, H, cur, t, Math.max(0, t - cur.start), cur.end - t);
+          rlSt('جارٍ تسجيل الفيديو… أبقِ الشاشة مفتوحة • ' + rlFmt(Math.min(Math.round(t), Math.round(total))) + ' من ' + rlFmt(Math.round(total)), Math.min(1, t / total));
+          if (ended && t >= total && rec.state !== 'inactive') { clearInterval(timer); rec.stop(); }
+        }
+        draw(); timer = setInterval(draw, 33);
+      });
     });
-  }).catch(function (e) { fail('تعذّر تحميل التلاوة. تأكد من اتصالك بالإنترنت أو جرّب قارئًا آخر.'); });
+  }).catch(function (e) { fail(e === 'e' || e === 't' ? 'تعذّر تشغيل ملف التلاوة المتصلة داخل التطبيق. قد يمنع الخادم الوصول من التطبيق (CORS) أو الإنترنت ضعيف. جرّب قارئًا آخر أو أعد المحاولة.' : 'تعذّر جلب بيانات التلاوة المتصلة من Quran.com. تأكد من الإنترنت أو جرّب قارئًا آخر.'); });
 }
 function rlOutHtml(box) {
   var o = RLS.out; if (!o) { box.innerHTML = ''; return; }
   box.innerHTML = '<video controls playsinline src="' + o.url + '"></video><div class="row"><button class="btn primary" type="button" data-act="rlsave">تنزيل الفيديو على الجوال</button><button class="btn" type="button" data-act="rlshare">مشاركة</button></div>';
 }
-var RLP = { on: false, els: [], ctx: null, srcs: [], starts: [], durs: [], t0: 0, end: 0, tok: 0 };
-var RLBUF = {};   // ذاكرة الصوت المحمَّل مسبقًا (مفتاحها القارئ والسورة والآية)
+var RLP = { on: false, el: null, tok: 0, base: 0, end: 0, introUntil: 0, tm: 0 };
 function rlPvBtn(on) { var b = document.getElementById('rlpv'); if (b) b.textContent = on ? 'إيقاف المعاينة' : 'استمع للمعاينة'; }
 function rlPreviewStop() {
-  RLP.on = false; RLP.tok++;
-  RLP.srcs.forEach(function (n) { try { n.onended = null; n.stop(0); n.disconnect(); } catch (e) {} }); RLP.srcs = []; RLP.starts = []; RLP.durs = [];
-  if (RLP.ctx) { try { RLP.ctx.close(); } catch (e) {} RLP.ctx = null; }
-  RLP.els.forEach(function (a) { try { a.pause(); a.onended = null; a.onerror = null; a.removeAttribute('src'); a.load(); } catch (e) {} }); RLP.els = [];
+  RLP.on = false; RLP.tok++; clearTimeout(RLP.tm); RLP.introUntil = 0;
+  if (RLP.el) { try { RLP.el.pause(); RLP.el.onerror = null; RLP.el.removeAttribute('src'); RLP.el.load(); } catch (e) {} RLP.el = null; }
   RLS.pg = 0; rlPvBtn(false);
 }
-function rlPreviewFallback() {   // احتياط: عنصران صوتيان بالتناوب إذا تعذّر التحميل إلى الذاكرة
-  var A = new Audio(), B = new Audio(), els = [A, B], from = RLS.from, to = RLS.to;
-  RLP.on = true; RLP.els = els; rlPvBtn(true);
-  els.forEach(function (a) { a.preload = 'auto'; });
-  function load(el, a) { el.src = rlUrls(RLS.s, a)[0]; el.load(); }
-  function play(idx, a) {
-    if (!RLP.on) return; var el = els[idx];
-    if (a > to) { rlPreviewStop(); return; }
-    RLS.pg = a - from; el.onended = function () { play(1 - idx, a + 1); };
-    el.onerror = function () { rlPreviewStop(); rlSt('تعذّر تشغيل التلاوة. تحقق من الإنترنت.', null); };
-    var go = el.play(); if (go && go.catch) go.catch(function () {});
-    if (a + 1 <= to) load(els[1 - idx], a + 1);
-  }
-  load(A, from); A.oncanplay = function () { A.oncanplay = null; play(0, from); };
-  A.onerror = function () { rlPreviewStop(); rlSt('تعذّر تشغيل التلاوة. تحقق من الإنترنت.', null); };
-}
-function rlPreviewAudio() {   // تحميل كل الآيات إلى الذاكرة أولًا ثم تشغيلها متصلة بلا فجوات، والنص يتبدّل مع الصوت على الساعة نفسها
+function rlPreviewAudio() {   // تشغيل المقطع من داخل ملف السورة المتصل الواحد، والنص يتبع ساعة الصوت نفسها
   if (RLP.on) { rlPreviewStop(); return; }
-  var from = RLS.from, to = RLS.to, cnt = to - from + 1, s = RLS.s, rec = RLS.rec, tok = ++RLP.tok;
-  if (cnt < 1) return;
-  var AC2; try { AC2 = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { rlPreviewFallback(); return; }
-  RLP.on = true; RLP.ctx = AC2; rlPvBtn(true);
-  var bufs = [], p = Promise.resolve();
-  for (var a = from; a <= to; a++) (function (a) {
-    p = p.then(function () {
-      if (RLP.tok !== tok) throw 'stop';
-      var key = rec + '/' + s + '/' + a; if (RLBUF[key]) return RLBUF[key];
-      rlSt('جارٍ تحميل التلاوة قبل التشغيل • الآية ' + ar(a) + ' • ' + ar(a - from + 1) + ' من ' + ar(cnt), (a - from) / cnt);
-      return rlFetchBuf(AC2, s, a).then(function (b) { RLBUF[key] = b; return b; });
-    }).then(function (b) { bufs.push(b); });
-  })(a);
-  p.then(function () {
-    if (RLP.tok !== tok) return;
-    rlSt('', null);
-    var t0 = AC2.currentTime + 0.15, t = 0;
-    var mg = rlMerge(AC2, bufs), n = AC2.createBufferSource(); n.buffer = mg.buf; n.connect(AC2.destination); n.start(t0 + rlIn());
-    RLP.srcs.push(n); RLP.starts = mg.starts; RLP.durs = mg.durs; RLP.t0 = t0 + rlIn(); RLP.end = mg.buf.duration;
-    RLP.srcs[0].onended = function () { if (RLP.tok === tok) rlPreviewStop(); };
-  }).catch(function (e) {
-    if (e === 'stop' || RLP.tok !== tok) return;
-    try { AC2.close(); } catch (x) {} RLP.ctx = null; RLP.on = false; rlSt('', null);
-    rlPreviewFallback();
-  });
+  var tok = ++RLP.tok; RLP.on = true; rlPvBtn(true); rlSt('جارٍ تجهيز التلاوة المتصلة…', null);
+  function bad(m) { if (RLP.tok !== tok) return; rlPreviewStop(); rlSt(m, null); }
+  rlChapter().then(function (C) {
+    if (RLP.tok !== tok) return; RLS.ch = C;
+    var t0 = C.ts[RLS.from], t1 = C.ts[RLS.to]; if (!t0 || !t1) throw 0;
+    var el = new Audio(); el.preload = 'auto'; el.src = C.url; RLP.el = el; RLP.base = t0.from / 1000; RLP.end = t1.to / 1000;
+    el.onerror = function () { bad('تعذّر تشغيل التلاوة المتصلة. تأكد من الإنترنت أو جرّب قارئًا آخر.'); };
+    el.addEventListener('loadedmetadata', function () {
+      if (RLP.tok !== tok) return; try { el.currentTime = RLP.base; } catch (e) {}
+      var IN = rlIn() * 1000; RLP.introUntil = IN ? performance.now() + IN : 0; rlSt('', null);
+      RLP.tm = setTimeout(function () {
+        if (RLP.tok !== tok) return; RLP.introUntil = 0; var p = el.play(); if (p && p.catch) p.catch(function () { bad('اضغط مرة أخرى للتشغيل.'); });
+        (function chk() { if (RLP.tok !== tok) return; if (el.currentTime >= RLP.end || el.ended) { rlPreviewStop(); return; } RLP.tm = setTimeout(chk, Math.max(10, Math.min(120, (RLP.end - el.currentTime) * 1000 - 15))); })();
+      }, IN);
+    }, { once: true });
+  }).catch(function () { bad('تعذّر جلب التلاوة المتصلة من Quran.com. تأكد من الإنترنت أو جرّب قارئًا آخر.'); });
 }
-function rlPvIndex() {   // رقم الآية الحالية ووقتها المحلي من ساعة الصوت نفسها
-  if (!RLP.on || !RLP.ctx || !RLP.starts.length) return null;
-  var t = RLP.ctx.currentTime - RLP.t0; if (t < 0) return { i: 0, t: 0, intro: rlIn() ? Math.max(0, rlIn() + t) : null };
-  var i = 0; for (var k = 0; k < RLP.starts.length; k++) if (t >= RLP.starts[k]) i = k;
-  return { i: i, t: t - RLP.starts[i] };
+function rlPvIndex() {   // الآية الحالية ووقتها المحلي من ساعة الصوت نفسها
+  if (!RLP.on || !RLP.el || !RLS.ch) return null;
+  if (RLP.introUntil && performance.now() < RLP.introUntil) return { intro: Math.max(0, rlIn() - (RLP.introUntil - performance.now()) / 1000) };
+  var C = RLS.ch, t = RLP.el.currentTime * 1000, a = RLS.from;
+  for (var k = RLS.from; k <= RLS.to; k++) if (C.ts[k] && t >= C.ts[k].from) a = k;
+  var ts = C.ts[a]; return { a: a, t: Math.max(0, (t - ts.from) / 1000), dur: (ts.to - ts.from) / 1000 };
 }
 function rlCleanup() {   // عند مغادرة الاستوديو: إيقاف كل شيء وتحرير الذاكرة
   rlPreviewStop();
   if (RLS.media && RLS.mkind === 'v') { try { RLS.media.pause(); } catch (e) {} }
   if (RLS.out && RLS.out.url) { try { URL.revokeObjectURL(RLS.out.url); } catch (e) {} RLS.out = null; }
-  RLBUF = {};
+  RLS.ch = null;
 }
 function viewReels() {
   var R = RLS, cnt = rlCount(R.s); if (R.to > cnt) R.to = cnt; if (R.from > R.to) R.from = R.to;
@@ -4130,8 +4100,8 @@ function viewReels() {
     '<div class="row"><label class="fld" style="flex:1">من الآية<input type="number" inputmode="numeric" id="rlf" min="1" max="' + cnt + '" value="' + R.from + '"></label><label class="fld" style="flex:1">إلى الآية<input type="number" inputmode="numeric" id="rlt" min="1" max="' + cnt + '" value="' + R.to + '"></label></div>' +
     '<p class="meta" id="rlest">عدد الآيات ' + ar(R.to - R.from + 1) + ' · المدة التقريبية ' + rlFmt(rlEst()) + '</p></div>';
   h += '<div class="card stack"><b>القارئ</b><label class="fld">اختر القارئ<select id="rlr">' + RLR.map(function (r) { return '<option value="' + r.id + '"' + (r.id === R.rec ? ' selected' : '') + '>' + r.n + '</option>'; }).join('') + '</select></label>' +
-    '<button class="btn" type="button" id="rlpv" data-act="rlpv">استمع للمعاينة</button><p class="meta">التلاوات من موقع «إيفري آية» المجاني للنشر الدعوي وتحتاج اتصالًا بالإنترنت.</p></div>';
-  h += '<div class="card stack"><b>الخلفية</b><div class="seg" role="group"><button type="button" data-act="rlbg" data-v="black" aria-pressed="' + (R.bg === 'black') + '">أخضر هادئ</button><button type="button" data-act="rlbg" data-v="plain" aria-pressed="' + (R.bg === 'plain') + '">شاشة سوداء</button><button type="button" data-act="rlbg" data-v="media" aria-pressed="' + (R.bg === 'media') + '">خلفيتي</button></div>';
+    '<button class="btn" type="button" id="rlpv" data-act="rlpv">استمع للمعاينة</button><p class="meta">التلاوة متصلة من ملف السورة الواحد عبر Quran.com وتحتاج اتصالًا بالإنترنت. الصوت بلا أي مؤثرات من التطبيق.</p></div>';
+  h += '<div class="card stack"><b>الخلفية</b><div class="seg" role="group"><button type="button" data-act="rlbg" data-v="black" aria-pressed="' + (R.bg === 'black') + '">أسود ملكي</button><button type="button" data-act="rlbg" data-v="plain" aria-pressed="' + (R.bg === 'plain') + '">أسود خالص</button><button type="button" data-act="rlbg" data-v="media" aria-pressed="' + (R.bg === 'media') + '">خلفيتي</button></div>';
   if (R.bg === 'media') h += '<label class="fld">درجة تعتيم الخلفية <span id="rldv">' + ar(R.dim) + '٪</span><input type="range" id="rldim" min="0" max="90" value="' + R.dim + '"></label>';
   if (R.bg === 'media') h += '<label class="fld">صورة أو فيديو من جهازك<input type="file" id="rlfile" accept="image/*,video/*"></label><label class="fld">أو الصق رابطًا مباشرًا لصورة أو فيديو (.jpg .png .mp4 .webm)<input type="url" id="rlurl" placeholder="https://" dir="ltr"></label><button class="btn" type="button" data-act="rlurlgo">استخدام الرابط</button><p class="meta" id="rlurlst"></p><p class="meta">اختر صورة أو فيديو بنفسك، وتأكد أنها لا تخالف حقوق أحد وخالية من الأشخاص.</p>';
   h += '</div>';
@@ -4154,7 +4124,7 @@ function viewReels() {
     '<div class="row" style="justify-content:center"><button class="btn ghost" type="button" data-act="rlprev">الآية السابقة</button><button class="btn ghost" type="button" data-act="rlnext">الآية التالية</button></div>' +
     '<label class="fld">مزامنة النص مع القارئ <span id="rloffv">' + rlOffTxt(R.off) + '</span><input type="range" id="rloff" min="-1" max="1" step="0.05" value="' + R.off + '"></label><button class="btn primary" type="button" id="rlgo" data-act="rlgo"' + (R.busy ? ' disabled' : '') + '>إنشاء الفيديو وحفظه</button>' +
     '<progress id="rlpr" max="1" value="0" hidden></progress><p class="meta" id="rlst">' + esc(R.st) + '</p><div id="rlout" class="stack"></div>' +
-    '<div class="card flat stack"><b>قبل النشر</b><p class="meta">صور المكتبة من ويكيميديا كومنز بترخيص حر، لكن راجع كل صورة بعينك قبل النشر. التلاوات من موقع إيفري آية المخصص للنشر الدعوي. ننصحك بذكر «التلاوات من موقع إيفري آية» في وصف المنشور، ولا تستخدم خلفية من جهازك إلا إن كانت ملكك. لا يوجد ضمان تقني كامل ضد أنظمة المطابقة الآلية في المنصات، فإن ظهر اعتراض آلي فاعترض عليه من المنصة موضحًا أنها تلاوة قرآنية للنشر الدعوي.</p></div>' +
+    '<div class="card flat stack"><b>قبل النشر</b><p class="meta">لا يضمن التطبيق خلو أي تلاوة من حقوق الطبع، وأنظمة المنصات قد تلتقط التلاوات آليًا. لا تستخدم خلفية من جهازك إلا إن كانت ملكك وخالية من الأشخاص.</p></div>' +
     '<p class="meta">يُسجَّل الفيديو بزمن التلاوة نفسه، فأبقِ الشاشة مفتوحة حتى يكتمل. لا توجد أي علامة مائية على الفيديو.</p></div></div>';
   return { title: 'صانع الفيديو القرآني', back: 'more', html: h, after: function () { var b = document.getElementById('rlout'); if (b) rlOutHtml(b); rlLoop(); } };
 }
@@ -4209,7 +4179,7 @@ document.addEventListener('input', function (e) {
 document.addEventListener('change', function (e) {
   var el = e.target, id = el.id;
   if (id === 'rls') { RLS.s = +el.value; RLS.from = 1; RLS.to = Math.min(rlCount(RLS.s), 7); RLS.pg = 0; rlTafLoad(); setTimeout(function () { render(true); }, 0); }
-  else if (id === 'rlr') { RLS.rec = el.value; if (RLP.on) rlPreviewStop(); }
+  else if (id === 'rlr') { RLS.rec = el.value; RLS.ch = null; if (RLP.on) rlPreviewStop(); }
   else if (id === 'rlf' || id === 'rlt') setTimeout(function () { render(true); }, 0);
   else if (id === 'rlshS') RLS.shS = el.checked ? 1 : 0;
   else if (id === 'rlshR') RLS.shR = el.checked ? 1 : 0;
