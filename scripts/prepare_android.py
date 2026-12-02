@@ -173,8 +173,8 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
     public static final String CHANNEL_ID = "ruh_native";
     static final String PREFS = "ruh_alarms";
     static final String KEY = "list";
-    static final int MAX_ALARMS = 40;
-    static final long LATE_LIMIT_MS = 120000L;
+    static final int MAX_ALARMS = 100;
+    static final long LATE_LIMIT_MS = 900000L;
 
     @Override
     public void onReceive(Context context, Intent intent) {
