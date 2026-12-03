@@ -1,6 +1,6 @@
 /* روح المسلم - Service Worker (تخزين الملفات للعمل بدون إنترنت فقط؛ لا جدولة إشعارات هنا. الإشعارات في تطبيق الأندرويد عبر منبّه النظام الأصلي)
    غيّر VERSION مع كل تعديل (شغّل: python3 bump_version.py) فيتحدّث التطبيق المثبّت تلقائيًا. */
-const VERSION = 'v-eaa485a6';
+const VERSION = 'v-1c6a9bc5';
 const SHELL = 'ruh-shell-' + VERSION;   // يتغيّر مع كل إصدار ويُحذف القديم
 const GF = 'ruh-gfonts-v1';             // خطوط Google (ثابت)
 const QC = 'ruh-quran-v1';              // صفحات وخطوط المصحف (ثابت، حجمه كبير فلا يُعاد تحميله مع كل تحديث)
