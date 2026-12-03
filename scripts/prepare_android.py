@@ -173,7 +173,7 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
     public static final String CHANNEL_ID = "ruh_native";
     static final String PREFS = "ruh_alarms";
     static final String KEY = "list";
-    static final int MAX_ALARMS = 600;   // المخزَّن في SharedPreferences؛ المسجَّل في النظام منبّه واحد فقط
+    static final int MAX_ALARMS = 1500;   // المخزَّن في SharedPreferences؛ المسجَّل في النظام منبّه واحد فقط
     static final int CHAIN_CODE = 7001;
     static final long LATE_LIMIT_MS = 900000L;
 
@@ -181,7 +181,8 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         if (context == null || intent == null) return;
         String action = intent.getAction();
-        if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+        if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
+                || Intent.ACTION_TIME_CHANGED.equals(action) || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
             try {
                 restore(context);
             } catch (Throwable t) {
@@ -194,10 +195,11 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
             show(context, at, intent.getStringExtra("title"), intent.getStringExtra("body"));
             dropUpTo(context, at);
         } catch (Throwable t) {
-        }
-        try {
-            armNext(context);   // المنبّه المتسلسل: كلما رنّ منبّه ضبطنا الذي يليه
-        } catch (Throwable t) {
+        } finally {
+            try {
+                armNext(context);   // المنبّه المتسلسل: يُضبط التالي دائمًا مهما حدث فلا تنقطع السلسلة
+            } catch (Throwable t) {
+            }
         }
     }
 
@@ -369,7 +371,19 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
         it.putExtra("title", next.optString("title", ""));
         it.putExtra("body", next.optString("body", ""));
         PendingIntent op = PendingIntent.getBroadcast(app, CHAIN_CODE, it, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
-        am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, showPi != null ? showPi : op), op);
+        try {
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, showPi != null ? showPi : op), op);
+        } catch (Throwable t) {
+            try {   // خطة بديلة إن رفض النظام setAlarmClock
+                if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, op);
+                else am.setExact(AlarmManager.RTC_WAKEUP, at, op);
+            } catch (Throwable t2) {
+                try {
+                    am.set(AlarmManager.RTC_WAKEUP, at, op);
+                } catch (Throwable t3) {
+                }
+            }
+        }
     }
 
     /**
@@ -641,6 +655,8 @@ if 'RuhAlarmReceiver' not in m:
         '            <intent-filter>\n'
         '                <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
         '                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />\n'
+        '                <action android:name="android.intent.action.TIME_SET" />\n'
+        '                <action android:name="android.intent.action.TIMEZONE_CHANGED" />\n'
         '            </intent-filter>\n'
         '        </receiver>\n    ' % PKG
     )
