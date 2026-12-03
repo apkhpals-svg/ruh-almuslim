@@ -173,7 +173,8 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
     public static final String CHANNEL_ID = "ruh_native";
     static final String PREFS = "ruh_alarms";
     static final String KEY = "list";
-    static final int MAX_ALARMS = 100;
+    static final int MAX_ALARMS = 600;   // المخزَّن في SharedPreferences؛ المسجَّل في النظام منبّه واحد فقط
+    static final int CHAIN_CODE = 7001;
     static final long LATE_LIMIT_MS = 900000L;
 
     @Override
@@ -189,7 +190,13 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
         }
         if (!ACTION_ALARM.equals(action)) return;
         try {
-            show(context, intent.getLongExtra("at", 0L), intent.getStringExtra("title"), intent.getStringExtra("body"));
+            long at = intent.getLongExtra("at", 0L);
+            show(context, at, intent.getStringExtra("title"), intent.getStringExtra("body"));
+            dropUpTo(context, at);
+        } catch (Throwable t) {
+        }
+        try {
+            armNext(context);   // المنبّه المتسلسل: كلما رنّ منبّه ضبطنا الذي يليه
         } catch (Throwable t) {
         }
     }
@@ -290,9 +297,13 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
         AlarmManager am = (AlarmManager) app.getSystemService(Context.ALARM_SERVICE);
         JSONArray old = readStored(app);
         if (am != null) {
+            try {
+                am.cancel(PendingIntent.getBroadcast(app, CHAIN_CODE, baseIntent(app), PendingIntent.FLAG_UPDATE_CURRENT | immutable()));
+            } catch (Throwable t) {
+            }
             for (int i = 0; i < old.length(); i++) {
                 JSONObject o = old.optJSONObject(i);
-                if (o != null) cancelOne(am, app, o.optLong("at", 0L));
+                if (o != null) cancelOne(am, app, o.optLong("at", 0L));   // تنظيف منبّهات الإصدارات السابقة
             }
         }
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, "[]").apply();
@@ -300,34 +311,88 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
         if (nm != null) nm.cancelAll();
     }
 
+    private static void writeStored(Context app, JSONArray a) {
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, a.toString()).apply();
+    }
+
+    /** يحذف من القائمة المحفوظة كل ما موعده <= at (ما رنّ وما فات). */
+    private static void dropUpTo(Context context, long at) {
+        Context app = context.getApplicationContext();
+        JSONArray old = readStored(app), keep = new JSONArray();
+        for (int i = 0; i < old.length(); i++) {
+            JSONObject o = old.optJSONObject(i);
+            if (o != null && o.optLong("at", 0L) > at) keep.put(o);
+        }
+        writeStored(app, keep);
+    }
+
     /**
-     * يجدول المنبّهات عبر setAlarmClock (يعامله النظام كمنبّه ساعة حقيقي فلا يؤجّله ولا يجمّده).
-     * append=false: يمسح كل ما سبق (المنبّهات والإشعارات المتراكمة) قبل الجدولة. append=true: يضيف فقط (للاختبار).
-     * يعيد عدد المنبّهات المجدولة فعلًا.
+     * «المنبّه الواحد المتسلسل»: لا يُسجَّل في AlarmManager إلا أقرب موعد قادم (منبّه واحد)،
+     * وعندما يرنّ يضبط هذا المنبّه التالي من القائمة المحفوظة. ما فاته وقته بقليل يُعرض فورًا، وما فات كثيرًا يُسقَط.
+     */
+    static void armNext(Context context) {
+        Context app = context.getApplicationContext();
+        AlarmManager am = (AlarmManager) app.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        JSONArray list = readStored(app), keep = new JSONArray();
+        long now = System.currentTimeMillis();
+        JSONObject next = null;
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject o = list.optJSONObject(i);
+            if (o == null) continue;
+            long at = o.optLong("at", 0L);
+            if (next == null && at <= now + 500L) {
+                if (now - at <= LATE_LIMIT_MS) show(app, at, o.optString("title", ""), o.optString("body", ""));
+                continue;
+            }
+            if (next == null) next = o;
+            keep.put(o);
+        }
+        writeStored(app, keep);
+        Intent open = app.getPackageManager().getLaunchIntentForPackage(app.getPackageName());
+        PendingIntent showPi = null;
+        if (open != null) {
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            showPi = PendingIntent.getActivity(app, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+        }
+        Intent it = baseIntent(app);
+        if (next == null) {
+            try {
+                PendingIntent old = PendingIntent.getBroadcast(app, CHAIN_CODE, it, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+                am.cancel(old);
+            } catch (Throwable t) {
+            }
+            return;
+        }
+        long at = next.optLong("at", 0L);
+        it.putExtra("at", at);
+        it.putExtra("title", next.optString("title", ""));
+        it.putExtra("body", next.optString("body", ""));
+        PendingIntent op = PendingIntent.getBroadcast(app, CHAIN_CODE, it, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+        am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, showPi != null ? showPi : op), op);
+    }
+
+    /**
+     * يحفظ قائمة المواعيد مرتّبة ثم يسجّل منبّهًا واحدًا فقط (الأقرب). يعيد عدد المواعيد المحفوظة.
+     * append=false: يمسح كل ما سبق قبل الحفظ. append=true: يضيف فقط (للاختبار).
      */
     public static int scheduleAll(Context context, JSONArray list, boolean append) {
         Context app = context.getApplicationContext();
         AlarmManager am = (AlarmManager) app.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return 0;
         long now = System.currentTimeMillis();
-        JSONArray store = new JSONArray();
+        java.util.ArrayList<JSONObject> all = new java.util.ArrayList<JSONObject>();
         if (append) {
             JSONArray old = readStored(app);
             for (int i = 0; i < old.length(); i++) {
                 JSONObject o = old.optJSONObject(i);
-                if (o != null && o.optLong("at", 0L) > now) store.put(o);
+                if (o != null && o.optLong("at", 0L) > now) all.add(o);
             }
         } else {
             cancelAllAlarms(app);
         }
-        Intent open = app.getPackageManager().getLaunchIntentForPackage(app.getPackageName());
-        PendingIntent show = null;
-        if (open != null) {
-            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            show = PendingIntent.getActivity(app, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
-        }
-        int n = 0;
-        for (int i = 0; i < list.length() && store.length() < MAX_ALARMS; i++) {
+        int added = 0;
+        for (int i = 0; i < list.length(); i++) {
             JSONObject o = list.optJSONObject(i);
             if (o == null) continue;
             long at = o.optLong("at", 0L);
@@ -336,23 +401,25 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
             if (at <= now + 1000L) continue;
             if (title.trim().length() == 0 || body.trim().length() == 0) continue;
             try {
-                Intent it = baseIntent(app);
-                it.putExtra("at", at);
-                it.putExtra("title", title);
-                it.putExtra("body", body);
-                PendingIntent op = PendingIntent.getBroadcast(app, code(at), it, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
-                am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show != null ? show : op), op);
                 JSONObject keep = new JSONObject();
                 keep.put("at", at);
                 keep.put("title", title);
                 keep.put("body", body);
-                store.put(keep);
-                n++;
+                all.add(keep);
+                added++;
             } catch (Throwable t) {
             }
         }
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, store.toString()).apply();
-        return n;
+        java.util.Collections.sort(all, new java.util.Comparator<JSONObject>() {
+            public int compare(JSONObject x, JSONObject y) {
+                return Long.compare(x.optLong("at", 0L), y.optLong("at", 0L));
+            }
+        });
+        JSONArray store = new JSONArray();
+        for (int i = 0; i < all.size() && i < MAX_ALARMS; i++) store.put(all.get(i));
+        writeStored(app, store);
+        armNext(app);
+        return Math.min(added, MAX_ALARMS);
     }
 
     /** بعد إعادة التشغيل أو تحديث التطبيق: نعيد جدولة المحفوظ الذي لم يحن موعده. */
@@ -361,7 +428,7 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
         JSONArray old = readStored(app);
         if (old.length() == 0) return;
         ensureChannel(app);
-        scheduleAll(app, old, false);
+        armNext(app);
     }
 }
 """
