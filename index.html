@@ -2063,10 +2063,10 @@ function natSched0(force) {
     try { last = localStorage.getItem('ruh-sched-sig') || ''; } catch (e) {}
     return natCall('pending').catch(function () { return { count: 0 }; }).then(function (pd) {
       if (!force && last === sig && pd && pd.count >= 5) return;   // الجدول سليم وموجود
-      var now = Date.now(), seen = {}, alarms = [], list = buildSched(14, 336, 1500);   // ٤٨ ساعة قادمة: الصلوات والأذكار والورد والصلاة على النبي والاستغفار والتسبيح، بحد أقصى ١٠٠ منبّه
+      var now = Date.now(), seen = {}, alarms = [], list = buildSched(30, 720, 1500);   // ٤٨ ساعة قادمة: الصلوات والأذكار والورد والصلاة على النبي والاستغفار والتسبيح، بحد أقصى ١٠٠ منبّه
       for (var i = 0; i < list.length; i++) {
         var ev = list[i], at = +ev.at, title = String(ev.title || '').trim(), body = String(ev.body || '').trim();
-        if (!(at > now + 20000) || at > now + 14 * 86400000) continue;   // المستقبل القريب فقط
+        if (!(at > now + 20000) || at > now + 30 * 86400000) continue;   // المستقبل القريب فقط
         if (!title || !body) continue;                                   // لا إشعار فارغ أبدًا
         var k = at + '|' + title; if (seen[k]) continue; seen[k] = 1;
         alarms.push({ at: at, title: title, body: body });
