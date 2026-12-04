@@ -25,6 +25,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Clean old blue mushaf images
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git rm -f *مصحف*.jpg 2>/dev/null && git commit -m "Clean old blue mushaf" && git push || true
+          rm -f ./*.jpg
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -37,7 +44,8 @@ jobs:
       - name: Install dependencies
         run: |
           npm install
-          python3 -m pip install --quiet pillow
+          python3 -m pip install --quiet pillow pypdfium2 || true
+          sudo apt-get install -y --no-install-recommends poppler-utils || true
 
       - name: Prepare web assets (www)
         run: |
