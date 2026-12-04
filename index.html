@@ -873,7 +873,7 @@ nav.tabs a .emo{display:none}
 :root[data-theme="light"][data-skin="haram"],:root:not([data-theme="dark"])[data-skin="haram"]{--bg:#ECE9E2;--surface:#FFFFFF;--surface2:#DDD8CB;--paper:#FFFFFF;--fg:#1C1B18;--muted:#5E5A4F;--line:rgba(138,100,22,.5);--primary:#2B2A27;--on-primary:#F6E3A1;--accent:#8A6416;--accent-soft:#EADFC2;--frame:#8A6416;--card-bg:linear-gradient(160deg,#F1EDE2 0%,#FFFFFF 72%);--glow:radial-gradient(130% 55% at 50% -8%,rgba(60,58,52,.2),rgba(60,58,52,0) 70%);--hero-bg:radial-gradient(110% 120% at 50% 0%,rgba(60,58,52,.28),rgba(236,233,226,.4) 78%)}
 :root[data-theme="light"][data-skin="sky"],:root:not([data-theme="dark"])[data-skin="sky"]{--bg:#E2E8F8;--surface:#FFFFFF;--surface2:#CFD9F1;--paper:#FFFFFF;--fg:#0F1840;--muted:#44527F;--line:rgba(28,47,107,.4);--primary:#1C2F6B;--on-primary:#FFFFFF;--accent:#8A6416;--accent-soft:#D6DEF4;--frame:#1C2F6B;--card-bg:linear-gradient(160deg,#E6ECFA 0%,#FFFFFF 72%);--glow:radial-gradient(130% 55% at 50% -8%,rgba(28,47,107,.26),rgba(28,47,107,0) 70%);--hero-bg:radial-gradient(110% 120% at 50% 0%,rgba(28,47,107,.34),rgba(226,232,248,.4) 78%)}
 :root[data-theme="light"][data-skin="geo"],:root:not([data-theme="dark"])[data-skin="geo"]{--bg:#F6EEDA;--surface:rgba(255,255,255,.94);--surface2:#EFE2BF;--paper:#FFFDF6;--fg:#2A2210;--muted:#6B5A33;--line:rgba(138,100,22,.42);--primary:#6B4E12;--on-primary:#FFFFFF;--accent:#8A6416;--accent-soft:#F0E1B6;--frame:#8A6416;--card-bg:linear-gradient(160deg,#FBF1D4 0%,#FFFFFF 72%);--glow:radial-gradient(130% 55% at 50% -8%,rgba(138,100,22,.22),rgba(138,100,22,0) 70%);--hero-bg:radial-gradient(110% 120% at 50% 0%,rgba(138,100,22,.3),rgba(246,238,218,.4) 78%)}
-:root[data-theme="light"][data-skin] .tabbar,:root[data-theme="light"][data-skin] #top{background:var(--surface);border-color:var(--line)}
+:root[data-theme="light"][data-skin] .tabbar{background:var(--surface);border-color:var(--line)}:root[data-theme="light"][data-skin] .top{background:color-mix(in srgb,var(--surface2) 88%,transparent);border-bottom:1px solid var(--line)}
 :root[data-theme="light"][data-skin] .btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 :root[data-theme="light"][data-skin] .card,:root[data-theme="light"][data-skin] .tile{background:var(--card-bg);border-color:var(--line)}
 /* ===== التشكيل: تباعد سطور ٢.٠ فأكثر كي لا تتداخل الحركات ===== */
@@ -894,6 +894,18 @@ h1,h2,h3{letter-spacing:.005em}
 .rlsl{direction:ltr;display:flex;flex-direction:column;gap:2px;font-size:.82rem}.rlsl input[type=range]{direction:ltr;height:22px;border-radius:11px;-webkit-appearance:none;appearance:none;border:1px solid var(--line)}
 .rlsl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #D4AF37;box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .rlsl input.hue{background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+:root[data-skin="fayrouz"][data-theme="dark"],:root[data-skin="fayrouz"]:not([data-theme="light"]){--bg:#041A1C;--surface:#082529;--surface2:#0D3236;--paper:#082529;--fg:#E6F3F1;--muted:#9AB8B6;--line:rgba(212,175,55,.3);--card-bg:linear-gradient(155deg,rgba(8,80,84,.55) 0%,#082529F5 64%);--glow:radial-gradient(110% 45% at 50% 0%,rgba(20,150,150,.34),transparent 72%);--hero-bg:radial-gradient(110% 120% at 50% 0%,rgba(12,110,112,.7),#041A1C4D 78%)}
+:root[data-skin="anab"][data-theme="dark"],:root[data-skin="anab"]:not([data-theme="light"]){--bg:#14070C;--surface:#1E0C14;--surface2:#2B1019;--paper:#1E0C14;--fg:#F3E6E6;--muted:#BDA0A5;--line:rgba(212,175,55,.3);--card-bg:linear-gradient(155deg,rgba(110,26,48,.5) 0%,#1E0C14F5 64%);--glow:radial-gradient(110% 45% at 50% 0%,rgba(160,40,70,.32),transparent 72%);--hero-bg:radial-gradient(110% 120% at 50% 0%,rgba(120,28,52,.7),#14070C4D 78%)}
+:root[data-skin="ramal"][data-theme="dark"],:root[data-skin="ramal"]:not([data-theme="light"]){--bg:#130E08;--surface:#1D1610;--surface2:#281E14;--paper:#1D1610;--fg:#F2E8D8;--muted:#B5A58C;--line:rgba(212,175,55,.3);--card-bg:linear-gradient(155deg,rgba(96,66,32,.5) 0%,#1D1610F5 64%);--glow:radial-gradient(110% 45% at 50% 0%,rgba(170,125,60,.3),transparent 72%);--hero-bg:radial-gradient(110% 120% at 50% 0%,rgba(120,84,40,.65),#130E084D 78%)}
+:root[data-theme="light"][data-skin="fayrouz"],:root:not([data-theme="dark"])[data-skin="fayrouz"]{--bg:#DDF0EE;--surface:#FFFFFF;--surface2:#C2E4E1;--paper:#FFFFFF;--fg:#0B2A2A;--muted:#2F6B6A;--line:rgba(14,107,107,.42);--primary:#0E6B6B;--on-primary:#FFFFFF;--accent:#8A6416;--accent-soft:#CDE9E6;--frame:#0E6B6B;--card-bg:linear-gradient(160deg,#CDE9E6 0%,#FFFFFF 72%);--glow:radial-gradient(130% 55% at 50% -8%,rgba(14,107,107,.3),transparent 70%);--hero-bg:radial-gradient(110% 120% at 50% 0%,rgba(14,107,107,.3),#DDF0EE66 78%)}
+:root[data-theme="light"][data-skin="anab"],:root:not([data-theme="dark"])[data-skin="anab"]{--bg:#F6E4E8;--surface:#FFFFFF;--surface2:#EBC9D1;--paper:#FFFFFF;--fg:#2E0F19;--muted:#7A4150;--line:rgba(122,31,54,.4);--primary:#7A1F36;--on-primary:#FFFFFF;--accent:#8A6416;--accent-soft:#F0D3DA;--frame:#7A1F36;--card-bg:linear-gradient(160deg,#F0D3DA 0%,#FFFFFF 72%);--glow:radial-gradient(130% 55% at 50% -8%,rgba(122,31,54,.26),transparent 70%);--hero-bg:radial-gradient(110% 120% at 50% 0%,rgba(122,31,54,.26),#F6E4E866 78%)}
+:root[data-theme="light"][data-skin="ramal"],:root:not([data-theme="dark"])[data-skin="ramal"]{--bg:#F2E7D3;--surface:#FFFFFF;--surface2:#E4D0AA;--paper:#FFFFFF;--fg:#2B1D0E;--muted:#6E5638;--line:rgba(107,68,35,.42);--primary:#6B4423;--on-primary:#FFFFFF;--accent:#8A6416;--accent-soft:#EBDBBA;--frame:#8A5A2B;--card-bg:linear-gradient(160deg,#EBDBBA 0%,#FFFFFF 72%);--glow:radial-gradient(130% 55% at 50% -8%,rgba(139,94,48,.28),transparent 70%);--hero-bg:radial-gradient(110% 120% at 50% 0%,rgba(139,94,48,.28),#F2E7D366 78%)}
+/* ===== لمسة فخامة وواقعية ===== */
+:root[data-theme="light"][data-skin] .card,:root[data-theme="light"][data-skin] .tile,:root[data-theme="light"][data-skin] .surah{box-shadow:0 8px 22px rgba(70,50,15,.12),0 1px 0 rgba(255,255,255,.9) inset;border:1px solid var(--line)}
+:root[data-theme="light"][data-skin] body,:root[data-theme="light"][data-skin]{background-color:var(--bg)}
+:root[data-theme="light"][data-skin] h2,:root[data-theme="light"][data-skin] h3{color:var(--primary)}
+:root[data-theme="light"][data-skin] .tabbar{box-shadow:0 -6px 20px rgba(70,50,15,.1)}
+:root[data-theme="dark"] .tabbar{background:linear-gradient(180deg,rgba(16,19,24,.96),rgba(8,10,12,.98));border-top:1px solid rgba(212,175,55,.35)}
 </style>
 </head>
 <body>
@@ -981,7 +993,20 @@ window.RPWA = (function () {
   function bind() {
     var i = $('pwainst'), u = $('pwaup'); if (!u) return;
     i.onclick = function () { if (dip) { dip.prompt(); dip = null; ui(); } };
-    u.onclick = function () { u.textContent = 'جارٍ التحقق…'; (reg ? reg.update() : Promise.resolve()).then(function () { u.textContent = 'أنت على آخر إصدار'; setTimeout(function () { u.textContent = 'التحقق من التحديثات'; }, 2500); }, function () { u.textContent = 'التحقق من التحديثات'; }); };
+    u.onclick = function () {
+      var rst = function (t) { u.textContent = t; setTimeout(function () { u.textContent = 'التحقق من التحديثات'; u.disabled = false; }, 3500); };
+      u.disabled = true; u.textContent = 'جارٍ التحقق…';
+      if (window.__ruhUpd && window.__APPNAT) {   // تطبيق الأندرويد: نسأل GitHub عن آخر إصدار فعلاً
+        window.__ruhUpd(true).then(function (r) { if (r === 'new') { u.disabled = false; u.textContent = 'التحقق من التحديثات'; } else rst(r === 'latest' ? 'أنت على آخر إصدار' : r === 'offline' ? 'لا يوجد اتصال بالإنترنت' : 'تعذّر التحقق، حاول لاحقًا'); });
+        return;
+      }
+      ver().then(function (v0) {   // المتصفح/PWA: نفحص ملفات التطبيق نفسها
+        (reg ? reg.update() : Promise.resolve()).then(function () { return new Promise(function (r) { setTimeout(r, 2500); }); }).then(function () { return ver(); }).then(function (v1) {
+          if (v0 && v1 && v0 !== v1) { u.disabled = false; u.textContent = 'يوجد تحديث جاهز، اضغط لإعادة التشغيل'; u.onclick = function () { location.reload(); }; }
+          else rst('أنت على آخر إصدار');
+        }, function () { rst('تعذّر التحقق، حاول لاحقًا'); });
+      });
+    };
     ui();
   }
   function cardHtml() {
@@ -2035,7 +2060,7 @@ function natCall(method, opts) {
   return Promise.reject(new Error('native unavailable'));
 }
 function natAsk() { return natCall('requestNotif').then(function (r) { NATP = r && r.granted ? 'granted' : 'denied'; window.Notification.permission = NATP; return NATP; }); }
-if (NAT) {
+if (NAT) { window.__APPNAT = 1;
   window.Notification = { permission: 'default', requestPermission: natAsk };   // تجعل واجهة الإعدادات تعمل كما في المتصفح
   natCall('notifStatus').then(function (r) { NATP = r && r.granted ? 'granted' : 'default'; window.Notification.permission = NATP; }).catch(function () {});
 }
@@ -2088,29 +2113,32 @@ function updShow(build, url) {
   o.innerHTML = '<div class="updbox"><h3>تحديث جديد</h3><p>يتوفر تحديث جديد لتطبيق روح المسلم بمميزات وإضافات جديدة</p><div class="row2"><button class="go" type="button" id="updgo">تحديث الآن</button><button type="button" id="updlater">لاحقاً</button></div></div>';
   document.body.appendChild(o);
   function close() { o.remove(); }
-  document.getElementById('updlater').onclick = function () { try { localStorage.setItem('ruh-updskip', JSON.stringify([build, Date.now()])); } catch (e) {} close(); };
+  document.getElementById('updlater').onclick = function () { UPD.later = 1; close(); };
   document.getElementById('updgo').onclick = function () { close(); try { window.open(url, '_blank'); } catch (e) { location.href = url; } };
 }
-function updCheck(force) {
-  try {
-    if (!NAT || !APP_BUILD || !navigator.onLine || !window.fetch) return;
-    var last = +localStorage.getItem('ruh-updchk') || 0;
-    if (!force && Date.now() - last < 6 * 3600000) return;
-    localStorage.setItem('ruh-updchk', String(Date.now()));
-    var ac = window.AbortController ? new AbortController() : null, tm = ac && setTimeout(function () { ac.abort(); }, 10000);
-    fetch(UPD_API, { headers: { Accept: 'application/vnd.github+json' }, signal: ac ? ac.signal : undefined }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      clearTimeout(tm);
-      if (!j) return;
-      var m = /(\d+)\s*$/.exec(String(j.tag_name || '')), latest = m ? +m[1] : 0;
-      if (!(latest > APP_BUILD)) return;
-      var sk = null; try { sk = JSON.parse(localStorage.getItem('ruh-updskip')); } catch (e) {}
-      if (sk && sk[0] === latest && Date.now() - sk[1] < 24 * 3600000) return;   // «لاحقاً»: لا نزعجه قبل ٢٤ ساعة
-      var a = (j.assets || []).filter(function (x) { return /\.apk$/i.test(x.name || ''); })[0];
-      updShow(latest, a && a.browser_download_url ? a.browser_download_url : (j.html_url || 'https://github.com/apkhpals-svg/ruh-almuslim/releases/latest'));
-    }).catch(function () { clearTimeout(tm); });
-  } catch (e) {}
+var UPD = { later: 0, last: 0 };
+function updCheck(manual) {   // يعيد وعدًا: 'new' (عُرض التحديث) | 'latest' | 'offline' | 'error' | 'web'
+  return new Promise(function (res) {
+    try {
+      if (!NAT || !APP_BUILD) { res('web'); return; }
+      if (!navigator.onLine || !window.fetch) { res('offline'); return; }
+      if (!manual && (UPD.later || Date.now() - UPD.last < 20000)) { res('skip'); return; }   // «لاحقًا» يسكت حتى الدخول التالي
+      UPD.last = Date.now();
+      var ac = window.AbortController ? new AbortController() : null, tm = ac && setTimeout(function () { ac.abort(); }, 12000);
+      fetch(UPD_API + '?t=' + Date.now(), { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', signal: ac ? ac.signal : undefined }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        clearTimeout(tm);
+        if (!j) { res('error'); return; }
+        var m = /(\d+)\s*$/.exec(String(j.tag_name || '')), latest = m ? +m[1] : 0;
+        if (!(latest > APP_BUILD)) { res('latest'); return; }
+        var a = (j.assets || []).filter(function (x) { return /\.apk$/i.test(x.name || ''); })[0];
+        updShow(latest, a && a.browser_download_url ? a.browser_download_url : (j.html_url || 'https://github.com/apkhpals-svg/ruh-almuslim/releases/latest'));
+        res('new');
+      }).catch(function () { clearTimeout(tm); res('error'); });
+    } catch (e) { res('error'); }
+  });
 }
-setTimeout(function () { updCheck(false); }, 6000);
+window.__ruhUpd = updCheck;
+setTimeout(function () { updCheck(false); }, 2500);   // عند كل دخول
 document.addEventListener('visibilitychange', function () { if (!document.hidden) updCheck(false); });
 
 /* ---------- جدول التذكيرات للخلفية (يصل الإشعار والتطبيق مغلق) ---------- */
@@ -3571,6 +3599,9 @@ var SKINS = [
   { id: 'rawda', n: 'أخضر الروضة', d: 'زمردي داكن مع ذهبي', bg: '#06130E', sf: '#0f3a29', ac: '#D4AF37', ln: '#3d7a5b' },
   { id: 'haram', n: 'ليل الحرم', d: 'فحمي بحدود ذهبية ناعمة', bg: '#111111', sf: '#222222', ac: '#D4AF37', ln: '#a58a35' },
   { id: 'sky', n: 'كحلي السماء', d: 'كحلي عميق مع فضي وذهبي', bg: '#070E22', sf: '#15275a', ac: '#D4AF37', ln: '#C9CFDD' },
+  { id: 'fayrouz', n: 'فيروزي القباب', d: 'فيروزي عميق مع ذهبي', bg: '#041A1C', sf: '#0D3236', ac: '#D4AF37', ln: '#2F8C8A' },
+  { id: 'anab', n: 'عنّابي الأندلس', d: 'عنّابي ملكي مع ذهبي', bg: '#14070C', sf: '#2B1019', ac: '#D4AF37', ln: '#9B3B55' },
+  { id: 'ramal', n: 'بنّي الرمال', d: 'بنّي دافئ بلون الرمال والذهب', bg: '#130E08', sf: '#281E14', ac: '#D4AF37', ln: '#9C7A4A' },
   { id: 'geo', n: 'محراب إسلامي', d: 'أقواس محراب ناعمة بلا تقاطعات', bg: '#0A0907', sf: '#1a150c', ac: '#D4AF37', ln: '#8C7326', geo: 1 }
 ];
 function skinApply() {
@@ -3593,7 +3624,7 @@ function skinFill() {
   var cur = S.set.skin || 'royal', th = S.set.theme;
   m.innerHTML = '<div class="skb"><div class="skh"><h2>تخصيص المظهر والخلفية</h2><button class="iconbtn" type="button" data-act="skinclose" aria-label="إغلاق">' + svg('xmark') + '</button></div>' +
     '<div class="seg" role="group" aria-label="الوضع"><button type="button" data-act="skinmode" data-v="dark" aria-pressed="' + (th === 'dark') + '">ليلي</button><button type="button" data-act="skinmode" data-v="light" aria-pressed="' + (th === 'light') + '">نهاري</button><button type="button" data-act="skinmode" data-v="auto" aria-pressed="' + (th !== 'dark' && th !== 'light') + '">تلقائي</button></div>' +
-    '<div class="skg">' + SKINS.map(function (k, i) { return '<button type="button" class="skc' + (i === SKINS.length - 1 ? ' wide' : '') + '" data-act="skin" data-v="' + k.id + '" aria-pressed="' + (cur === k.id) + '">' + skinPreview(k) + '<b>' + k.n + '</b><small>' + k.d + '</small></button>'; }).join('') + '</div>' +
+    '<div class="skg">' + SKINS.map(function (k, i) { return '<button type="button" class="skc' + (i === SKINS.length - 1 && SKINS.length % 2 ? ' wide' : '') + '" data-act="skin" data-v="' + k.id + '" aria-pressed="' + (cur === k.id) + '">' + skinPreview(k) + '<b>' + k.n + '</b><small>' + k.d + '</small></button>'; }).join('') + '</div>' +
     '<p class="meta" style="margin:12px 2px 0">يُحفظ اختيارك على جهازك ويُطبَّق فورًا على كامل التطبيق.</p></div>';
 }
 function skinOpen() {
