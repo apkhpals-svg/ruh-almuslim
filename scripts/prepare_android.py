@@ -139,6 +139,76 @@ for page in ('www/index.html',):
             print('APP_BUILD =', run)
 
 
+# ---------- مصحف المدينة الأخضر (صور محلية 1..604) ----------
+# 1) تنظيف: أي .jpg في جذر المشروع أو في www (صور المصحف الأزرق القديمة) لا تدخل الـAPK أبدًا
+import glob, shutil, subprocess, urllib.request, tempfile, json
+for _f in glob.glob('*.jpg') + glob.glob('*.JPG') + glob.glob('www/*.jpg') + glob.glob('www/*.JPG'):
+    try:
+        os.remove(_f); print('removed old image:', _f)
+    except OSError as e:
+        print('could not remove', _f, e)
+
+# 2) تنزيل PDF مصحف المدينة 1441 (الأخضر) وقت البناء ثم تحويله إلى www/mushaf/N.jpg
+MUSHAF_URLS = [
+    'https://archive.org/download/MushafMadinaHafsGreen1441/MushafMadinaHafsGreen1441_med.pdf',
+    'https://archive.org/download/MushafMadinaHafsGreen1441/MushafMadinaHafsGreen1441.pdf',
+]
+def build_mushaf():
+    out = os.path.join('www', 'mushaf')
+    shutil.rmtree(out, ignore_errors=True)
+    tmp = tempfile.mkdtemp()
+    pdf = os.path.join(tmp, 'mushaf.pdf')
+    ok = False
+    for url in MUSHAF_URLS:
+        try:
+            print('downloading', url)
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=600) as r, open(pdf, 'wb') as f:
+                shutil.copyfileobj(r, f)
+            if os.path.getsize(pdf) > 1000000 and open(pdf, 'rb').read(4) == b'%PDF':
+                ok = True; break
+            print('file too small or not a PDF, trying next URL')
+        except Exception as e:
+            print('download failed:', e)
+    if not ok:
+        print('WARNING: mushaf PDF not downloaded; app will use the embedded text mushaf'); return
+    total = 0
+    try:
+        info = subprocess.run(['pdfinfo', pdf], capture_output=True, text=True).stdout
+        total = int(re.search(r'Pages:\s+(\d+)', info).group(1))
+    except Exception:
+        try:
+            import pypdfium2 as pdfium
+            total = len(pdfium.PdfDocument(pdf))
+        except Exception as e:
+            print('WARNING: cannot read page count:', e); return
+    # صفحات الغلاف/الفهرس في البداية: الفرق عن 604 (يمكن فرضه بالمتغير MUSHAF_FRONT)
+    front = int(os.environ['MUSHAF_FRONT']) if os.environ.get('MUSHAF_FRONT', '').isdigit() else max(0, total - 604)
+    print('pdf pages:', total, '| front pages skipped:', front)
+    if total - front < 604:
+        print('WARNING: PDF has fewer than 604 pages; skipping'); return
+    os.makedirs(out, exist_ok=True)
+    first, last = front + 1, front + 604
+    if shutil.which('pdftoppm'):
+        subprocess.run(['pdftoppm', '-jpeg', '-jpegopt', 'quality=86', '-r', '170', '-f', str(first), '-l', str(last), pdf, os.path.join(tmp, 'p')], check=True)
+        files = sorted(glob.glob(os.path.join(tmp, 'p-*.jpg')))
+        for i, f in enumerate(files[:604], 1):
+            shutil.move(f, os.path.join(out, '%d.jpg' % i))
+    else:
+        import pypdfium2 as pdfium
+        doc = pdfium.PdfDocument(pdf)
+        for i in range(604):
+            doc[front + i].render(scale=170 / 72).to_pil().convert('RGB').save(os.path.join(out, '%d.jpg' % (i + 1)), 'JPEG', quality=86)
+    n = len(glob.glob(os.path.join(out, '*.jpg')))
+    json.dump({'pages': n, 'front': front, 'total': total}, open(os.path.join(out, 'info.json'), 'w'))
+    shutil.rmtree(tmp, ignore_errors=True)
+    print('mushaf pages written:', n)
+try:
+    build_mushaf()
+except Exception as e:
+    print('WARNING: mushaf build failed:', e)
+
+
 # ---------- طبقة الأندرويد الأصلية (Java) ----------
 # ١) RuhAlarmReceiver: مستقبِل المنبّهات (يعرض الإشعار بلا إنترنت، ويرفض الفارغ والمتأخر أكثر من دقيقتين، ويعيد الجدولة بعد إعادة التشغيل)
 # ٢) BatteryPlugin (RuhBattery): scheduleAlarms / pending / clearAll / notifStatus / requestNotif + إرشاد البطارية
