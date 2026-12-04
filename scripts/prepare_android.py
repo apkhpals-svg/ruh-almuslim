@@ -175,6 +175,7 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
     static final String KEY = "list";
     static final int MAX_ALARMS = 1500;   // المخزَّن في SharedPreferences؛ المسجَّل في النظام منبّه واحد فقط
     static final int CHAIN_CODE = 7001;
+    static final int BACKUP_CODE = 7002;   // منبّه احتياطي بعد الأصلي بـ ١٥ ثانية، لا يعرض شيئًا إن كان الأصلي قد عمل
     static final long LATE_LIMIT_MS = 900000L;
 
     @Override
@@ -192,8 +193,11 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
         if (!ACTION_ALARM.equals(action)) return;
         try {
             long at = intent.getLongExtra("at", 0L);
-            show(context, at, intent.getStringExtra("title"), intent.getStringExtra("body"));
-            dropUpTo(context, at);
+            boolean bk = intent.getBooleanExtra("bk", false);
+            if (!bk || hasStored(context, at)) {   // الاحتياطي يعمل فقط إذا لم يعمل الأصلي (الموعد ما زال في القائمة)
+                show(context, at, intent.getStringExtra("title"), intent.getStringExtra("body"));
+                dropUpTo(context, at);
+            }
         } catch (Throwable t) {
         } finally {
             try {
@@ -221,6 +225,7 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
         b.setContentText(body.trim());
         b.setStyle(new Notification.BigTextStyle().bigText(body.trim()));
         b.setAutoCancel(true);
+        b.setOnlyAlertOnce(true);
         b.setShowWhen(true);
         b.setWhen(at);
         b.setCategory(Notification.CATEGORY_REMINDER);
@@ -301,6 +306,7 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
         if (am != null) {
             try {
                 am.cancel(PendingIntent.getBroadcast(app, CHAIN_CODE, baseIntent(app), PendingIntent.FLAG_UPDATE_CURRENT | immutable()));
+                am.cancel(PendingIntent.getBroadcast(app, BACKUP_CODE, baseIntent(app), PendingIntent.FLAG_UPDATE_CURRENT | immutable()));
             } catch (Throwable t) {
             }
             for (int i = 0; i < old.length(); i++) {
@@ -315,6 +321,15 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
 
     private static void writeStored(Context app, JSONArray a) {
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, a.toString()).apply();
+    }
+
+    private static boolean hasStored(Context context, long at) {
+        JSONArray a = readStored(context.getApplicationContext());
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && o.optLong("at", 0L) == at) return true;
+        }
+        return false;
     }
 
     /** يحذف من القائمة المحفوظة كل ما موعده <= at (ما رنّ وما فات). */
@@ -362,6 +377,8 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
             try {
                 PendingIntent old = PendingIntent.getBroadcast(app, CHAIN_CODE, it, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
                 am.cancel(old);
+                Intent bi0 = baseIntent(app);
+                am.cancel(PendingIntent.getBroadcast(app, BACKUP_CODE, bi0, PendingIntent.FLAG_UPDATE_CURRENT | immutable()));
             } catch (Throwable t) {
             }
             return;
@@ -371,6 +388,17 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
         it.putExtra("title", next.optString("title", ""));
         it.putExtra("body", next.optString("body", ""));
         PendingIntent op = PendingIntent.getBroadcast(app, CHAIN_CODE, it, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+        try {   // الاحتياطي
+            Intent bi = baseIntent(app);
+            bi.putExtra("at", at);
+            bi.putExtra("title", next.optString("title", ""));
+            bi.putExtra("body", next.optString("body", ""));
+            bi.putExtra("bk", true);
+            PendingIntent bp = PendingIntent.getBroadcast(app, BACKUP_CODE, bi, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+            if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at + 15000L, bp);
+            else am.setExact(AlarmManager.RTC_WAKEUP, at + 15000L, bp);
+        } catch (Throwable t) {
+        }
         try {
             am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, showPi != null ? showPi : op), op);
         } catch (Throwable t) {
