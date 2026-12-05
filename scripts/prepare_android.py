@@ -203,8 +203,10 @@ def build_mushaf():
     json.dump({'pages': n, 'front': front, 'total': total}, open(os.path.join(out, 'info.json'), 'w'))
     shutil.rmtree(tmp, ignore_errors=True)
     print('mushaf pages written:', n)
+BUILD_MUSHAF_IMAGES = False  # معطّل: صور المصحف تضخّم الـAPK (~365MB). غيّرها إلى True لتفعيلها
 try:
-    build_mushaf()
+    if BUILD_MUSHAF_IMAGES:
+        build_mushaf()
 except Exception as e:
     print('WARNING: mushaf build failed:', e)
 
@@ -679,6 +681,21 @@ public class BatteryPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("count", RuhAlarmReceiver.pendingCount(getContext()));
         call.resolve(r);
+    }
+
+    /** يفتح رابطًا (مثل ملف التحديث APK) في متصفح الجهاز ليتولى التنزيل، لأن الـWebView لا ينزّل الملفات. */
+    @PluginMethod
+    public void openExternal(PluginCall call) {
+        try {
+            String u = call.getString("url");
+            if (u == null || !(u.startsWith("https://") || u.startsWith("http://"))) { call.reject("bad url"); return; }
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Throwable t) {
+            call.reject("open failed");
+        }
     }
 
     /** يمسح الإشعارات المتراكمة في الشريط فقط (دون المساس بالمنبّهات المجدولة). */
