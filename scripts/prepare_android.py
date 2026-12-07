@@ -211,6 +211,83 @@ except Exception as e:
     print('WARNING: mushaf build failed:', e)
 
 
+# ---------- مصحف المدينة المتجه (SVG): ٦٠٤ صفحة تُحمَّل وقت البناء وتُضمَّن في الـAPK ----------
+MUSHAF_SVG_URL = os.environ.get('MUSHAF_SVG_URL', 'https://github.com/apkhpals-svg/ruh-almuslim/releases/download/mushaf-v1/ligature-basd-svg.zip')
+BUILD_MUSHAF_SVG = True
+import zipfile
+NUM=re.compile(r'([a-zA-Z])|(-?(?:\d*\.\d+|\d+\.?))')
+def fmt(t):
+    neg=t.startswith('-'); t=t.lstrip('-')
+    if '.' in t:
+        a,b=t.split('.'); b=b.rstrip('0')
+        t=(a if a!='0' else '')+('.'+b if b else '')
+        if t=='': t='0'
+    else: t=t.lstrip('0') or '0'
+    return ('-' if neg else '')+t
+def path(d):
+    out=[];prev=None
+    for m in NUM.finditer(d):
+        if m.group(1): out.append(m.group(1)); prev=None; continue
+        n=fmt(m.group(2))
+        if prev is not None and not n.startswith('-') and not (n.startswith('.') and '.' in prev): out.append(' ')
+        out.append(n); prev=n
+    return ''.join(out)
+def minify_svg_text(s):
+    vb=re.search(r'viewBox="([^"]+)"',s).group(1)
+    ds=re.findall(r'<path\b[^>]*?\sd="([^"]+)"',s)
+    if len(ds)<50: raise SystemExit('few paths '+src)
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s">%s</svg>'%(vb,''.join('<path d="%s"/>'%path(d) for d in ds))
+
+def build_mushaf_svg():
+    out = os.path.join('www', 'mushaf_svg')
+    shutil.rmtree(out, ignore_errors=True)
+    tmp = tempfile.mkdtemp()
+    zp = os.path.join(tmp, 'mushaf_svg.zip')
+    ok = False
+    for attempt in range(3):
+        try:
+            print('downloading', MUSHAF_SVG_URL)
+            req = urllib.request.Request(MUSHAF_SVG_URL, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=900) as r, open(zp, 'wb') as f:
+                shutil.copyfileobj(r, f)
+            if zipfile.is_zipfile(zp) and os.path.getsize(zp) > 1000000:
+                ok = True; break
+            print('not a valid zip, retrying')
+        except Exception as e:
+            print('download failed:', e)
+    if not ok:
+        print('WARNING: mushaf SVG zip not downloaded; app will use the text mushaf (mushaf_data.json)'); return
+    pages = {}
+    with zipfile.ZipFile(zp) as z:
+        for info in z.infolist():
+            name = info.filename
+            base = os.path.basename(name)
+            if info.is_dir() or '__MACOSX' in name or base.startswith('._') or info.file_size == 0:
+                continue
+            m = re.match(r'^(\d{1,3})\.svg$', base)
+            if not m or not (1 <= int(m.group(1)) <= 604):
+                continue
+            pages[int(m.group(1))] = info
+        if len(pages) < 604:
+            print('WARNING: only', len(pages), 'clean pages found; skipping SVG mushaf'); return
+        os.makedirs(out, exist_ok=True)
+        total = 0
+        for n in range(1, 605):
+            txt = z.read(pages[n]).decode('utf-8-sig')
+            o = minify_svg_text(txt)
+            with open(os.path.join(out, '%d.svg' % n), 'w', encoding='utf-8') as f:
+                f.write(o)
+            total += len(o)
+    shutil.rmtree(tmp, ignore_errors=True)
+    print('mushaf svg pages written: 604 | %.1f MB (before APK compression)' % (total / 1048576.0))
+try:
+    if BUILD_MUSHAF_SVG:
+        build_mushaf_svg()
+except Exception as e:
+    print('WARNING: mushaf svg build failed:', e)
+    shutil.rmtree(os.path.join('www', 'mushaf_svg'), ignore_errors=True)
+
+
 # ---------- طبقة الأندرويد الأصلية (Java) ----------
 # ١) RuhAlarmReceiver: مستقبِل المنبّهات (يعرض الإشعار بلا إنترنت، ويرفض الفارغ والمتأخر أكثر من دقيقتين، ويعيد الجدولة بعد إعادة التشغيل)
 # ٢) BatteryPlugin (RuhBattery): scheduleAlarms / pending / clearAll / notifStatus / requestNotif + إرشاد البطارية
