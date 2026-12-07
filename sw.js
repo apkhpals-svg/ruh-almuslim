@@ -1,6 +1,6 @@
 /* روح المسلم - Service Worker (تخزين الملفات للعمل بدون إنترنت فقط؛ لا جدولة إشعارات هنا. الإشعارات في تطبيق الأندرويد عبر منبّه النظام الأصلي)
    غيّر VERSION مع كل تعديل (شغّل: python3 bump_version.py) فيتحدّث التطبيق المثبّت تلقائيًا. */
-const VERSION = 'v-4efa040f';
+const VERSION = 'v-6aabc7f6';
 const SHELL = 'ruh-shell-' + VERSION;   // يتغيّر مع كل إصدار ويُحذف القديم
 const GF = 'ruh-gfonts-v1';             // خطوط Google (ثابت)
 const QC = 'ruh-quran-v1';              // صفحات وخطوط المصحف (ثابت، حجمه كبير فلا يُعاد تحميله مع كل تحديث)
@@ -18,6 +18,8 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(SHELL);
     await c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })));
+    for (const f of ['./mushaf_data.json', './uthmanic_hafs.ttf']) { try { const fx = await fetch(f, { cache: 'reload' }); if (fx.ok) await c.put(f, fx); } catch (_) {} }   // المصحف وخطه: يُخزَّنان للعمل بلا إنترنت (لا يفشل التثبيت إن غابا)
+    try { const fr = await fetch('./kfgqpc_naskh.ttf', { cache: 'reload' }); if (fr.ok) await c.put('./kfgqpc_naskh.ttf', fr); } catch (_) {}   // خط مجمع الملك فهد (اختياري: لا يفشل التثبيت إن لم يوجد)
     try {                                               // تخزين خطوط Google مسبقًا (لا يُفشل التثبيت عند الخطأ)
       const g = await caches.open(GF), r = await fetch(GCSS, { mode: 'cors' });
       if (r.ok) {
@@ -45,6 +47,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url), m = QRE.exec(r.url);
   if (m) return e.respondWith(quran(r, m[1]));
   if (QJ.test(r.url) || (u.origin === self.location.origin && /\.jpg$/i.test(u.pathname))) { const jk = jKey(r.url); if (jk) return e.respondWith(qimg(r, jk)); }
+  if (u.origin === self.location.origin && u.pathname.indexOf('/mushaf_svg/') >= 0) return;   // صفحات SVG الكبيرة: من ملفات التطبيق مباشرة بلا نسخها في الكاش
   const mi = QI.exec(r.url);
   if (mi) return e.respondWith(qimg(r, mi[1]));
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') return e.respondWith(swr(r, GF));
