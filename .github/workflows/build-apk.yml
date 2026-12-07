@@ -8,6 +8,9 @@ on:
       - 'index.html'
       - 'sw.js'
       - 'manifest.json'
+      - 'kfgqpc_naskh.ttf'
+      - 'mushaf_data.json'
+      - 'uthmanic_hafs.ttf'
       - 'package.json'
       - 'capacitor.config.json'
       - 'scripts/**'
@@ -51,7 +54,9 @@ jobs:
         run: |
           rm -rf www && mkdir www
           cp index.html manifest.json www/
-          for f in sw.js icon-192.png icon-512.png icon-maskable-512.png favicon-32.png apple-touch-icon.png; do
+          cp -f mushaf_data.json uthmanic_hafs.ttf kfgqpc_naskh.ttf www/ 2>/dev/null || true
+          [ -f kfgqpc_naskh.ttf ] && cp -f kfgqpc_naskh.ttf www/ || echo "WARNING: kfgqpc_naskh.ttf not found in repo root"
+          for f in sw.js mushaf_data.json uthmanic_hafs.ttf kfgqpc_naskh.ttf icon-192.png icon-512.png icon-maskable-512.png favicon-32.png apple-touch-icon.png; do
             [ -f "$f" ] && cp "$f" www/ || true
           done
           # الصور المصغّرة (إن وُجد المجلد q) تُضمَّن في التطبيق ليعمل المصحف بدون إنترنت بالكامل
