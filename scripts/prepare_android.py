@@ -213,7 +213,7 @@ except Exception as e:
 
 # ---------- مصحف المدينة المتجه (SVG): ٦٠٤ صفحة تُحمَّل وقت البناء وتُضمَّن في الـAPK ----------
 MUSHAF_SVG_URL = os.environ.get('MUSHAF_SVG_URL', 'https://github.com/apkhpals-svg/ruh-almuslim/releases/download/mushaf-v1/ligature-basd-svg.zip')
-BUILD_MUSHAF_SVG = True
+BUILD_MUSHAF_SVG = os.environ.get('BUILD_MUSHAF_SVG', '0') == '1'   # افتراضيًا معطّل: يحافظ على الـAPK صغيرًا (~٥MB). اضبط BUILD_MUSHAF_SVG=1 لتضمين الصفحات (~٦٤MB)
 import zipfile
 NUM=re.compile(r'([a-zA-Z])|(-?(?:\d*\.\d+|\d+\.?))')
 def fmt(t):
