@@ -1063,13 +1063,17 @@ body.tqnohd .tqhm{display:none}
 .mzov.night .tqh .tqhm{background:#fff}.mzov.night .tqht{color:#fff}
 
 /* ترويسة السورة = النموذج ١ (صورة الإطار الأخضر والذهبي) + اسم السورة من ملف SVG الجاهز في اللوحة الكريمية — نفس الشكل نهاراً وليلاً */
-.tqh,.mzov.night .tqh{position:relative;display:block;padding:0;border:0;border-radius:0;background:url(surah_banner.webp) center/100% 100% no-repeat}
-.mzov.night .tqh{background-image:url(surah_banner2.webp)}
+.tqh,.mzov.night .tqh{position:relative;display:block;padding:0;border:0;border-radius:0;background:none;filter:none}
+.tqban1 .tqh{background:url(surah_banner.webp) center/100% 100% no-repeat}
+.tqban2 .mzov.night .tqh{background:url(surah_banner2.webp) center/100% 100% no-repeat}
 .tqh .tqhm,.mzov.night .tqh .tqhm{position:absolute;left:24%;right:24%;top:11%;bottom:11%;width:auto;height:auto;background:#10231C}
 .tqh .tqht,.mzov.night .tqh .tqht,body.tqnohd .tqht{position:absolute;left:27%;right:27%;top:0;bottom:0;display:none;align-items:center;justify-content:center;color:#10231C;font-size:1.3em}
 .tqh.tqt .tqht,body.tqnohd .tqht{display:flex}
 .tqh.tqt,body.tqnohd .tqh{display:block}
-.mzov.night .tqh .tqhm{background:#E9D8A0}.mzov.night .tqh .tqht,.mzov.night body .tqht{color:#E9D8A0}.tqh{filter:drop-shadow(0 2px 5px rgba(60,40,0,.28))}.mzov.night .tqh{filter:none}
+.mzov.night .tqh .tqhm{background:#E9D8A0}.mzov.night .tqh .tqht,.mzov.night body .tqht{color:#E9D8A0}.tqban1 .tqh{filter:drop-shadow(0 2px 5px rgba(60,40,0,.28))}.mzov.night .tqh{filter:none}
+.tqban1 .mzov.night .tqh{background:none}
+body .tqh .tqht{color:#156148;font-weight:700}.mzov.night .tqh .tqht{color:#E9D8A0}
+body.tqban1 .tqh .tqht{color:#10231C}
 .tqf{height:54px;padding-top:6px}
 .tqcart{width:104px;height:34px}.tqcart b{font-size:18px}
 .mzov.night .tqcart svg{display:none}
@@ -3081,6 +3085,13 @@ function tqGeo() {
   var W = ov.clientWidth || window.innerWidth, H = ov.clientHeight || window.innerHeight;
   return { W: W, H: H, top: Math.max(8, st), bot: Math.max(8, sb), key: W + 'x' + H };
 }
+(function () {   // إن لم يُحمَّل ملف إطار الترويسة يظهر اسم السورة نصًا نظيفًا بلا ظل ولا إطار
+  ['surah_banner.webp', 'surah_banner2.webp'].forEach(function (u, i) {
+    var im = new Image();
+    im.onload = function () { try { document.body.classList.add('tqban' + (i + 1)); } catch (e) {} };
+    im.src = u;
+  });
+})();
 function tqHdrUrl(s) { return 'header-surah-svg/' + s + '.svg'; }
 function tqHdrPre(s) {   // يحمّل ملف الترويسة مسبقًا؛ إن غاب المجلد يظهر اسم السورة نصًا بدل الزخرفة
   if (s < 2) return Promise.resolve();
