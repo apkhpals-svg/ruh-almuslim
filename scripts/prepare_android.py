@@ -213,7 +213,7 @@ except Exception as e:
 
 # ---------- مصحف المدينة المتجه (SVG): ٦٠٤ صفحة تُحمَّل وقت البناء وتُضمَّن في الـAPK ----------
 MUSHAF_SVG_URL = os.environ.get('MUSHAF_SVG_URL', 'https://github.com/apkhpals-svg/ruh-almuslim/releases/download/mushaf-v1/ligature-basd-svg.zip')
-BUILD_MUSHAF_SVG = os.environ.get('BUILD_MUSHAF_SVG', '0') == '1'   # افتراضيًا معطّل: يحافظ على الـAPK صغيرًا (~٥MB). اضبط BUILD_MUSHAF_SVG=1 لتضمين الصفحات (~٦٤MB)
+BUILD_MUSHAF_SVG = os.environ.get('BUILD_MUSHAF_SVG', '1') != '0'   # افتراضيًا مفعّل (الـAPK ~٦٠MB). اضبط BUILD_MUSHAF_SVG=0 للحصول على APK صغير (~٥MB) بالمصحف النصي
 import zipfile
 NUM=re.compile(r'([a-zA-Z])|(-?(?:\d*\.\d+|\d+\.?))')
 def fmt(t):
@@ -232,11 +232,145 @@ def path(d):
         if prev is not None and not n.startswith('-') and not (n.startswith('.') and '.' in prev): out.append(' ')
         out.append(n); prev=n
     return ''.join(out)
-def minify_svg_text(s):
-    vb=re.search(r'viewBox="([^"]+)"',s).group(1)
-    ds=re.findall(r'<path\b[^>]*?\sd="([^"]+)"',s)
-    if len(ds)<50: raise SystemExit('few paths '+src)
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s">%s</svg>'%(vb,''.join('<path d="%s"/>'%path(d) for d in ds))
+# ---- تحويل صفحات SVG: تلوين (نص #141210 / زخرفة زمردية #156148 / أرقام الآيات ذهبية) + قصّ الهوامش + تصغير ----
+SVG_COL = {'t': '#141210', 'a': '#156148', 'n': '#A8821F'}
+SVG_BOX = {0: (72.2, 11.6, 355.8, 524.1), 1: (25.7, 11.6, 309.4, 524.1)}   # حدود المحتوى للصفحات الزوجية/الفردية (٣–٦٠٤) بعد حذف علامات الهامش
+SVG_PAD = 1.6
+import xml.etree.ElementTree as ET
+_NS = '{http://www.w3.org/2000/svg}'
+_TOK = re.compile(r'([MmLlHhVvCcSsQqTtAaZz])|(-?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?)')
+_NARG = {'M': 2, 'L': 2, 'H': 1, 'V': 1, 'C': 6, 'S': 4, 'Q': 4, 'T': 2, 'A': 7, 'Z': 0}
+def _bbox(d):
+    toks = _TOK.findall(d); cmd = None; x = y = sx = sy = 0.0
+    xs = []; ys = []; args = []; i = 0; n = len(toks)
+    def add(px, py): xs.append(px); ys.append(py)
+    while i < n:
+        c, v = toks[i]
+        if c:
+            cmd = c; i += 1
+            if cmd in 'Zz': x, y = sx, sy; continue
+        else:
+            if cmd is None: i += 1; continue
+        up = cmd.upper(); k = _NARG[up]
+        if k == 0: continue
+        vals = []
+        while len(vals) < k and i < n:
+            c2, v2 = toks[i]
+            if c2: break
+            vals.append(float(v2)); i += 1
+        if len(vals) < k: break
+        rel = cmd.islower()
+        if up == 'M':
+            nx, ny = vals; 
+            if rel: nx += x; ny += y
+            x, y = nx, ny; sx, sy = x, y; add(x, y); cmd = 'l' if rel else 'L'
+        elif up == 'L':
+            nx, ny = vals
+            if rel: nx += x; ny += y
+            x, y = nx, ny; add(x, y)
+        elif up == 'H':
+            nx = vals[0] + (x if rel else 0); x = nx; add(x, y)
+        elif up == 'V':
+            ny = vals[0] + (y if rel else 0); y = ny; add(x, y)
+        elif up == 'C':
+            p = vals[:]
+            if rel: p = [p[0]+x, p[1]+y, p[2]+x, p[3]+y, p[4]+x, p[5]+y]
+            add(p[0], p[1]); add(p[2], p[3]); add(p[4], p[5]); x, y = p[4], p[5]
+        elif up in 'SQ':
+            p = vals[:]
+            if rel: p = [p[0]+x, p[1]+y, p[2]+x, p[3]+y]
+            add(p[0], p[1]); add(p[2], p[3]); x, y = p[2], p[3]
+        elif up == 'T':
+            nx, ny = vals
+            if rel: nx += x; ny += y
+            x, y = nx, ny; add(x, y)
+        elif up == 'A':
+            nx, ny = vals[5], vals[6]
+            if rel: nx += x; ny += y
+            x, y = nx, ny; add(x, y)
+    if not xs: return None
+    return min(xs), min(ys), max(xs), max(ys)
+
+_FMT = re.compile(r'([a-zA-Z])|(-?(?:\d*\.\d+|\d+\.?))')
+def _fmt(t):
+    neg = t.startswith('-'); t = t.lstrip('-')
+    if '.' in t:
+        a, b = t.split('.'); b = b.rstrip('0')
+        t = (a if a != '0' else '') + ('.' + b if b else '')
+        if t == '': t = '0'
+    else: t = t.lstrip('0') or '0'
+    return ('-' if neg else '') + t
+def _path(d):
+    out = []; prev = None
+    for m in _FMT.finditer(d):
+        if m.group(1): out.append(m.group(1)); prev = None; continue
+        n = _fmt(m.group(2))
+        if prev is not None and not n.startswith('-') and not (n.startswith('.') and '.' in prev): out.append(' ')
+        out.append(n); prev = n
+    return ''.join(out)
+
+_ACC = ('md-aya-mark', 'md-juz-star', 'md-non-quranic-header-surah-name', 'md-non-quranic-page-number', 'md-non-quranic-header-juz-name', 'md-non-quranic-margin-juz-hisb')
+TXT, ACC, NUM = 't', 'a', 'n'
+def _gbox(e):
+    xs0 = []; 
+    for pa in e.iter(_NS + 'path'):
+        d = pa.get('d'); bb = _bbox(d) if d else None
+        if bb: xs0.append(bb)
+    if not xs0: return None
+    return (min(b[0] for b in xs0), min(b[1] for b in xs0), max(b[2] for b in xs0), max(b[3] for b in xs0))
+def convert(src, deep=False):
+    """returns (runs, bbox): runs = [(cls, dy, [d,...])] in document order. deep=True يحسب الحدود الدقيقة ويصحّح موضع ترويسة السورة (صفحتا ١ و٢)"""
+    root = ET.fromstring(src.encode('utf-8') if isinstance(src, str) else src)
+    # إزاحة ترويسة السورة الواقعة خطأً في أعلى الصفحة (صفحتا ١ و٢) إلى موضعها فوق أول سطر نصي
+    dys = {}
+    inner = None
+    for g in root.iter(_NS + 'g'):
+        if g.get('id') == 'md-page-inner': inner = g; break
+    if deep and inner is not None and inner.get('data-rect'):
+        top = float(inner.get('data-rect').split(',')[1])
+        lines = [g for g in inner if (g.get('id') or '').startswith('md-line')]
+        boxes = [_gbox(g) for g in lines]
+        for k, g in enumerate(lines):
+            if g.get('data-type') == 'surah-name' and boxes[k] and k > 0 and boxes[k][1] < top + 12:
+                nxt = next((boxes[q] for q in range(k + 1, len(lines)) if boxes[q]), None)
+                if nxt: dys[id(g)] = nxt[1] - 8.2 - boxes[k][3]
+    items = []
+    def walk(e, acc, num, dy):
+        for ch in e:
+            tag = ch.tag.replace(_NS, '')
+            if tag == 'path':
+                d = ch.get('d')
+                if d: items.append((NUM if num else (ACC if acc else TXT), dy, d))
+            elif tag == 'g':
+                gid = ch.get('id') or ''; ty = ch.get('data-type') or ''
+                if gid.startswith('md-non-quranic-margin'): continue   # علامات الحزب بالهامش الخارجي: تُحذف لتمتد الآيات بعرض الشاشة
+                walk(ch, acc or gid.startswith(_ACC) or ty == 'surah-name', num or gid.startswith('md-number'), dys.get(id(ch), dy))
+    walk(root, False, False, 0.0)
+    if len(items) < 50: raise ValueError('few paths')
+    runs = []; bx = [1e9, 1e9, -1e9, -1e9]
+    for cls, dy, d in items:
+        bb = _bbox(d) if deep else None
+        if bb:
+            bx[0] = min(bx[0], bb[0]); bx[1] = min(bx[1], bb[1] + dy); bx[2] = max(bx[2], bb[2]); bx[3] = max(bx[3], bb[3] + dy)
+        if runs and runs[-1][0] == cls and runs[-1][1] == dy: runs[-1][2].append(_path(d))
+        else: runs.append((cls, dy, [_path(d)]))
+    return runs, tuple(bx)
+
+def render(runs, vb, colors):
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s">' % vb]
+    for cls, dy, ds in runs:
+        out.append('<g fill="%s"%s>%s</g>' % (colors[cls], (' transform="translate(0 %s)"' % ('%.2f' % dy).rstrip('0').rstrip('.')) if dy else '', ''.join('<path d="%s"/>' % d for d in ds)))
+    out.append('</svg>')
+    return ''.join(out)
+
+def minify_svg_text(s, n=3):
+    deep = n <= 2
+    runs, bb = convert(s, deep)
+    if deep: box = bb
+    else:
+        box = SVG_BOX[n % 2]
+    vb = '%.2f %.2f %.2f %.2f' % (box[0] - SVG_PAD, box[1] - SVG_PAD, box[2] - box[0] + 2 * SVG_PAD, box[3] - box[1] + 2 * SVG_PAD)
+    return render(runs, vb, SVG_COL)
 
 def build_mushaf_svg():
     out = os.path.join('www', 'mushaf_svg')
@@ -272,9 +406,18 @@ def build_mushaf_svg():
             print('WARNING: only', len(pages), 'clean pages found; skipping SVG mushaf'); return
         os.makedirs(out, exist_ok=True)
         total = 0
+        for sn in (3, 4, 5, 6, 101, 102, 301, 302, 500, 501, 603, 604):   # فحص حدود القصّ على عيّنة؛ إن خرج محتوى عنها نوسّعها
+            try:
+                _r, sb = convert(z.read(pages[sn]).decode('utf-8-sig'), True)
+            except Exception:
+                continue
+            cb = SVG_BOX[sn % 2]
+            nb = (min(cb[0], sb[0]), min(cb[1], sb[1]), max(cb[2], sb[2]), max(cb[3], sb[3]))
+            if nb != tuple(cb):
+                print('widening svg box for parity', sn % 2, nb); SVG_BOX[sn % 2] = nb
         for n in range(1, 605):
             txt = z.read(pages[n]).decode('utf-8-sig')
-            o = minify_svg_text(txt)
+            o = minify_svg_text(txt, n)
             with open(os.path.join(out, '%d.svg' % n), 'w', encoding='utf-8') as f:
                 f.write(o)
             total += len(o)
@@ -286,6 +429,62 @@ try:
 except Exception as e:
     print('WARNING: mushaf svg build failed:', e)
     shutil.rmtree(os.path.join('www', 'mushaf_svg'), ignore_errors=True)
+
+
+# ---------- الخط العثماني v3 (hafs-3.0.zip) وترويسات السور (header-surah-svg.zip) + ملفات المصحف النصي: كلها محلية 100% داخل www ----------
+def build_local_quran_assets():
+    os.makedirs('www', exist_ok=True)
+    # ١) المصحف النصي وخط النسخ
+    for f in ('mushaf_data.json', 'kfgqpc_naskh.ttf', 'uthmanic_hafs.ttf'):
+        if os.path.exists(f):
+            shutil.copyfile(f, os.path.join('www', f)); print('copied', f, '->', 'www/')
+        elif not os.path.exists(os.path.join('www', f)):
+            print('WARNING: %s not found in repo root' % f)
+    # ٢) خط حفص العثماني v3 من hafs-3.0.zip إلى www/uthmanic_hafs_v3.ttf
+    zp = 'hafs-3.0.zip'
+    if os.path.exists(zp) and zipfile.is_zipfile(zp):
+        best = None
+        with zipfile.ZipFile(zp) as z:
+            for info in z.infolist():
+                nm = info.filename; base = os.path.basename(nm)
+                if info.is_dir() or '__MACOSX' in nm or base.startswith('._') or info.file_size < 1000:
+                    continue
+                if not base.lower().endswith(('.ttf', '.otf')):
+                    continue
+                score = (('hafs' in base.lower()) * 2 + base.lower().endswith('.ttf'), info.file_size)
+                if best is None or score > best[0]:
+                    best = (score, info)
+            if best:
+                with z.open(best[1]) as src, open(os.path.join('www', 'uthmanic_hafs_v3.ttf'), 'wb') as dst:
+                    shutil.copyfileobj(src, dst)
+                print('font v3:', best[1].filename, '->', 'www/uthmanic_hafs_v3.ttf', best[1].file_size, 'bytes')
+            else:
+                print('WARNING: no .ttf/.otf inside hafs-3.0.zip')
+    else:
+        print('WARNING: hafs-3.0.zip not found in repo root; app falls back to uthmanic_hafs.ttf')
+    # ٣) ترويسات السور من header-surah-svg.zip إلى www/header-surah-svg/ بأسمائها الأصلية (مع تجاهل ملفات ._ و __MACOSX)
+    zp = 'header-surah-svg.zip'
+    out = os.path.join('www', 'header-surah-svg')
+    if os.path.exists(zp) and zipfile.is_zipfile(zp):
+        shutil.rmtree(out, ignore_errors=True); os.makedirs(out, exist_ok=True)
+        cnt = 0
+        with zipfile.ZipFile(zp) as z:
+            for info in z.infolist():
+                nm = info.filename; base = os.path.basename(nm)
+                if info.is_dir() or '__MACOSX' in nm or base.startswith('._') or info.file_size == 0:
+                    continue
+                if not base.lower().endswith('.svg'):
+                    continue
+                with z.open(info) as src, open(os.path.join(out, base), 'wb') as dst:
+                    shutil.copyfileobj(src, dst)
+                cnt += 1
+        print('header svgs copied:', cnt)
+    else:
+        print('WARNING: header-surah-svg.zip not found in repo root; surah names fall back to text')
+try:
+    build_local_quran_assets()
+except Exception as e:
+    print('WARNING: local quran assets failed:', e)
 
 
 # ---------- طبقة الأندرويد الأصلية (Java) ----------
