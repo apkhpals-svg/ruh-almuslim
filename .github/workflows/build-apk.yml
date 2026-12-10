@@ -11,6 +11,8 @@ on:
       - 'kfgqpc_naskh.ttf'
       - 'mushaf_data.json'
       - 'uthmanic_hafs.ttf'
+      - 'hafs-3.0.zip'
+      - 'header-surah-svg.zip'
       - 'package.json'
       - 'capacitor.config.json'
       - 'scripts/**'
