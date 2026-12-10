@@ -972,9 +972,14 @@ h1,h2,h3,.bigline,.banner .bt,.nmname{font-family:"KFGQPC Naskh",var(--f-display
 .mzov.night{background:#0B0D10}
 .mzsc{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 .mzst{position:relative;margin:auto 0;width:100%;line-height:0}
-.mzi{display:block;width:98%;height:auto;margin:0 auto;opacity:0;position:absolute;top:0;left:1%;transition:opacity .16s ease;pointer-events:none;-webkit-user-drag:none;background:transparent}
+.mzov:not(.show) .mzpn{box-shadow:none}.mzbg{position:absolute;inset:0;pointer-events:none}.mzov.night .mzbg{filter:var(--nf)}.mzov.opq .mzi{mix-blend-mode:normal}
+.mzinfo{flex:none;display:flex;justify-content:space-between;align-items:center;padding:10px 14px 6px;font:600 16px/1.3 Tajawal,Cairo,sans-serif;color:#3a342a;direction:rtl}
+.mzov.night .mzinfo{color:#CDBB86;border-bottom:1px solid rgba(197,155,39,.28);margin:0 14px;padding:10px 0 6px}
+.mzi{display:block;width:100%;height:auto;margin:0 auto;opacity:0;position:absolute;top:0;left:0;mix-blend-mode:multiply;touch-action:pan-y;transition:opacity .16s ease;pointer-events:none;-webkit-user-drag:none;background:transparent}
 .mzi.on{opacity:1;position:relative;left:auto}
-.mzov.night .mzi{filter:invert(1) hue-rotate(180deg)}
+.mzov.night{--nf:invert(.93) hue-rotate(180deg) contrast(1.06) saturate(.62) sepia(.14) brightness(.96)}
+.mzov.night .mzi{mix-blend-mode:normal;filter:var(--nf)}
+.mzov.night .mzi[data-nt]{filter:none}.mzov.night.ntp{background:#000}.mzov.night.ntp .mzbg{background:#000!important;filter:none}
 .mzpn{position:absolute;left:0;right:0;z-index:3;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(8,8,10,.95);color:#E6C775;border:0 solid rgba(212,175,55,.35);transition:transform .2s ease;pointer-events:none;line-height:1.4}
 .mzpn.top{top:0;padding-top:max(10px,env(safe-area-inset-top,0px));border-bottom-width:1px;transform:translateY(-115%)}
 .mzpn.bot{bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom,0px));border-top-width:1px;transform:translateY(115%)}
@@ -2707,8 +2712,54 @@ function qmSegs(n) {
 function qmPageOf(s, a) { if (!qmCached()) return SURAH_PAGE[s]; var p = 1; for (var i = 0; i < 604; i++) if (QMAP[i][0] < s || (QMAP[i][0] === s && QMAP[i][1] <= a)) p = i + 1; return p; }
 /* ---------- قارئ مصحف المدينة (صفحات SVG) بوضع ملء الشاشة: تحميل مسبق + تبديل مزدوج بلا وميض، سحب للتقليب، لمسة بالمنتصف لإظهار الأدوات ---------- */
 var QZ = { n: 0, cur: 0, busy: 0, pre: {} };
-function qzUrl(k) { return 'mushaf_svg/' + k + '.svg'; }
+function qzUrl(k) { return 'mushaf_pages/' + k + '.webp'; }   // صفحات مصحف المدينة المصوّرة (٦٠٤ صفحة WebP محلية داخل التطبيق)
+var QN = { c: {} };
+function qzNight() { var o = document.getElementById('mzov'); return !!(o && o.classList.contains('night')); }
+function qzNightPx(d) {   // ليل المصحف: الحبر أبيض دافئ على أسود، والزخرفة الخضراء زمردية هادئة، والوردية ذهبية هادئة
+  for (var i = 0; i < d.length; i += 4) {
+    var r = d[i], g = d[i + 1], b = d[i + 2], mx = r > g ? (r > b ? r : b) : (g > b ? g : b), mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    var ink = 1 - (r * 0.299 + g * 0.587 + b * 0.114) / 255, w = ((mx - mn) - 34) / 46; w = w < 0 ? 0 : (w > 1 ? 1 : w);
+    var v = ink < 0.05 ? 0 : (ink * 1.12 > 1 ? 1 : ink * 1.12), nr = v * 238, ng = v * 235, nb = v * 226;
+    if (w > 0) {
+      var h, dl = mx - mn; if (mx === r) h = ((g - b) / dl + 6) % 6; else if (mx === g) h = (b - r) / dl + 2; else h = (r - g) / dl + 4; h *= 60;
+      var k = 0.22 + 0.78 * Math.pow(ink < 0 ? 0 : ink, 0.85), cr, cg, cb;
+      if (h > 60 && h < 200) { cr = 32; cg = 124; cb = 90; } else { cr = 184; cg = 146; cb = 58; }
+      nr = nr * (1 - w) + cr * k * w; ng = ng * (1 - w) + cg * k * w; nb = nb * (1 - w) + cb * k * w;
+    }
+    d[i] = nr; d[i + 1] = ng; d[i + 2] = nb; d[i + 3] = 255;
+  }
+}
+function qzSrc(k) {   // رابط الصفحة: الأصلية نهارًا، والمعالَجة (أسود/أبيض/زمردي) ليلًا
+  if (!qzNight()) return Promise.resolve(qzUrl(k));
+  if (QN.c[k]) return QN.c[k];
+  QN.c[k] = new Promise(function (res) {
+    var im = new Image(); im.decoding = 'async';
+    im.onload = function () {
+      try {
+        var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+        var x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0);
+        var id = x.getImageData(0, 0, c.width, c.height); qzNightPx(id.data); x.putImageData(id, 0, 0);
+        c.toBlob(function (bl) { res(bl ? URL.createObjectURL(bl) : qzUrl(k)); }, 'image/webp', 0.92);
+      } catch (e) { res(qzUrl(k)); }
+    };
+    im.onerror = function () { res(qzUrl(k)); };
+    im.src = qzUrl(k);
+  });
+  Object.keys(QN.c).forEach(function (x) { if (Math.abs(x - k) > 4) { var p = QN.c[x]; delete QN.c[x]; p.then(function (u) { if (u.indexOf('blob:') === 0) try { URL.revokeObjectURL(u); } catch (e) {} }); } });
+  return QN.c[k];
+}
+function qzApply(img, u) {
+  var ov = document.getElementById('mzov'), nt = u.indexOf('blob:') === 0;
+  img.src = u; if (nt) img.dataset.nt = '1'; else delete img.dataset.nt;
+  if (ov) ov.classList.toggle('ntp', nt && qzNight());
+}
+function qzRefresh() {   // بعد تبديل ليلي/نهاري: نعيد تعيين صورة الصفحة الحالية
+  var f = document.getElementById(QZ.cur ? 'mzB' : 'mzA'); if (!f) return;
+  qzSrc(QZ.n).then(function (u) { qzApply(f, u); if (!qzNight()) { var ov = document.getElementById('mzov'); if (ov) ov.classList.remove('ntp'); if (f.complete) qzBg(f); } });
+  [QZ.n + 1, QZ.n - 1].forEach(function (q) { if (q >= 1 && q <= 604) qzPre(q); });
+}
 function qzPre(k) {
+  if (qzNight()) { if (k >= 1 && k <= 604) setTimeout(function () { qzSrc(k); }, 60); return null; }
   if (k < 1 || k > 604) return null;
   if (QZ.pre[k]) return QZ.pre[k];
   var im = new Image(); im.decoding = 'async'; im.src = qzUrl(k);
@@ -2717,9 +2768,21 @@ function qzPre(k) {
   Object.keys(QZ.pre).forEach(function (x) { if (Math.abs(x - k) > 5) delete QZ.pre[x]; });
   return QZ.pre[k];
 }
+function qzBg(im) {   // لون خلفية الصفحة من ركنها: تختفي حواف الصورة تمامًا مع الخلفية (نهارًا وليلًا)
+  try {
+    var c = document.createElement('canvas'); c.width = c.height = 1;
+    var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 2, 2, 2, 2, 0, 0, 1, 1);
+    var d = x.getImageData(0, 0, 1, 1).data, bg = document.getElementById('mzbg'), ov = document.getElementById('mzov');
+    if (!bg || !ov || ov.classList.contains('ntp')) return;
+    if (d[3] > 250) { bg.style.background = 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; ov.classList.add('opq'); } else { bg.style.background = ''; ov.classList.remove('opq'); }
+  } catch (e) {}
+}
 function qzMeta(k) {
   var s0 = qSurahOfPage(k), t = document.getElementById('mzt'), l = document.getElementById('mzl'), pv = document.getElementById('mzprev'), nx = document.getElementById('mznext');
   if (t) t.textContent = 'سورة ' + RS.names[s0 - 1] + ' · الجزء ' + ar(qJuzOfPage(k));
+  var ij = document.getElementById('mzij'), is_ = document.getElementById('mzis');
+  if (ij) ij.textContent = 'الجزء ' + (JUZ_AR[qJuzOfPage(k) - 1] || ar(qJuzOfPage(k)));
+  if (is_) is_.textContent = RS.names[s0 - 1];
   if (l) l.textContent = 'صفحة ' + ar(k) + ' / ' + ar(604);
   if (pv) pv.disabled = k <= 1; if (nx) nx.disabled = k >= 604;
   QM.n = k; ROUTE = 'quran-m' + k;
@@ -2736,10 +2799,9 @@ function qzShow(k) {
   var fail = function () { QZ.busy = 0; QM.img = false; render(true); };
   Promise.resolve(pr && pr.p).then(function () {
     back.onerror = fail;
-    back.src = qzUrl(k); back.alt = 'صفحة ' + k + ' من المصحف';
-    return back.decode ? back.decode().catch(function () {}) : Promise.resolve();
+    return qzSrc(k).then(function (u) { qzApply(back, u); back.alt = 'صفحة ' + k + ' من المصحف'; return back.decode ? back.decode().catch(function () {}) : Promise.resolve(); });
   }).then(function () {
-    back.classList.add('on'); front.classList.remove('on'); QZ.cur = 1 - QZ.cur; QZ.n = k; qzMeta(k);
+    qzBg(back); back.classList.add('on'); front.classList.remove('on'); QZ.cur = 1 - QZ.cur; QZ.n = k; qzMeta(k);
     if (sc) sc.scrollTop = 0;
     QZ.busy = 0;
     qzPre(k + 1); qzPre(k + 2); qzPre(k - 1);
@@ -2750,8 +2812,8 @@ function viewQuranImg(n) {
   var s0 = qSurahOfPage(n), lis = '', jl = '', i;
   for (i = 1; i <= 114; i++) lis += '<button class="mzb" data-zp="' + SURAH_PAGE[i] + '">' + i + '. ' + RS.names[i - 1] + '</button>';
   for (i = 0; i < 30; i++) jl += '<button class="mzb" data-zp="' + JUZ_PAGE[i] + '">الجزء ' + ar(i + 1) + '</button>';
-  var h = '<div class="mzov' + (night ? ' night' : '') + '" id="mzov">' +
-    '<div class="mzsc" id="mzsc"><div class="mzst" id="mzst"><img class="mzi on" id="mzA" src="' + qzUrl(n) + '" alt="صفحة ' + n + ' من المصحف" decoding="async" draggable="false"><img class="mzi" id="mzB" alt="" decoding="async" draggable="false"></div></div>' +
+  var h = '<div class="mzov' + (night ? ' night' : '') + '" id="mzov"><div class="mzbg" id="mzbg"></div>' +
+    '<div class="mzsc" id="mzsc"><div class="mzinfo" id="mzinfo"><span id="mzij">الجزء ' + (JUZ_AR[qJuzOfPage(n) - 1] || ar(qJuzOfPage(n))) + '</span><span id="mzis">' + RS.names[s0 - 1] + '</span></div><div class="mzst" id="mzst"><img class="mzi on" id="mzA" src="' + qzUrl(n) + '" alt="صفحة ' + n + ' من المصحف" decoding="async" draggable="false"><img class="mzi" id="mzB" alt="" decoding="async" draggable="false"></div></div>' +
     '<div class="mzpn top" id="mzpt"><a class="mzb ic" href="#quran" aria-label="رجوع">' + svg('back') + '</a><span class="mzt" id="mzt">سورة ' + RS.names[s0 - 1] + ' · الجزء ' + ar(qJuzOfPage(n)) + '</span><button class="mzb" id="mzix0" type="button">الفهرس</button>' + tqModeBtn(false) + '<button class="mzb" id="mznight" type="button">' + (night ? 'نهاري' : 'ليلي') + '</button></div>' +
     '<div class="mzpn bot" id="mzpb"><button class="mzb" id="mzprev" type="button" aria-label="الصفحة السابقة">›</button><span class="mzl tnum" id="mzl">صفحة ' + ar(n) + ' / ' + ar(604) + '</span><button class="mzb" id="mznext" type="button" aria-label="الصفحة التالية">‹</button><input type="number" id="mzjump" min="1" max="604" inputmode="numeric" placeholder="صفحة" aria-label="رقم الصفحة"><button class="mzb" id="mzgo" type="button">اذهب</button></div>' +
     '<div class="mzix" id="mzix" hidden><div class="mzh">السور</div><div class="mzg">' + lis + '</div><div class="mzh">الأجزاء</div><div class="mzg">' + jl + '</div></div></div>';
@@ -2761,12 +2823,12 @@ function viewQuranImg(n) {
     var ov = document.getElementById('mzov'), A = document.getElementById('mzA'), sc = document.getElementById('mzsc');
     QZ.n = n; QZ.cur = 0; QZ.busy = 0; QZ.pre = {};
     qzMeta(n);
-    if (A) A.onerror = function () { QM.img = false; QM.mode = 'text'; render(true); };   // لا صفحات SVG (نسخة الويب مثلًا): نعود للمصحف النصي
+    if (A) { A.onerror = function () { QM.img = false; QM.mode = 'text'; render(true); }; if (A.complete && A.naturalWidth) qzBg(A); else A.onload = function () { qzBg(A); }; }   // لا صفحات SVG (نسخة الويب مثلًا): نعود للمصحف النصي
     var $i = function (id) { return document.getElementById(id); };
     $i('mznight').onclick = function () {
       var on = ov.classList.toggle('night');
       try { localStorage.setItem('ruh-qm-night', on ? '1' : '0'); } catch (e) {}
-      this.textContent = on ? 'نهاري' : 'ليلي';
+      this.textContent = on ? 'نهاري' : 'ليلي'; qzRefresh();
     };
     $i('mzix0').onclick = function () { var x = $i('mzix'); x.hidden = !x.hidden; };
     $i('mznext').onclick = function () { qzShow(QZ.n + 1); };
@@ -2785,7 +2847,7 @@ function viewQuranImg(n) {
       if (ax > 50 && ax > ay * 1.5) { qzShow(QZ.n + (dx > 0 ? 1 : -1)); return; }
       if (ax < 12 && ay < 12 && Date.now() - t0 < 450 && x0 > W * 0.2 && x0 < W * 0.8) { var sh = ov.classList.toggle('show'); if (!sh) $i('mzix').hidden = true; }
     });
-    qzPre(n + 1); qzPre(n + 2); qzPre(n - 1);
+    if (night) qzRefresh(); else { qzPre(n + 1); qzPre(n + 2); qzPre(n - 1); }
     var hint = null; try { hint = localStorage.getItem('ruh-qz-hint'); } catch (e) {}
     if (!hint) { try { localStorage.setItem('ruh-qz-hint', '1'); } catch (e) {} setTimeout(function () { toast('اسحب للتقليب · المس وسط الشاشة لإظهار الأدوات'); }, 700); }
   } };
@@ -3040,7 +3102,7 @@ function tqShow(k, force) {
     });
   }).catch(function () { TXQ.busy = 0; MQ.fail = true; render(true); });
 }
-function tqModeBtn(isTxt) { return '<button class="mzb" id="mzmode" type="button" title="تبديل نمط القراءة">' + (isTxt ? 'صور SVG' : 'نصّي') + '</button>'; }
+function tqModeBtn(isTxt) { return ''; var _x = '<button class="mzb" id="mzmode" type="button" title="تبديل نمط القراءة">' + (isTxt ? 'صور SVG' : 'نصّي') + '</button>'; }
 function tqModeBind(ov) {
   var b = document.getElementById('mzmode'); if (!b) return;
   if (QM.mode !== 'svg') { b.style.display = 'none'; try { fetch('mushaf_svg/003.svg', { method: 'HEAD' }).then(function (r) { if (r && r.ok) b.style.display = ''; }).catch(function () {}); } catch (e) {} }   // زر «صور SVG» يظهر فقط إن كانت الصفحات مضمّنة في هذه النسخة
@@ -3097,8 +3159,8 @@ function viewQuranTxt(n) {
 function viewQuranMPage(n) {
   if (!quranOk()) return viewQuranHome();
   QM.n = n; try { localStorage.setItem('ruh-qm-last', String(n)); } catch (e) {}
-  if (QM.mode !== 'svg' && !MQ.fail) return viewQuranTxt(n);   // الافتراضي: المصحف النصي المحلي (mushaf_data.json + خط حفص v3 + ترويسات السور)
-  if (QM.img !== false) return viewQuranImg(n);   // صفحات SVG المحلية أولًا؛ إن غابت نعود للمصحف النصي من mushaf_data.json ثم للنص المدمج
+  if (QM.img !== false) return viewQuranImg(n);   // الأساس: صفحات مصحف المدينة المصوّرة (mushaf_pages/N.webp)
+  if (!MQ.fail) return viewQuranTxt(n);           // احتياط فقط (نسخة بلا صفحات مصوّرة): المصحف النصي المحلي   // صفحات SVG المحلية أولًا؛ إن غابت نعود للمصحف النصي من mushaf_data.json ثم للنص المدمج
   if (!MQ.fail) return viewQuranMush(n);
   var segs = qmSegs(n), s0 = segs[0].s, ruq = S.set.qfont === 'ruqaa', mk = S.qmark || {};
   var h = '<div class="stack"><div class="qtool"><div class="seg" role="group" aria-label="نوع الخط"><button data-act="qfont" data-v="madina" aria-pressed="' + (!ruq) + '">مصحف المدينة</button><button data-act="qfont" data-v="ruqaa" aria-pressed="' + ruq + '">الرقعة</button></div>' +

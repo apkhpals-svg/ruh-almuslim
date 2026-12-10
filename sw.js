@@ -1,6 +1,6 @@
 /* روح المسلم - Service Worker (تخزين الملفات للعمل بدون إنترنت فقط؛ لا جدولة إشعارات هنا. الإشعارات في تطبيق الأندرويد عبر منبّه النظام الأصلي)
    غيّر VERSION مع كل تعديل (شغّل: python3 bump_version.py) فيتحدّث التطبيق المثبّت تلقائيًا. */
-const VERSION = 'v-45390f67';
+const VERSION = 'v-972bcb9a';
 const SHELL = 'ruh-shell-' + VERSION;   // يتغيّر مع كل إصدار ويُحذف القديم
 const GF = 'ruh-gfonts-v1';             // خطوط Google (ثابت)
 const QC = 'ruh-quran-v1';              // صفحات وخطوط المصحف (ثابت، حجمه كبير فلا يُعاد تحميله مع كل تحديث)
@@ -47,6 +47,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url), m = QRE.exec(r.url);
   if (m) return e.respondWith(quran(r, m[1]));
   if (QJ.test(r.url) || (u.origin === self.location.origin && /\.jpg$/i.test(u.pathname))) { const jk = jKey(r.url); if (jk) return e.respondWith(qimg(r, jk)); }
+  if (u.origin === self.location.origin && u.pathname.indexOf('/mushaf_pages/') >= 0) return e.respondWith(pgs(r));   // صفحات المصحف المصوّرة: كاش دائم (كل صفحة تُفتح تعمل بلا إنترنت لاحقًا في نسخة الويب)
   if (u.origin === self.location.origin && u.pathname.indexOf('/mushaf_svg/') >= 0) return;   // صفحات SVG الكبيرة: من ملفات التطبيق مباشرة بلا نسخها في الكاش
   const mi = QI.exec(r.url);
   if (mi) return e.respondWith(qimg(r, mi[1]));
@@ -54,6 +55,13 @@ self.addEventListener('fetch', e => {
   if (u.origin === self.location.origin) e.respondWith(r.mode === 'navigate' ? nav(r) : swr(r, SHELL));
 });
 
+async function pgs(r) {
+  const c = await caches.open(QC), h = await c.match(r);
+  if (h) return h;
+  const x = await fetch(r);
+  if (x.ok) c.put(r, x.clone());
+  return x;
+}
 async function quran(r, p) {                            // الكاش أولًا؛ المفتاح موحّد بين CDN والمصدر الاحتياطي
   const c = await caches.open(QC), k = qKey(p), h = await c.match(k);
   if (h) return h;
