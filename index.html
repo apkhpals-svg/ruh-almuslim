@@ -2761,7 +2761,7 @@ function viewQuranImg(n) {
     var ov = document.getElementById('mzov'), A = document.getElementById('mzA'), sc = document.getElementById('mzsc');
     QZ.n = n; QZ.cur = 0; QZ.busy = 0; QZ.pre = {};
     qzMeta(n);
-    if (A) A.onerror = function () { QM.img = false; render(true); };   // لا صفحات SVG (نسخة الويب مثلًا): نعود للمصحف النصي
+    if (A) A.onerror = function () { QM.img = false; QM.mode = 'text'; render(true); };   // لا صفحات SVG (نسخة الويب مثلًا): نعود للمصحف النصي
     var $i = function (id) { return document.getElementById(id); };
     $i('mznight').onclick = function () {
       var on = ov.classList.toggle('night');
@@ -3043,6 +3043,7 @@ function tqShow(k, force) {
 function tqModeBtn(isTxt) { return '<button class="mzb" id="mzmode" type="button" title="تبديل نمط القراءة">' + (isTxt ? 'صور SVG' : 'نصّي') + '</button>'; }
 function tqModeBind(ov) {
   var b = document.getElementById('mzmode'); if (!b) return;
+  if (QM.mode !== 'svg') { b.style.display = 'none'; try { fetch('mushaf_svg/003.svg', { method: 'HEAD' }).then(function (r) { if (r && r.ok) b.style.display = ''; }).catch(function () {}); } catch (e) {} }   // زر «صور SVG» يظهر فقط إن كانت الصفحات مضمّنة في هذه النسخة
   b.onclick = function () {
     QM.mode = QM.mode === 'svg' ? 'text' : 'svg';
     try { localStorage.setItem('ruh-qm-mode', QM.mode); } catch (e) {}
