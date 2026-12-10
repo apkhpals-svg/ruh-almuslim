@@ -92,7 +92,7 @@ jobs:
       - name: Icons, version and manifest
         env:
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
-          BUILD_MUSHAF_SVG: '0'   # APK صغير (~6MB) موثوق التثبيت والتنزيل؛ المصحف النصي المحلي يعمل بلا إنترنت
+          BUILD_MUSHAF_SVG: '1'   # النسخة الكاملة بصفحات SVG؛ ثم تُبنى نسخة خفيفة بلا SVG
         run: python3 scripts/prepare_android.py
 
       - name: Sync
@@ -107,25 +107,36 @@ jobs:
       - name: Collect APK
         run: cp android/app/build/outputs/apk/release/app-release.apk ruh-almuslim.apk
 
-      - name: Verify APK (signature, zip integrity, size)
+      - name: Build light APK (no SVG pages, ~7MB, text mushaf works offline)
         run: |
-          APK=ruh-almuslim.apk
-          ls -l "$APK"
-          unzip -tq "$APK"
+          rm -rf android/app/src/main/assets/public/mushaf_svg
+          cd android && ./gradlew assembleRelease --no-daemon && cd ..
+          cp android/app/build/outputs/apk/release/app-release.apk ruh-almuslim-light.apk
+          ls -l ruh-almuslim.apk ruh-almuslim-light.apk
+          unzip -tq ruh-almuslim-light.apk
+
+      - name: Verify APKs (signature, zip integrity, size)
+        run: |
           AS=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
-          if [ -n "$AS" ]; then "$AS" verify --verbose --print-certs "$APK" | head -12; else echo "apksigner not found, skipped"; fi
-          SZ=$(stat -c%s "$APK"); echo "APK size: $SZ bytes"
-          if [ "$SZ" -gt 40000000 ]; then echo "::warning::APK is larger than 40MB; some phones refuse to install or download it. Keep BUILD_MUSHAF_SVG=0."; fi
+          for APK in ruh-almuslim.apk ruh-almuslim-light.apk; do
+            echo "== $APK: $(stat -c%s "$APK") bytes"
+            unzip -tq "$APK"
+            if [ -n "$AS" ]; then "$AS" verify --verbose --print-certs "$APK" | head -8; else echo "apksigner not found, skipped"; fi
+          done
 
       - uses: actions/upload-artifact@v4
         with:
           name: ruh-almuslim-apk
-          path: ruh-almuslim.apk
+          path: |
+            ruh-almuslim.apk
+            ruh-almuslim-light.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
           name: روح المسلم (بناء ${{ github.run_number }})
-          files: ruh-almuslim.apk
+          files: |
+            ruh-almuslim.apk
+            ruh-almuslim-light.apk
           make_latest: true
