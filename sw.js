@@ -1,6 +1,6 @@
 /* روح المسلم - Service Worker (تخزين الملفات للعمل بدون إنترنت فقط؛ لا جدولة إشعارات هنا. الإشعارات في تطبيق الأندرويد عبر منبّه النظام الأصلي)
    غيّر VERSION مع كل تعديل (شغّل: python3 bump_version.py) فيتحدّث التطبيق المثبّت تلقائيًا. */
-const VERSION = 'v-972bcb9a';
+const VERSION = 'v-df410a19';
 const SHELL = 'ruh-shell-' + VERSION;   // يتغيّر مع كل إصدار ويُحذف القديم
 const GF = 'ruh-gfonts-v1';             // خطوط Google (ثابت)
 const QC = 'ruh-quran-v1';              // صفحات وخطوط المصحف (ثابت، حجمه كبير فلا يُعاد تحميله مع كل تحديث)
@@ -18,7 +18,7 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(SHELL);
     await c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })));
-    for (const f of ['./mushaf_data.json', './uthmanic_hafs.ttf', './uthmanic_hafs_v3.ttf']) { try { const fx = await fetch(f, { cache: 'reload' }); if (fx.ok) await c.put(f, fx); } catch (_) {} }   // المصحف وخطه: يُخزَّنان للعمل بلا إنترنت (لا يفشل التثبيت إن غابا)
+    for (const f of ['./mushaf_data.json', './uthmanic_hafs.ttf', './uthmanic_hafs_v3.ttf', './surah_banner.webp', './surah_banner2.webp']) { try { const fx = await fetch(f, { cache: 'reload' }); if (fx.ok) await c.put(f, fx); } catch (_) {} }   // المصحف وخطه: يُخزَّنان للعمل بلا إنترنت (لا يفشل التثبيت إن غابا)
     try { const fr = await fetch('./kfgqpc_naskh.ttf', { cache: 'reload' }); if (fr.ok) await c.put('./kfgqpc_naskh.ttf', fr); } catch (_) {}   // خط مجمع الملك فهد (اختياري: لا يفشل التثبيت إن لم يوجد)
     try {                                               // تخزين خطوط Google مسبقًا (لا يُفشل التثبيت عند الخطأ)
       const g = await caches.open(GF), r = await fetch(GCSS, { mode: 'cors' });
