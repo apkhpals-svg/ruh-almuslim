@@ -92,6 +92,7 @@ jobs:
       - name: Icons, version and manifest
         env:
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          BUILD_MUSHAF_SVG: '0'   # APK صغير (~6MB) موثوق التثبيت والتنزيل؛ المصحف النصي المحلي يعمل بلا إنترنت
         run: python3 scripts/prepare_android.py
 
       - name: Sync
@@ -105,6 +106,16 @@ jobs:
 
       - name: Collect APK
         run: cp android/app/build/outputs/apk/release/app-release.apk ruh-almuslim.apk
+
+      - name: Verify APK (signature, zip integrity, size)
+        run: |
+          APK=ruh-almuslim.apk
+          ls -l "$APK"
+          unzip -tq "$APK"
+          AS=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          if [ -n "$AS" ]; then "$AS" verify --verbose --print-certs "$APK" | head -12; else echo "apksigner not found, skipped"; fi
+          SZ=$(stat -c%s "$APK"); echo "APK size: $SZ bytes"
+          if [ "$SZ" -gt 40000000 ]; then echo "::warning::APK is larger than 40MB; some phones refuse to install or download it. Keep BUILD_MUSHAF_SVG=0."; fi
 
       - uses: actions/upload-artifact@v4
         with:
