@@ -2371,7 +2371,7 @@ function qBlock(ref) {
     var arr = QUR[p.s], a = p.a || 1, b = p.b || RS.counts[p.s - 1];
     if (arr && arr.length === RS.counts[p.s - 1]) {
       var h = '';
-      for (var i = a; i <= b; i++) h += ayahInline(ayahText(p.s, i), '<span class="ano' + (i > 99 ? ' d3' : '') + '"><i>' + ar(i) + '</i></span>') + ' ';
+      for (var i = a; i <= b; i++) h += ayahInline(ayahText(p.s, i), '<span class="ano' + (i > 99 ? ' d3' : '') + '"><i>\u06DD' + ar(i) + '</i></span>') + ' ';
       out += '<div class="qtext" lang="ar">' + h + '</div><div class="qlab">' + refLabel(p) + '</div>';
     } else out += '<div class="qmiss">' + refLabel(p) + ': النص غير متوفر.</div>';
   });
@@ -2393,7 +2393,7 @@ function qKeyRe(k) {   // يطابق الكلمات مهما اختلف التش
   k.split('').forEach(function (c) { out += c === ' ' ? '\\s+' : c === '*' ? '\\*' : c === 'ا' ? '[اأإآٱ]' + mk : c === 'ي' ? '[يى]' + mk : c + mk; });
   return new RegExp(out);
 }
-function qAno(n) { return '<span class="ano' + (n > 99 ? ' d3' : '') + '" role="img" aria-label="الآية ' + ar(n) + '"><i>' + ar(n) + '</i></span>'; }
+function qAno(n) { return '<span class="ano' + (n > 99 ? ' d3' : '') + '" role="img" aria-label="الآية ' + ar(n) + '"><i>\u06DD' + ar(n) + '</i></span>'; }
 function qFmt(x) {
   for (var r = 0; r < QVREF.length; r++) {
     var ref = QVREF[r], mt = (ref.re || (ref.re = qKeyRe(ref.k))).exec(x); if (!mt) continue; var i = mt.index;
@@ -2489,7 +2489,7 @@ function wordHtml(u, mk) {
 }
 function ayahInline(text, mk) { var us = ayahUnits(text); return us.map(function (u, i) { return wordHtml(u, i === us.length - 1 ? mk : ''); }).join(' '); }
 function markerHtml(a, s, mark, plain) {
-  return '<button class="ano' + (a > 99 ? ' d3' : '') + (mark ? ' mark' : '') + '"' + (plain ? '' : ' id="ay' + a + '"') + ' data-act="qmark" data-s="' + s + '" data-a="' + a + '" aria-label="علّم الآية ' + a + '"><i>' + ar(a) + '</i></button>';
+  return '<button class="ano' + (a > 99 ? ' d3' : '') + (mark ? ' mark' : '') + '"' + (plain ? '' : ' id="ay' + a + '"') + ' data-act="qmark" data-s="' + s + '" data-a="' + a + '" aria-label="علّم الآية ' + a + '"><i>\u06DD' + ar(a) + '</i></button>';
 }
 var UC = {};
 function hasBas(s) { return s !== 1 && s !== 9 && QUR[s] && QUR[s][0].split(' ').length > 4 && /^ب[\u064B-\u0652]*[\u0651]?[\u064B-\u0652]*س/.test(QUR[s][0]); }
@@ -4017,7 +4017,7 @@ function twEv(l) {
   var a = +m[2], b = m[3] ? +m[3] : a, parts = v[2].split(/\s*[*۝]\s*/).filter(function (x) { return x.trim(); });
   if (parts.length !== b - a + 1) return plain;
   var pre = v[1].replace(/\s+$/, '');
-  var vs = '﴿ ' + parts.map(function (p, i) { var no = a + i; return esc(p.trim()) + ' <span class="ano' + (no > 99 ? ' d3' : '') + '" role="img" aria-label="الآية ' + ar(no) + '"><i>' + ar(no) + '</i></span>'; }).join(' ') + ' ﴾';
+  var vs = '﴿ ' + parts.map(function (p, i) { var no = a + i; return esc(p.trim()) + ' <span class="ano' + (no > 99 ? ' d3' : '') + '" role="img" aria-label="الآية ' + ar(no) + '"><i>\u06DD' + ar(no) + '</i></span>'; }).join(' ') + ' ﴾';
   return '<p class="dua sm" lang="ar">' + (pre ? esc(pre) + ' ' : '') + '<span class="qv">' + vs + '</span></p>' +
     '<div class="evref">سورة ' + esc(m[1].trim()) + ' · ' + (a === b ? 'الآية ' + ar(a) : 'الآيات ' + ar(a) + '–' + ar(b)) + '</div>';
 }
@@ -4327,22 +4327,22 @@ document.addEventListener('click', function (e) {
 
 /* ---------- صانع الفيديو القرآني (ريلز) ---------- */
 var RLR = [   // معرّفات Quran.com للتلاوات المتصلة؛ يُتحقَّق منها بالاسم عند أول استخدام (rx) فإن تعارضت تُعتمد نتيجة الاسم
-  { id: 'hsr', n: 'محمود خليل الحصري', q: 6, rx: /husar|hussar|hosar|hosary/i, mur: 1 },
-  { id: 'hdf', n: 'علي بن عبد الرحمن الحذيفي', q: 12, rx: /hudhayf|hudhaif|huthayf|hudaif|hudhif/i },
-  { id: 'mnh', n: 'محمد صديق المنشاوي', q: 9, rx: /minshaw|minsh/i, mur: 1 },
-  { id: 'ayb', n: 'محمد أيوب', q: 11, rx: /ayyub|ayyoub|ayub|ayoub/i },
-  { id: 'abd', n: 'عبد الباسط عبد الصمد', q: 2, rx: /abdul.?basit|abdulbasit|abd.?al.?basit/i, mur: 1 },
-  { id: 'akh', n: 'إبراهيم الأخضر', q: 1, rx: /akhdar|akhdhar|akhder|akhdr/i },
-  { id: 'gmd', n: 'سعد الغامدي', q: 0, rx: /ghamd|ghamid|gamdi|ghaamd/i },
-  { id: 'mhr', n: 'ماهر المعيقلي', q: 0, rx: /maher|muaiq|mu.aiq|mueaiq/i },
-  { id: 'afs', n: 'مشاري راشد العفاسي', q: 0, rx: /afasy|afasi|afaasy|alafasy/i },
-  { id: 'dsr', n: 'ياسر الدوسري', q: 0, rx: /dossari|dussary|dosari|dawsari|dussari|dausari/i },
-  { id: 'shr', n: 'سعود الشريم', q: 0, rx: /shuraym|shuraim|shureym|shuraym|shuriam/i },
-  { id: 'sds', n: 'عبد الرحمن السديس', q: 0, rx: /sudais|sudays|sudaisi|sudaiss/i },
-  { id: 'sht', n: 'أبو بكر الشاطري', q: 0, rx: /shatri|shaatree|shatree|shatry|shaatri/i },
-  { id: 'hni', n: 'هاني الرفاعي', q: 0, rx: /rifai|rifa.i|rifaee|rifaie|refai|rafai/i },
-  { id: 'jbr', n: 'عبد الله علي جابر', q: 0, rx: /jabir|jaber|jabbir/i },
-  { id: 'tnj', n: 'خليفة الطنيجي', q: 0, rx: /tunaij|tunayj|tuniji|tonaij|tunaiji|tuneiji/i }
+  { id: 'hsr', n: 'محمود خليل الحصري', v: 'مَحْمُود خَلِيل الحُصَرِيّ', q: 6, rx: /husar|hussar|hosar|hosary/i, mur: 1 },
+  { id: 'hdf', n: 'علي بن عبد الرحمن الحذيفي', v: 'عَلِيّ بْن عَبْدِ الرَّحْمَٰنِ الحُذَيْفِيّ', q: 12, rx: /hudhayf|hudhaif|huthayf|hudaif|hudhif/i },
+  { id: 'mnh', n: 'محمد صديق المنشاوي', v: 'مُحَمَّد صِدِّيق المِنْشَاوِيّ', q: 9, rx: /minshaw|minsh/i, mur: 1 },
+  { id: 'ayb', n: 'محمد أيوب', v: 'مُحَمَّد أَيُّوب', q: 11, rx: /ayyub|ayyoub|ayub|ayoub/i },
+  { id: 'abd', n: 'عبد الباسط عبد الصمد', v: 'عَبْدُ البَاسِط عَبْدُ الصَّمَد', q: 2, rx: /abdul.?basit|abdulbasit|abd.?al.?basit/i, mur: 1 },
+  { id: 'akh', n: 'إبراهيم الأخضر', v: 'إِبْرَاهِيم الأَخْضَر', q: 1, rx: /akhdar|akhdhar|akhder|akhdr/i },
+  { id: 'gmd', n: 'سعد الغامدي', v: 'سَعْد الغَامِدِيّ', q: 0, rx: /ghamd|ghamid|gamdi|ghaamd/i },
+  { id: 'mhr', n: 'ماهر المعيقلي', v: 'مَاهِر المُعَيْقِلِيّ', q: 0, rx: /maher|muaiq|mu.aiq|mueaiq/i },
+  { id: 'afs', n: 'مشاري راشد العفاسي', v: 'مِشَارِي رَاشِد العَفَاسِيّ', q: 0, rx: /afasy|afasi|afaasy|alafasy/i },
+  { id: 'dsr', n: 'ياسر الدوسري', v: 'يَاسِر الدَّوْسَرِيّ', q: 0, rx: /dossari|dussary|dosari|dawsari|dussari|dausari/i },
+  { id: 'shr', n: 'سعود الشريم', v: 'سُعُود الشُّرَيْم', q: 0, rx: /shuraym|shuraim|shureym|shuraym|shuriam/i },
+  { id: 'sds', n: 'عبد الرحمن السديس', v: 'عَبْدُ الرَّحْمَٰنِ السُّدَيْس', q: 0, rx: /sudais|sudays|sudaisi|sudaiss/i },
+  { id: 'sht', n: 'أبو بكر الشاطري', v: 'أَبُو بَكْر الشَّاطِرِيّ', q: 0, rx: /shatri|shaatree|shatree|shatry|shaatri/i },
+  { id: 'hni', n: 'هاني الرفاعي', v: 'هَانِي الرِّفَاعِيّ', q: 0, rx: /rifai|rifa.i|rifaee|rifaie|refai|rafai/i },
+  { id: 'jbr', n: 'عبد الله علي جابر', v: 'عَبْدُ اللَّهِ عَلِيّ جَابِر', q: 0, rx: /jabir|jaber|jabbir/i },
+  { id: 'tnj', n: 'خليفة الطنيجي', v: 'خَلِيفَة الطُّنَيْجِيّ', q: 0, rx: /tunaij|tunayj|tuniji|tonaij|tunaiji|tuneiji/i }
 ];
 var RLS = { s: 1, from: 1, to: 7, rec: 'hsr', fmt: '9:16', res: 720, bg: 'sc_royal', font: 'madina', off: 0, intro: 1, introR: 1, shV: 1, py: 0.5, total: 30, shSig: 0, dim: 25, fs: 100, color: '#F8F6F0', tcolor: '#D4AF37', shS: 1, shN: 1, shR: 1, taf: 0, media: null, mkind: '', busy: false, out: null, prev: null, tafs: {}, st: '', pg: 0 };
 function rlCount(s) { return RS.counts[s - 1]; }
@@ -4523,6 +4523,9 @@ var RLF = {
   madina: { n: 'مصحف المدينة (حفص v3)', f: '"UthmanicHafsFile","KFGQPC Uthmanic Script HAFS", "Amiri Quran", Amiri, serif', lh: 1.75 },
   amiriq: { n: 'أميري قرآن', f: '"Amiri Quran", Amiri, serif', lh: 1.8 }
 };
+function rlSurT() { return 'سُورَةُ ' + RS.namesV[RLS.s - 1]; }
+function rlRecT() { var r = rlRec(); return 'الشَّيْخُ ' + (r.v || r.n); }
+function rlCntT() { return 'عَدَدُ آيَاتِهَا ' + ar(rlCount(RLS.s)); }
 function rlFont() { return RLF[RLS.font] || RLF.madina; }
 function rlPhrases(text, pt) {   // عبارات من ٢ إلى ٤ كلمات؛ التوقيت من كلمات القارئ الفعلية إن توفرت وإلا بالتناسب مع عدد الحروف
   var w = text.replace(/\s+$/, '').split(/ +/).filter(Boolean), n = w.length, G = Math.max(1, Math.round(n / 3)), out = [], i = 0, tot = 0, k, sz, cs, wt;
@@ -4541,14 +4544,14 @@ function rlIntro(ctx, W, H, e) {   // اسم السورة بالذهبي الع�
   var k = Math.min(W, H) / 720, a = Math.max(0, Math.min(1, e / 0.45, (RLIN - e) / 0.5)), sc = 0.95 + 0.05 * Math.min(1, e / RLIN), hasR = !!RLS.introR;
   rlBg(ctx, W, H, e); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, H / 2); ctx.scale(sc, sc); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  var fs = Math.round(96 * k), nm = 'سورة ' + RS.namesV[RLS.s - 1], yN = hasR ? -34 * k : 0; ctx.font = '800 ' + fs + 'px Tajawal, Cairo, sans-serif';
-  while (ctx.measureText(nm).width > W * 0.86 && fs > 30) { fs -= 4; ctx.font = '800 ' + fs + 'px Tajawal, Cairo, sans-serif'; }
+  var fs = Math.round(96 * k), nm = rlSurT(), yN = hasR ? -34 * k : 0, TF = rlFont().f; ctx.font = fs + 'px ' + TF;
+  while (ctx.measureText(nm).width > W * 0.86 && fs > 30) { fs -= 4; ctx.font = fs + 'px ' + TF; }
   var g = ctx.createLinearGradient(0, yN - fs * 0.6, 0, yN + fs * 0.6); g.addColorStop(0, '#FBEBB0'); g.addColorStop(0.5, '#D4AF37'); g.addColorStop(1, '#9C7A1E');
   ctx.shadowColor = 'rgba(212,175,55,.55)'; ctx.shadowBlur = 34 * k; ctx.fillStyle = (RLS.tcolor || '#D4AF37') === '#D4AF37' ? g : RLS.tcolor; ctx.fillText(nm, 0, yN);
   ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 10 * k; ctx.fillText(nm, 0, yN);
   if (hasR) {
-    var rf = Math.round(44 * k), rn = 'الشيخ ' + rlRec().n; ctx.font = '500 ' + rf + 'px Amiri, "Amiri Quran", serif';
-    while (ctx.measureText(rn).width > W * 0.8 && rf > 20) { rf -= 2; ctx.font = '500 ' + rf + 'px Amiri, "Amiri Quran", serif'; }
+    var rf = Math.round(48 * k), rn = rlRecT(); ctx.font = rf + 'px ' + TF;
+    while (ctx.measureText(rn).width > W * 0.8 && rf > 20) { rf -= 2; ctx.font = rf + 'px ' + TF; }
     ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 12 * k; ctx.fillStyle = '#F6E3A1'; ctx.fillText(rn, 0, yN + fs * 0.62 + 18 * k);
   }
   ctx.restore();
@@ -4563,17 +4566,18 @@ function rlFrame(ctx, W, H, it, t, tIn, tOut) {
   ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   var top = H * 0.05;
   if (RLS.shS) {
-    ctx.fillStyle = TTL; ctx.font = '700 ' + Math.round(46 * k) + 'px Tajawal, Cairo, sans-serif'; ctx.shadowColor = LB ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.7)'; ctx.shadowBlur = 8 * k;
-    ctx.fillText('سورة ' + RS.namesV[RLS.s - 1], W / 2, top + 26 * k); ctx.shadowBlur = 0;
-    var ly = top + 62 * k, lg = ctx.createLinearGradient(W * 0.28, 0, W * 0.72, 0); lg.addColorStop(0, 'rgba(212,175,55,0)'); lg.addColorStop(0.5, 'rgba(212,175,55,1)'); lg.addColorStop(1, 'rgba(212,175,55,0)');
+    ctx.fillStyle = TTL; ctx.font = Math.round(54 * k) + 'px ' + rlFont().f; ctx.shadowColor = LB ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.7)'; ctx.shadowBlur = 8 * k;
+    ctx.fillText(rlSurT(), W / 2, top + 30 * k); ctx.shadowBlur = 0;
+    var ly = top + 68 * k, lg = ctx.createLinearGradient(W * 0.28, 0, W * 0.72, 0); lg.addColorStop(0, 'rgba(212,175,55,0)'); lg.addColorStop(0.5, 'rgba(212,175,55,1)'); lg.addColorStop(1, 'rgba(212,175,55,0)');
     ctx.strokeStyle = lg; ctx.lineWidth = Math.max(1, 2 * k); ctx.beginPath(); ctx.moveTo(W * 0.28, ly); ctx.lineTo(W * 0.72, ly); ctx.stroke();   // سطر ذهبي ناعم يتلاشى من الطرفين
+    if (RLS.shR) { ctx.fillStyle = LB ? 'rgba(90,66,12,.95)' : 'rgba(246,227,161,.95)'; ctx.font = Math.round(36 * k) + 'px ' + rlFont().f; ctx.shadowColor = LB ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.8)'; ctx.shadowBlur = 6 * k; ctx.fillText(rlRecT(), W / 2, ly + 34 * k); ctx.shadowBlur = 0; }   // اسم القارئ تحت السطر الذهبي
   }
-  var foot = (RLS.shR ? 50 * k : 0) + (RLS.shSig ? 40 * k : 0) + 16 * k, bottom = H - foot, y0 = RLS.shS ? top + 84 * k : top + 20 * k;
+  var foot = (RLS.shSig ? 40 * k : 0) + 16 * k, bottom = H - foot, y0 = RLS.shS ? top + 84 * k + (RLS.shR ? 42 * k : 0) : top + 20 * k;
   var hasTaf = !!(RLS.taf && it.taf), tafH = hasTaf ? (H > W * 1.2 ? (bottom - y0) * 0.3 : (bottom - y0) * 0.36) : 0, ayTop = y0, ayBot = bottom - tafH - (hasTaf ? 14 * k : 0), areaH = ayBot - ayTop, maxW = W * 0.82;
   var fo = rlFont(), size = Math.round(60 * k * RLS.fs / 100), minS = Math.max(30 * k, 20), lines, lh, ph = rlPhrases(it.text, it.pt), pi = ph.length - 1, f = Math.max(0, Math.min(0.9999, tIn / dur));
   for (var q = 0; q < ph.length; q++) if (f >= ph[q].f0 && f < ph[q].f1) { pi = q; break; }
   if (f < ph[0].f0) pi = 0;
-  var cp = ph[pi], txt = cp.w.join(' ') + (pi === ph.length - 1 && !it.basm ? '\u00A0' + (RLS.font === 'madina' ? '' : '\u06DD') + ar(it.a) : '');   // رقم الآية مع آخر كلمة منها فقط
+  var cp = ph[pi], txt = cp.w.join(' ') + (pi === ph.length - 1 && !it.basm ? '\u00A0\u06DD' + ar(it.a) : '');   // رقم الآية مع آخر كلمة منها فقط
   for (var n = 0; n < 30; n++) {
     ctx.font = size + 'px ' + fo.f; lines = rlWrap(ctx, txt, maxW); lh = size * fo.lh;
     if (lines.length * lh <= areaH || size <= minS) break; size = Math.round(size * 0.94);
@@ -4596,7 +4600,6 @@ function rlFrame(ctx, W, H, it, t, tIn, tOut) {
     tv.forEach(function (l, i) { ctx.fillText(l, W / 2, t0 + i * tlh); });
   }
   ctx.globalAlpha = 1;
-  if (RLS.shR) { ctx.fillStyle = LB ? 'rgba(90,66,12,.95)' : 'rgba(246,227,161,.92)'; ctx.font = Math.round(30 * k) + 'px Tajawal, Cairo, sans-serif'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 6 * k; ctx.fillText('الشيخ ' + rlRec().n, W / 2, H - (RLS.shSig ? 66 * k : 30 * k)); ctx.shadowBlur = 0; }
   if (RLS.shSig) { ctx.fillStyle = LB ? 'rgba(90,66,12,.6)' : 'rgba(246,227,161,.55)'; ctx.font = Math.round(23 * k) + 'px Tajawal, Cairo, sans-serif'; ctx.fillText('تطبيق روح المسلم', W / 2, H - 26 * k); }
   ctx.restore();
 }
@@ -4795,7 +4798,7 @@ function viewReels() {
   var h = '<div class="stack rl">';
   h += '<div class="card stack"><b>السورة والآيات</b><label class="fld">السورة<select id="rls">' + RS.namesV.map(function (n, i) { return '<option value="' + (i + 1) + '"' + (i + 1 === R.s ? ' selected' : '') + '>' + ar(i + 1) + '. ' + n + '</option>'; }).join('') + '</select></label>' +
     '<div class="row"><label class="fld" style="flex:1">من الآية<input type="number" inputmode="numeric" id="rlf" min="1" max="' + cnt + '" value="' + R.from + '"></label><label class="fld" style="flex:1">إلى الآية<input type="number" inputmode="numeric" id="rlt" min="1" max="' + cnt + '" value="' + R.to + '"></label></div>' +
-    '<p class="meta" id="rlest">عدد الآيات ' + ar(R.to - R.from + 1) + ' · المدة التقريبية ' + rlFmt(rlEst()) + '</p></div>';
+    '<p class="meta" id="rlest"><b>عدد آيات السورة: ' + ar(rlCount(R.s)) + '</b><br>الآيات المختارة ' + ar(R.to - R.from + 1) + ' · المدة التقريبية ' + rlFmt(rlEst()) + '</p></div>';
   h += '<div class="card stack"><b>القارئ</b><label class="fld">اختر القارئ<select id="rlr">' + RLR.map(function (r) { return '<option value="' + r.id + '"' + (r.id === R.rec ? ' selected' : '') + '>الشيخ ' + r.n + '</option>'; }).join('') + '</select></label>' +
     '<div id="rlmj">' + (rlRec().muj ? '<span class="badge-muj">مُجوَّد</span>' : '') + '</div><button class="btn" type="button" id="rlpv" data-act="rlpv">استمع للمعاينة</button><p class="meta">التلاوة متصلة من ملف السورة الواحد عبر Quran.com وتحتاج اتصالًا بالإنترنت. الصوت بلا أي مؤثرات من التطبيق.</p></div>';
   h += '<div class="card stack"><b>المعاينة</b><div class="pv"><canvas id="rlcv" width="360" height="640"></canvas></div>' +
@@ -4847,7 +4850,7 @@ function rlBgOpen() {
     '<button type="button" class="rlbgo wide" data-act="rlbg" data-v="media" aria-pressed="' + (RLS.bg === 'media') + '">خلفيتي: صورة أو فيديو من جهازي</button></div></div>';
   m.hidden = false;
 }
-function rlRefresh() { var e = document.getElementById('rlest'); if (e) e.textContent = 'عدد الآيات ' + ar(RLS.to - RLS.from + 1) + ' · المدة التقريبية ' + rlFmt(rlEst()); }
+function rlRefresh() { var e = document.getElementById('rlest'); if (e) e.innerHTML = '<b>عدد آيات السورة: ' + ar(rlCount(RLS.s)) + '</b><br>الآيات المختارة ' + ar(RLS.to - RLS.from + 1) + ' · المدة التقريبية ' + rlFmt(rlEst()); }
 function rlTafLoad() { if (RLS.taf && !RLS.tafs[RLS.s]) rlTafsir().catch(function () {}); }
 document.addEventListener('click', function (e) {
   var el = e.target.closest && e.target.closest('[data-act^="rl"]'); if (!el) return;
