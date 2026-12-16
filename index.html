@@ -2267,16 +2267,16 @@ function natSched0(force) {
     try { last = localStorage.getItem('ruh-sched-sig') || ''; } catch (e) {}
     return natCall('pending').catch(function () { return { count: 0 }; }).then(function (pd) {
       if (!force && last === sig && pd && pd.count >= 5) return;   // الجدول سليم وموجود
-      var now = Date.now(), seen = {}, alarms = [], list = buildSched(30, 720, 1500);   // ٤٨ ساعة قادمة: الصلوات والأذكار والورد والصلاة على النبي والاستغفار والتسبيح، بحد أقصى ١٠٠ منبّه
+      var now = Date.now(), seen = {}, alarms = [], list = buildSched(366, 720, 6000);   // سنة كاملة من الصلوات والأذكار والورد تُحفظ في الأندرويد الأصلي؛ تذكيرات الصلاة على النبي والذكر الدورية لأول ٣٠ يومًا فقط (بحد أقصى ٥٠٠ لكل نوع)
       for (var i = 0; i < list.length; i++) {
         var ev = list[i], at = +ev.at, title = String(ev.title || '').trim(), body = String(ev.body || '').trim();
-        if (!(at > now + 20000) || at > now + 30 * 86400000) continue;   // المستقبل القريب فقط
+        if (!(at > now + 20000) || at > now + 367 * 86400000) continue;   // المستقبل القريب فقط
         if (!title || !body) continue;                                   // لا إشعار فارغ أبدًا
         var k = at + '|' + title; if (seen[k]) continue; seen[k] = 1;
         alarms.push({ at: at, title: title, body: body });
       }
       alarms.sort(function (a, b) { return a.at - b.at; });
-      alarms = alarms.slice(0, 1500);
+      alarms = alarms.slice(0, 6000);
       return natCall('scheduleAlarms', { alarms: alarms }).then(function () { try { localStorage.setItem('ruh-sched-sig', sig); } catch (e) {} });
     });
   }).then(done, function () { done(); });
@@ -4350,26 +4350,26 @@ document.addEventListener('click', function (e) {
 
 /* ---------- صانع الفيديو القرآني (ريلز) ---------- */
 var RLR = [   // قرّاء المقاطع: تلاوة متصلة من Quran.com بتوقيت دقيق (segments)؛ تُطابَق المعرّفات بالاسم (rx) عند أول استخدام ويُخفى من لا يتوفر
-  { id: 'mhr', n: 'ماهر المعيقلي', v: 'مَاهِر المُعَيْقِلِيّ', q: 0, rx: /maher|muaiq|mu.aiq|mueaiq|moaiqly/i },
-  { id: 'sds', n: 'عبد الرحمن السديس', v: 'عَبْدُ الرَّحْمَٰنِ السُّدَيْس', q: 0, rx: /sudais|sudays|sudaisi|sudaiss/i },
-  { id: 'shr', n: 'سعود الشريم', v: 'سُعُود الشُّرَيْم', q: 0, rx: /shuraym|shuraim|shureym|shuriam|shuraiem/i },
-  { id: 'hdf', n: 'علي بن عبد الرحمن الحذيفي', v: 'عَلِيّ بْن عَبْدِ الرَّحْمَٰنِ الحُذَيْفِيّ', q: 0, rx: /hudhayf|hudhaif|huthayf|hudaif|hudhif|hudheif/i },
-  { id: 'ayb', n: 'محمد أيوب', v: 'مُحَمَّد أَيُّوب', q: 0, rx: /ayyub|ayyoub|ayub|ayoub/i },
-  { id: 'jhn', n: 'عبد الله عواد الجهني', v: 'عَبْدُ اللَّهِ عَوَّاد الجُهَنِيّ', q: 0, rx: /juhan|juhani|juhany|johani|jouhani|juhayni/i },
+  { id: 'mhr', n: 'ماهر المعيقلي', v: 'مَاهِر المُعَيْقِلِيّ', f: 'MaherAlMuaiqly128kbps', q: 0, rx: /maher|muaiq|mu.aiq|mueaiq|moaiqly/i },
+  { id: 'sds', n: 'عبد الرحمن السديس', v: 'عَبْدُ الرَّحْمَٰنِ السُّدَيْس', f: 'Abdurrahmaan_As-Sudais_192kbps', q: 0, rx: /sudais|sudays|sudaisi|sudaiss/i },
+  { id: 'shr', n: 'سعود الشريم', v: 'سُعُود الشُّرَيْم', f: 'Saood_ash-Shuraym_128kbps', q: 0, rx: /shuraym|shuraim|shureym|shuriam|shuraiem/i },
+  { id: 'hdf', n: 'علي بن عبد الرحمن الحذيفي', v: 'عَلِيّ بْن عَبْدِ الرَّحْمَٰنِ الحُذَيْفِيّ', f: 'Hudhaify_128kbps', q: 0, rx: /hudhayf|hudhaif|huthayf|hudaif|hudhif|hudheif/i },
+  { id: 'ayb', n: 'محمد أيوب', v: 'مُحَمَّد أَيُّوب', f: 'Muhammad_Ayyoub_128kbps', q: 0, rx: /ayyub|ayyoub|ayub|ayoub/i },
+  { id: 'jhn', n: 'عبد الله عواد الجهني', v: 'عَبْدُ اللَّهِ عَوَّاد الجُهَنِيّ', f: 'Abdullah_Awad_Al-Juhaynee_128kbps', q: 0, rx: /juhan|juhani|juhany|johani|jouhani|juhayni/i },
   { id: 'bnd', n: 'بندر بليلة', v: 'بَنْدَر بَلِيلَة', q: 0, rx: /baleela|baleelah|bulayla|balila|bleela|baleel/i },
-  { id: 'bdr', n: 'صلاح البدير', v: 'صَلَاح البُدَيْر', q: 0, rx: /budayr|budair|bdair|budeir|budhayr|badir/i },
-  { id: 'qsm', n: 'عبد المحسن القاسم', v: 'عَبْدُ المُحْسِن القَاسِم', q: 0, rx: /qasim|qassim|qasem|qaasim/i },
-  { id: 'gmd', n: 'سعد الغامدي', v: 'سَعْد الغَامِدِيّ', q: 0, rx: /ghamd|ghamid|gamdi|ghaamd/i },
-  { id: 'sht', n: 'أبو بكر الشاطري', v: 'أَبُو بَكْر الشَّاطِرِيّ', q: 0, rx: /shatri|shaatree|shatree|shatry|shaatri/i },
-  { id: 'ajm', n: 'أحمد بن علي العجمي', v: 'أَحْمَد بْن عَلِيّ العَجْمِيّ', q: 0, rx: /ajm[ai]|ajami|ajamy|ajmi|ajmy/i },
-  { id: 'qtm', n: 'ناصر القطامي', v: 'نَاصِر القَطَامِيّ', q: 0, rx: /qatami|qatamy|qatammi|qitami|katami/i },
-  { id: 'abk', n: 'إدريس أبكر', v: 'إِدْرِيس أَبْكَر', q: 0, rx: /abkar|abkr|abkir|idrees|idris/i },
-  { id: 'fbd', n: 'فارس عباد', v: 'فَارِس عَبَّاد', q: 0, rx: /fares|faris|abbad|abbaad/i },
-  { id: 'qht', n: 'خالد القحطاني', v: 'خَالِد القَحْطَانِيّ', q: 0, rx: /qahtani|qahtany|qahtaani|kahtani|qahtan/i },
-  { id: 'hni', n: 'هاني الرفاعي', v: 'هَانِي الرِّفَاعِيّ', q: 0, rx: /rifai|rifa.i|rifaee|rifaie|refai|rafai/i },
-  { id: 'tnj', n: 'خليفة الطنيجي', v: 'خَلِيفَة الطُّنَيْجِيّ', q: 0, rx: /tunaij|tunayj|tuniji|tonaij|tunaiji|tuneiji|tunaji/i },
-  { id: 'bsf', n: 'عبد الله بصفر', v: 'عَبْدُ اللَّهِ بَصْفَر', q: 0, rx: /basfar|basfr|basfer/i },
-  { id: 'akh', n: 'إبراهيم الأخضر', v: 'إِبْرَاهِيم الأَخْضَر', q: 0, rx: /akhdar|akhdhar|akhder|akhdr/i }
+  { id: 'bdr', n: 'صلاح البدير', v: 'صَلَاح البُدَيْر', f: 'Salah_Al_Budair_128kbps', q: 0, rx: /budayr|budair|bdair|budeir|budhayr|badir/i },
+  { id: 'qsm', n: 'عبد المحسن القاسم', v: 'عَبْدُ المُحْسِن القَاسِم', f: 'AbdulMuhsin_Al-Qasim_192kbps', q: 0, rx: /qasim|qassim|qasem|qaasim/i },
+  { id: 'gmd', n: 'سعد الغامدي', v: 'سَعْد الغَامِدِيّ', f: 'Ghamadi_40kbps', q: 0, rx: /ghamd|ghamid|gamdi|ghaamd/i },
+  { id: 'sht', n: 'أبو بكر الشاطري', v: 'أَبُو بَكْر الشَّاطِرِيّ', f: 'Abu_Bakr_Ash-Shaatree_128kbps', q: 0, rx: /shatri|shaatree|shatree|shatry|shaatri/i },
+  { id: 'ajm', n: 'أحمد بن علي العجمي', v: 'أَحْمَد بْن عَلِيّ العَجْمِيّ', f: 'Ahmed_ibn_Ali_al-Ajamy_128kbps', q: 0, rx: /ajm[ai]|ajami|ajamy|ajmi|ajmy/i },
+  { id: 'qtm', n: 'ناصر القطامي', v: 'نَاصِر القَطَامِيّ', f: 'Nasser_Alqatami_128kbps', q: 0, rx: /qatami|qatamy|qatammi|qitami|katami/i },
+  { id: 'abk', n: 'إدريس أبكر', v: 'إِدْرِيس أَبْكَر', f: 'Idrees_Abkar_128kbps', q: 0, rx: /abkar|abkr|abkir|idrees|idris/i },
+  { id: 'fbd', n: 'فارس عباد', v: 'فَارِس عَبَّاد', f: 'Fares_Abbad_64kbps', q: 0, rx: /fares|faris|abbad|abbaad/i },
+  { id: 'qht', n: 'خالد القحطاني', v: 'خَالِد القَحْطَانِيّ', f: 'Khaalid_Abdullaah_al-Qahtaanee_192kbps', q: 0, rx: /qahtani|qahtany|qahtaani|kahtani|qahtan/i },
+  { id: 'hni', n: 'هاني الرفاعي', v: 'هَانِي الرِّفَاعِيّ', f: 'Hani_Rifai_192kbps', q: 0, rx: /rifai|rifa.i|rifaee|rifaie|refai|rafai/i },
+  { id: 'tnj', n: 'خليفة الطنيجي', v: 'خَلِيفَة الطُّنَيْجِيّ', f: 'Khalefa_Al-Tunaiji_64kbps', q: 0, rx: /tunaij|tunayj|tuniji|tonaij|tunaiji|tuneiji|tunaji/i },
+  { id: 'bsf', n: 'عبد الله بصفر', v: 'عَبْدُ اللَّهِ بَصْفَر', f: 'Abdullah_Basfar_192kbps', q: 0, rx: /basfar|basfr|basfer/i },
+  { id: 'akh', n: 'إبراهيم الأخضر', v: 'إِبْرَاهِيم الأَخْضَر', f: 'Ibrahim_Akhdar_32kbps', q: 0, rx: /akhdar|akhdhar|akhder|akhdr/i }
 ];
 var RLS = { s: 1, from: 1, to: 7, rec: 'mhr', fmt: '9:16', res: 720, bg: 'sc_royal', font: 'madina', off: 0, intro: 1, introR: 1, shV: 1, py: 0.5, total: 30, shSig: 0, dim: 25, fs: 100, color: '#F8F6F0', tcolor: '#D4AF37', shS: 1, shN: 1, shR: 1, taf: 0, media: null, mkind: '', busy: false, out: null, prev: null, tafs: {}, st: '', pg: 0 };
 function rlCount(s) { return RS.counts[s - 1]; }
@@ -4392,14 +4392,70 @@ function rlIds() {   // مطابقة معرّفات القرّاء بالأسم�
   return RLC.ids;
 }
 function rlKey() { return RLS.rec + '/' + RLS.s; }
-function rlChapter(sn) {   // ملف السورة المتصل الواحد مع توقيت الآيات والكلمات
-  var s = sn || RLS.s, key = RLS.rec + '/' + s; if (RLC[key]) return Promise.resolve(RLC[key]);
-  return rlIds().then(function () { if (!rlRec().q) throw 0; return fetch('https://api.quran.com/api/v4/chapter_recitations/' + rlRec().q + '/' + s + '?segments=true'); }).then(function (x) { if (!x.ok) throw 0; return x.json(); }).then(function (j) {
-    var f = j.audio_file; if (!f || !f.audio_url || !f.timestamps || !f.timestamps.length) throw 0;
-    var ts = {}; f.timestamps.forEach(function (t) { var a = +String(t.verse_key).split(':')[1]; ts[a] = { from: t.timestamp_from, to: t.timestamp_to, segs: t.segments || null }; });
-    var u = f.audio_url; if (u.indexOf('//') === 0) u = 'https:' + u;
-    return (RLC[key] = { key: key, url: u, ts: ts });
+function rlDur(url) {   // مدة ملف الآية من بياناته الوصفية (احتياط للقرّاء الذين لا تتوفر لهم تلاوة متصلة)
+  if (RLC[url]) return Promise.resolve(RLC[url]);
+  return new Promise(function (res, rej) {
+    var a = new Audio(), to = setTimeout(function () { a.src = ''; rej('t'); }, 20000); a.preload = 'metadata';
+    a.onloadedmetadata = function () { clearTimeout(to); var d = a.duration; a.src = ''; if (d > 0 && isFinite(d)) res(RLC[url] = d); else rej('d'); };
+    a.onerror = function () { clearTimeout(to); rej('e'); }; a.src = url;
   });
+}
+function rlUrl(f, s, a) { return 'https://everyayah.com/data/' + f + '/' + ('00' + s).slice(-3) + ('00' + a).slice(-3) + '.mp3'; }
+function rlChapterAyah(s, rec) {   // احتياط: ملف لكل آية (EveryAyah) بتوقيت متراصّ وفق المدة الفعلية
+  var a0 = s === RLS.s ? RLS.from : 1, a1 = s === RLS.s ? RLS.to : 1, list = [];
+  for (var a = a0; a <= a1; a++) list.push({ a: a, url: rlUrl(rec.f, s, a) });
+  var out = [], nx = 0;
+  function worker() { var k = nx++; if (k >= list.length) return Promise.resolve(); return rlDur(list[k].url).then(function (d) { out[k] = d; return worker(); }); }
+  return Promise.all([worker(), worker(), worker(), worker()]).then(function () {
+    var ts = {}, seq = [], off = 0;
+    list.forEach(function (it, k) { var d = out[k]; ts[it.a] = { from: off * 1000, to: (off + d) * 1000, segs: null }; seq.push({ a: it.a, url: it.url, off: off, dur: d }); off += d; });
+    return { key: rec.id + '/' + s + '/' + a0 + '-' + a1, url: list[0].url, ts: ts, seq: seq, per: 1 };
+  });
+}
+function rlChapter(sn) {   // ملف السورة المتصل مع توقيت الكلمات (Quran.com)، وإلا ملفات الآيات المتتابعة (EveryAyah)
+  var s = sn || RLS.s, rec = rlRec(), key = rec.id + '/' + s + '/' + (s === RLS.s ? RLS.from + '-' + RLS.to : 1);
+  if (RLC[key]) return Promise.resolve(RLC[key]);
+  function perAyah() { if (!rec.f) throw 0; return rlChapterAyah(s, rec).then(function (c) { return (RLC[key] = c); }); }
+  return rlIds().then(function () {
+    if (!rec.q) return perAyah();
+    return fetch('https://api.quran.com/api/v4/chapter_recitations/' + rec.q + '/' + s + '?segments=true').then(function (x) { if (!x.ok) throw 0; return x.json(); }).then(function (j) {
+      var f = j.audio_file; if (!f || !f.audio_url || !f.timestamps || !f.timestamps.length) throw 0;
+      var ts = {}; f.timestamps.forEach(function (t) { var a = +String(t.verse_key).split(':')[1]; ts[a] = { from: t.timestamp_from, to: t.timestamp_to, segs: t.segments || null }; });
+      var u = f.audio_url; if (u.indexOf('//') === 0) u = 'https:' + u;
+      return (RLC[key] = { key: key, url: u, ts: ts });
+    }).catch(perAyah);
+  });
+}
+function rlAudio(C) {   // يعيد عنصر صوت عاديًا للتلاوة المتصلة، أو مشغّلين A/B متناوبين لملفات الآيات يبدو كملف واحد
+  if (!C.seq) { var el0 = new Audio(); el0.crossOrigin = 'anonymous'; el0.preload = 'auto'; el0.src = C.url; return el0; }
+  var seq = C.seq, E = [new Audio(), new Audio()], cur = 0, idx = 0, playing = false, tm = 0, lst = {}, self = {};
+  E.forEach(function (e) { e.preload = 'auto'; e.crossOrigin = 'anonymous'; });
+  function ld(e, i) { if (!seq[i]) return; e._i = i; e.src = seq[i].url; try { e.load(); } catch (x) {} }
+  function emit(n) { (lst[n] || []).slice().forEach(function (f) { f.call(self); }); }
+  ld(E[0], 0); ld(E[1], 1);
+  E[0].addEventListener('loadedmetadata', function () { emit('loadedmetadata'); }, { once: true });
+  E[0].addEventListener('canplay', function () { emit('canplay'); });
+  E.forEach(function (e) { e.addEventListener('error', function () { if (self.onerror) self.onerror(); }); });
+  function hand() {
+    if (!playing) return; var e = E[cur], d = seq[idx].dur;
+    if (idx < seq.length - 1 && (e.ended || e.currentTime >= d - 0.06)) {
+      var old = e; idx++; cur ^= 1; var p = E[cur].play(); if (p && p.catch) p.catch(function () {});
+      setTimeout(function () { ld(old, idx + 1); }, 150);
+    }
+  }
+  self.addEventListener = function (n, f, o) {
+    var g = f; if (o && o.once) g = function () { lst[n] = (lst[n] || []).filter(function (x) { return x !== g; }); f.call(self); };
+    (lst[n] = lst[n] || []).push(g);
+  };
+  Object.defineProperty(self, 'currentTime', { get: function () { return seq[idx].off + E[cur].currentTime; }, set: function (t) { if (t < 0.05) return; for (var j = 0; j < seq.length; j++) if (t < seq[j].off + seq[j].dur || j === seq.length - 1) { if (j !== idx) { idx = j; ld(E[cur], j); ld(E[cur ^ 1], j + 1); } try { E[cur].currentTime = t - seq[j].off; } catch (x) {} break; } } });
+  Object.defineProperty(self, 'ended', { get: function () { return idx === seq.length - 1 && E[cur].ended; } });
+  self.play = function () { playing = true; clearInterval(tm); tm = setInterval(hand, 20); return E[cur].play(); };
+  self.pause = function () { playing = false; clearInterval(tm); E.forEach(function (e) { try { e.pause(); } catch (x) {} }); };
+  self.removeAttribute = function () { self.pause(); E.forEach(function (e) { e.removeAttribute('src'); }); };
+  self.load = function () {};
+  self.connect = function (AC, gain) { E.forEach(function (e) { AC.createMediaElementSource(e).connect(gain); }); };
+  self.per = 1;
+  return self;
 }
 function rlPt(t) {   // بداية كل كلمة كنسبة من زمن الآية (من segments)
   if (!t || !t.segs || !t.segs.length || t.to <= t.from) return null;
@@ -4709,7 +4765,7 @@ function rlExport() {
     for (var a = RLS.from; a <= RLS.to; a++) { var it = rlItem(a); it.start = IN + BD + (C.ts[a].from - t0.from) / 1000; it.end = IN + BD + (C.ts[a].to - t0.from) / 1000; items.push(it); }
     total = IN + BD + (t1.to - t0.from) / 1000 + 0.4; RLS.total = total;
     if (B && B.url) { bsEl = new Audio(); bsEl.crossOrigin = 'anonymous'; bsEl.preload = 'auto'; bsEl.src = B.url; bsEl.addEventListener('loadedmetadata', function () { try { bsEl.currentTime = B.from; } catch (e) {} }, { once: true }); bsEl.onerror = function () { B.noaudio = 1; }; }
-    el = new Audio(); el.crossOrigin = 'anonymous'; el.preload = 'auto'; el.src = C.url;
+    el = rlAudio(C);
     rlSt('جارٍ تجهيز الصوت…', 0.1);
     return new Promise(function (res, rej) {
       var to = setTimeout(function () { rej('t'); }, 40000);
@@ -4722,7 +4778,7 @@ function rlExport() {
       try { fl.push(document.fonts.load('40px "UthmanicHafsFile","KFGQPC Uthmanic Script HAFS"')); fl.push(document.fonts.load('700 40px Tajawal')); } catch (e) {}
       return Promise.all(fl).catch(function () {}).then(function () {
         if (RLS.bg === 'media' && RLS.mkind === 'v' && RLS.media) { try { RLS.media.currentTime = 0; RLS.media.play(); } catch (e) {} }
-        var dest = AC2.createMediaStreamDestination(), gain = AC2.createGain(), srcN = AC2.createMediaElementSource(el); srcN.connect(gain); gain.connect(dest);
+        var dest = AC2.createMediaStreamDestination(), gain = AC2.createGain(), srcN = null; if (el.per) el.connect(AC2, gain); else AC2.createMediaElementSource(el).connect(gain); gain.connect(dest);
         if (bsEl) { try { AC2.createMediaElementSource(bsEl).connect(gain); } catch (e) { B.noaudio = 1; } }
         var stream = cv.captureStream(24); dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
         var mimes = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'], mime = '';
@@ -4786,7 +4842,7 @@ function rlPreviewAudio() {   // تشغيل المقطع من داخل ملف ا
     var B = bc[0], C = bc[1];
     if (RLP.tok !== tok) return; RLS.ch = C;
     var t0 = C.ts[RLS.from], t1 = C.ts[RLS.to]; if (!t0 || !t1) throw 0;
-    var el = new Audio(); el.preload = 'auto'; el.src = C.url; RLP.el = el; RLP.base = t0.from / 1000; RLP.end = t1.to / 1000;
+    var el = rlAudio(C); RLP.el = el; RLP.base = t0.from / 1000; RLP.end = t1.to / 1000;
     el.onerror = function () { bad('تعذّر تشغيل التلاوة المتصلة. تأكد من الإنترنت أو جرّب قارئًا آخر.'); };
     el.addEventListener('loadedmetadata', function () {
       if (RLP.tok !== tok) return; try { el.currentTime = RLP.base; } catch (e) {}
@@ -4856,7 +4912,7 @@ function viewReels() {
     '<progress id="rlpr" max="1" value="0" hidden></progress><p class="meta" id="rlst">' + esc(R.st) + '</p><div id="rlout" class="stack"></div>' +
     '<div class="card flat stack"><b>قبل النشر</b><p class="meta">لا يضمن التطبيق خلو أي تلاوة من حقوق الطبع، وأنظمة المنصات قد تلتقط التلاوات آليًا. لا تستخدم خلفية من جهازك إلا إن كانت ملكك وخالية من الأشخاص.</p></div>' +
     '<p class="meta">يُسجَّل الفيديو بزمن التلاوة نفسه، فأبقِ الشاشة مفتوحة حتى يكتمل. لا توجد أي علامة مائية على الفيديو.</p></div></div>';
-  return { title: 'صانع الفيديو القرآني', back: 'more', html: h, after: function () { var b = document.getElementById('rlout'); if (b) rlOutHtml(b); rlLoop(); rlIds().then(function () { var sel = document.getElementById('rlr'); if (!sel || !RLC.idsOk) return; Array.prototype.slice.call(sel.options).forEach(function (o) { var r = RLR.filter(function (x) { return x.id === o.value; })[0]; if (r && !r.q && o.value !== RLS.rec) o.remove(); }); }); } };
+  return { title: 'صانع الفيديو القرآني', back: 'more', html: h, after: function () { var b = document.getElementById('rlout'); if (b) rlOutHtml(b); rlLoop(); rlIds().then(function () { var sel = document.getElementById('rlr'); if (!sel || !RLC.idsOk) return; Array.prototype.slice.call(sel.options).forEach(function (o) { var r = RLR.filter(function (x) { return x.id === o.value; })[0]; if (r && !r.q && !r.f && o.value !== RLS.rec) o.remove(); }); }); } };
 }
 var RLTPL = [
   { id: 'reflect', n: 'التفكّر في خلق الله', d: 'إطار ذهبي رفيع وتعتيم هادئ', dim: 55, frame: 1, taf: 0, color: '#F8F6F0' },
@@ -5001,6 +5057,7 @@ document.addEventListener('click', function (e) {
     if (wdn[wi]) { delete wdn[wi]; S.wpos = ((cp - 1 - wp) % 604 + 604) % 604 + 1; } else { wdn[wi] = 1; S.wpos = (cp - 1 + wp) % 604 + 1; }
     save(); render(true); return;
   }
+  if (a === 'batt' && NAT) { natCall('open').catch(function () { return natCall('appSettings'); }).catch(function () { toast('ضمان وصول الإشعارات', 'افتح إعدادات الهاتف ثم التطبيقات ثم روح المسلم ثم البطارية، واختر «غير مقيّد».', 'local'); }); return; }
   if (a === 'batt') { toast('ضمان وصول الإشعارات', 'افتح إعدادات الهاتف ثم التطبيقات ثم روح المسلم ثم البطارية، واختر «غير مقيّد»، وفعّل «التشغيل التلقائي».', 'local'); return; }
   if (a === 'geoloc') {
     var gm = $('#geomsg'); if (gm) gm.textContent = 'جارٍ تحديد موقعك…';
