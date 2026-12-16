@@ -211,231 +211,139 @@ except Exception as e:
     print('WARNING: mushaf build failed:', e)
 
 
-# ---------- مصحف المدينة المتجه (SVG): ٦٠٤ صفحة تُحمَّل وقت البناء وتُضمَّن في الـAPK ----------
-MUSHAF_SVG_URL = os.environ.get('MUSHAF_SVG_URL', 'https://github.com/apkhpals-svg/ruh-almuslim/releases/download/mushaf-v1/ligature-basd-svg.zip')
-BUILD_MUSHAF_SVG = os.environ.get('BUILD_MUSHAF_SVG', '1') != '0'   # افتراضيًا مفعّل: صفحات SVG داخل الـAPK (~٦٠MB). الـworkflow يبني أيضًا نسخة خفيفة بلا SVG (~٧MB) تحسبًا لأي جهاز يرفض الكبيرة
-import zipfile
-NUM=re.compile(r'([a-zA-Z])|(-?(?:\d*\.\d+|\d+\.?))')
-def fmt(t):
-    neg=t.startswith('-'); t=t.lstrip('-')
-    if '.' in t:
-        a,b=t.split('.'); b=b.rstrip('0')
-        t=(a if a!='0' else '')+('.'+b if b else '')
-        if t=='': t='0'
-    else: t=t.lstrip('0') or '0'
-    return ('-' if neg else '')+t
-def path(d):
-    out=[];prev=None
-    for m in NUM.finditer(d):
-        if m.group(1): out.append(m.group(1)); prev=None; continue
-        n=fmt(m.group(2))
-        if prev is not None and not n.startswith('-') and not (n.startswith('.') and '.' in prev): out.append(' ')
-        out.append(n); prev=n
-    return ''.join(out)
-# ---- تحويل صفحات SVG: تلوين (نص #141210 / زخرفة زمردية #156148 / أرقام الآيات ذهبية) + قصّ الهوامش + تصغير ----
-SVG_COL = {'t': '#141210', 'a': '#156148', 'n': '#A8821F'}
-SVG_BOX = {0: (72.2, 11.6, 355.8, 524.1), 1: (25.7, 11.6, 309.4, 524.1)}   # حدود المحتوى للصفحات الزوجية/الفردية (٣–٦٠٤) بعد حذف علامات الهامش
-SVG_PAD = 1.6
-import xml.etree.ElementTree as ET
-_NS = '{http://www.w3.org/2000/svg}'
-_TOK = re.compile(r'([MmLlHhVvCcSsQqTtAaZz])|(-?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?)')
-_NARG = {'M': 2, 'L': 2, 'H': 1, 'V': 1, 'C': 6, 'S': 4, 'Q': 4, 'T': 2, 'A': 7, 'Z': 0}
-def _bbox(d):
-    toks = _TOK.findall(d); cmd = None; x = y = sx = sy = 0.0
-    xs = []; ys = []; args = []; i = 0; n = len(toks)
-    def add(px, py): xs.append(px); ys.append(py)
-    while i < n:
-        c, v = toks[i]
-        if c:
-            cmd = c; i += 1
-            if cmd in 'Zz': x, y = sx, sy; continue
-        else:
-            if cmd is None: i += 1; continue
-        up = cmd.upper(); k = _NARG[up]
-        if k == 0: continue
-        vals = []
-        while len(vals) < k and i < n:
-            c2, v2 = toks[i]
-            if c2: break
-            vals.append(float(v2)); i += 1
-        if len(vals) < k: break
-        rel = cmd.islower()
-        if up == 'M':
-            nx, ny = vals; 
-            if rel: nx += x; ny += y
-            x, y = nx, ny; sx, sy = x, y; add(x, y); cmd = 'l' if rel else 'L'
-        elif up == 'L':
-            nx, ny = vals
-            if rel: nx += x; ny += y
-            x, y = nx, ny; add(x, y)
-        elif up == 'H':
-            nx = vals[0] + (x if rel else 0); x = nx; add(x, y)
-        elif up == 'V':
-            ny = vals[0] + (y if rel else 0); y = ny; add(x, y)
-        elif up == 'C':
-            p = vals[:]
-            if rel: p = [p[0]+x, p[1]+y, p[2]+x, p[3]+y, p[4]+x, p[5]+y]
-            add(p[0], p[1]); add(p[2], p[3]); add(p[4], p[5]); x, y = p[4], p[5]
-        elif up in 'SQ':
-            p = vals[:]
-            if rel: p = [p[0]+x, p[1]+y, p[2]+x, p[3]+y]
-            add(p[0], p[1]); add(p[2], p[3]); x, y = p[2], p[3]
-        elif up == 'T':
-            nx, ny = vals
-            if rel: nx += x; ny += y
-            x, y = nx, ny; add(x, y)
-        elif up == 'A':
-            nx, ny = vals[5], vals[6]
-            if rel: nx += x; ny += y
-            x, y = nx, ny; add(x, y)
-    if not xs: return None
-    return min(xs), min(ys), max(xs), max(ys)
+# ---------- مصحف المدينة المصوّر الملوّن: ٦٠٤ صفحة تُحمَّل وقت البناء وتُحوَّل WebP داخل www/mushaf_pages ----------
+# المصدر ١: صور quran-android. المصدر ٢ (احتياطي): PDF مصحف المدينة الأخضر ١٤٤١ من archive.org. يُختار الأول إن كانت صفحاته ملوّنة (زخرفة خضراء/وردية)، وإلا الثاني.
+import zipfile, io, time
+from concurrent.futures import ThreadPoolExecutor
+MUSHAF_PAGES_URL = os.environ.get('MUSHAF_PAGES_URL', 'https://android.quran.com/data/width_1024/page%03d.png')
+BUILD_MUSHAF_PAGES = os.environ.get('BUILD_MUSHAF_PAGES', '1') != '0'
+WEBP_QUALITY = int(os.environ.get('MUSHAF_WEBP_QUALITY', '82'))
+MUSHAF_MAX_MB = float(os.environ.get('MUSHAF_MAX_MB', '45'))   # سقف حجم الصفحات: إن تجاوزه نعيد الترميز بجودة أقل كي يبقى الـAPK قابلًا للتنزيل والتثبيت
+MUSHAF_PDF_URLS = [u for u in os.environ.get('MUSHAF_PDF_URLS', '').split(',') if u] or [
+    'https://archive.org/download/MushafMadinaHafsGreen1441/MushafMadinaHafsGreen1441_med.pdf',
+    'https://archive.org/download/MushafMadinaHafsGreen1441/MushafMadinaHafsGreen1441.pdf',
+]
 
-_FMT = re.compile(r'([a-zA-Z])|(-?(?:\d*\.\d+|\d+\.?))')
-def _fmt(t):
-    neg = t.startswith('-'); t = t.lstrip('-')
-    if '.' in t:
-        a, b = t.split('.'); b = b.rstrip('0')
-        t = (a if a != '0' else '') + ('.' + b if b else '')
-        if t == '': t = '0'
-    else: t = t.lstrip('0') or '0'
-    return ('-' if neg else '') + t
-def _path(d):
-    out = []; prev = None
-    for m in _FMT.finditer(d):
-        if m.group(1): out.append(m.group(1)); prev = None; continue
-        n = _fmt(m.group(2))
-        if prev is not None and not n.startswith('-') and not (n.startswith('.') and '.' in prev): out.append(' ')
-        out.append(n); prev = n
-    return ''.join(out)
-
-_ACC = ('md-aya-mark', 'md-juz-star', 'md-non-quranic-header-surah-name', 'md-non-quranic-page-number', 'md-non-quranic-header-juz-name', 'md-non-quranic-margin-juz-hisb')
-TXT, ACC, NUM = 't', 'a', 'n'
-def _gbox(e):
-    xs0 = []; 
-    for pa in e.iter(_NS + 'path'):
-        d = pa.get('d'); bb = _bbox(d) if d else None
-        if bb: xs0.append(bb)
-    if not xs0: return None
-    return (min(b[0] for b in xs0), min(b[1] for b in xs0), max(b[2] for b in xs0), max(b[3] for b in xs0))
-def convert(src, deep=False):
-    """returns (runs, bbox): runs = [(cls, dy, [d,...])] in document order. deep=True يحسب الحدود الدقيقة ويصحّح موضع ترويسة السورة (صفحتا ١ و٢)"""
-    root = ET.fromstring(src.encode('utf-8') if isinstance(src, str) else src)
-    # إزاحة ترويسة السورة الواقعة خطأً في أعلى الصفحة (صفحتا ١ و٢) إلى موضعها فوق أول سطر نصي
-    dys = {}
-    inner = None
-    for g in root.iter(_NS + 'g'):
-        if g.get('id') == 'md-page-inner': inner = g; break
-    if deep and inner is not None and inner.get('data-rect'):
-        top = float(inner.get('data-rect').split(',')[1])
-        lines = [g for g in inner if (g.get('id') or '').startswith('md-line')]
-        boxes = [_gbox(g) for g in lines]
-        for k, g in enumerate(lines):
-            if g.get('data-type') == 'surah-name' and boxes[k] and k > 0 and boxes[k][1] < top + 12:
-                nxt = next((boxes[q] for q in range(k + 1, len(lines)) if boxes[q]), None)
-                if nxt: dys[id(g)] = nxt[1] - 8.2 - boxes[k][3]
-    items = []
-    def walk(e, acc, num, dy):
-        for ch in e:
-            tag = ch.tag.replace(_NS, '')
-            if tag == 'path':
-                d = ch.get('d')
-                if d: items.append((NUM if num else (ACC if acc else TXT), dy, d))
-            elif tag == 'g':
-                gid = ch.get('id') or ''; ty = ch.get('data-type') or ''
-                if gid.startswith('md-non-quranic-margin'): continue   # علامات الحزب بالهامش الخارجي: تُحذف لتمتد الآيات بعرض الشاشة
-                walk(ch, acc or gid.startswith(_ACC) or ty == 'surah-name', num or gid.startswith('md-number'), dys.get(id(ch), dy))
-    walk(root, False, False, 0.0)
-    if len(items) < 50: raise ValueError('few paths')
-    runs = []; bx = [1e9, 1e9, -1e9, -1e9]
-    for cls, dy, d in items:
-        bb = _bbox(d) if deep else None
-        if bb:
-            bx[0] = min(bx[0], bb[0]); bx[1] = min(bx[1], bb[1] + dy); bx[2] = max(bx[2], bb[2]); bx[3] = max(bx[3], bb[3] + dy)
-        if runs and runs[-1][0] == cls and runs[-1][1] == dy: runs[-1][2].append(_path(d))
-        else: runs.append((cls, dy, [_path(d)]))
-    return runs, tuple(bx)
-
-def render(runs, vb, colors):
-    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s">' % vb]
-    for cls, dy, ds in runs:
-        out.append('<g fill="%s"%s>%s</g>' % (colors[cls], (' transform="translate(0 %s)"' % ('%.2f' % dy).rstrip('0').rstrip('.')) if dy else '', ''.join('<path d="%s"/>' % d for d in ds)))
-    out.append('</svg>')
-    return ''.join(out)
-
-def minify_svg_text(s, n=3):
-    deep = n <= 2
-    runs, bb = convert(s, deep)
-    if deep: box = bb
-    else:
-        box = SVG_BOX[n % 2]
-    vb = '%.2f %.2f %.2f %.2f' % (box[0] - SVG_PAD, box[1] - SVG_PAD, box[2] - box[0] + 2 * SVG_PAD, box[3] - box[1] + 2 * SVG_PAD)
-    return render(runs, vb, SVG_COL)
-
-def build_mushaf_svg():
-    out = os.path.join('www', 'mushaf_svg')
-    shutil.rmtree(out, ignore_errors=True)
-    tmp = tempfile.mkdtemp()
-    zp = os.path.join(tmp, 'mushaf_svg.zip')
-    ok = False
-    for attempt in range(3):
+def _fetch_page(n):
+    last = None
+    for attempt in range(5):
         try:
-            print('downloading', MUSHAF_SVG_URL)
-            req = urllib.request.Request(MUSHAF_SVG_URL, headers={'User-Agent': 'Mozilla/5.0'})
-            with urllib.request.urlopen(req, timeout=900) as r, open(zp, 'wb') as f:
-                shutil.copyfileobj(r, f)
-            if zipfile.is_zipfile(zp) and os.path.getsize(zp) > 1000000:
-                ok = True; break
-            print('not a valid zip, retrying')
+            req = urllib.request.Request(MUSHAF_PAGES_URL % n, headers={'User-Agent': 'Mozilla/5.0 (ruh-almuslim build)'})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read()
+            im = Image.open(io.BytesIO(data)); im.load()
+            return im
         except Exception as e:
-            print('download failed:', e)
-    if not ok:
-        print('WARNING: mushaf SVG zip not downloaded; app will use the text mushaf (mushaf_data.json)'); return
-    pages = {}
-    with zipfile.ZipFile(zp) as z:
-        for info in z.infolist():
-            name = info.filename
-            base = os.path.basename(name)
-            if info.is_dir() or '__MACOSX' in name or base.startswith('._') or info.file_size == 0:
-                continue
-            m = re.match(r'^(\d{1,3})\.svg$', base)
-            if not m or not (1 <= int(m.group(1)) <= 604):
-                continue
-            pages[int(m.group(1))] = info
-        if len(pages) < 604:
-            print('WARNING: only', len(pages), 'clean pages found; skipping SVG mushaf'); return
-        os.makedirs(out, exist_ok=True)
-        total = 0
-        for sn in (3, 4, 5, 6, 101, 102, 301, 302, 500, 501, 603, 604):   # فحص حدود القصّ على عيّنة؛ إن خرج محتوى عنها نوسّعها
-            try:
-                _r, sb = convert(z.read(pages[sn]).decode('utf-8-sig'), True)
-            except Exception:
-                continue
-            cb = SVG_BOX[sn % 2]
-            nb = (min(cb[0], sb[0]), min(cb[1], sb[1]), max(cb[2], sb[2]), max(cb[3], sb[3]))
-            if nb != tuple(cb):
-                print('widening svg box for parity', sn % 2, nb); SVG_BOX[sn % 2] = nb
-        for n in range(1, 605):
-            txt = z.read(pages[n]).decode('utf-8-sig')
-            o = minify_svg_text(txt, n)
-            with open(os.path.join(out, '%d.svg' % n), 'w', encoding='utf-8') as f:
-                f.write(o)
-            total += len(o)
-    shutil.rmtree(tmp, ignore_errors=True)
-    print('mushaf svg pages written: 604 | %.1f MB (before APK compression)' % (total / 1048576.0))
+            last = e; time.sleep(1.5 * (attempt + 1))
+    raise RuntimeError('page %d: %s' % (n, last))
+
+def _colorful(im):
+    """هل الصفحة ملوّنة (زخرفة خضراء/وردية)؟ نحسب نسبة البكسلات ذات التشبّع العالي"""
+    s = im.convert('RGB'); s.thumbnail((256, 256))
+    hsv = s.convert('HSV'); px = list(hsv.getdata())
+    return sum(1 for h, sa, v in px if sa > 70 and v > 90) / max(1, len(px))
+
+_GET = _fetch_page
+
+def _make_webp(n, out, q):
+    im = _GET(n)
+    if im.mode in ('P', 'PA', 'LA'):
+        im = im.convert('RGBA')
+    elif im.mode not in ('RGB', 'RGBA'):
+        im = im.convert('RGB')
+    if im.width != 1024:
+        im = im.resize((1024, round(im.height * 1024 / im.width)), Image.LANCZOS)
+    if im.mode == 'RGBA' and im.getchannel('A').getextrema()[0] == 255:   # لا شفافية فعلية: RGB أخف
+        im = im.convert('RGB')
+    dst = os.path.join(out, '%d.webp' % n)
+    im.save(dst, 'WEBP', quality=q, method=4, **({'alpha_quality': 90} if im.mode == 'RGBA' else {}))
+    return os.path.getsize(dst)
+
+def _pdf_source():
+    """يحمّل PDF المصحف الأخضر ويحوّل صفحاته الـ٦٠٤ إلى PNG بعرض ١٠٢٤؛ يرجع دالة تعيد صورة الصفحة n أو None"""
+    tmp = tempfile.mkdtemp(); pdf = os.path.join(tmp, 'mushaf.pdf'); ok = False
+    for url in MUSHAF_PDF_URLS:
+        try:
+            print('downloading', url)
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=900) as r, open(pdf, 'wb') as f:
+                shutil.copyfileobj(r, f)
+            if os.path.getsize(pdf) > 1000000 and open(pdf, 'rb').read(4) == b'%PDF':
+                ok = True; break
+        except Exception as e:
+            print('pdf download failed:', e)
+    if not ok or not shutil.which('pdftoppm'):
+        print('pdf source unavailable (downloaded=%s, pdftoppm=%s)' % (ok, bool(shutil.which('pdftoppm')))); return None
+    info = subprocess.run(['pdfinfo', pdf], capture_output=True, text=True).stdout
+    total = int(re.search(r'Pages:\s+(\d+)', info).group(1))
+    front = int(os.environ['MUSHAF_FRONT']) if os.environ.get('MUSHAF_FRONT', '').isdigit() else max(0, total - 604)
+    print('pdf pages:', total, '| front pages skipped:', front)
+    if total - front < 604:
+        print('pdf has fewer than 604 pages'); return None
+    def run(a, b):
+        subprocess.run(['pdftoppm', '-png', '-scale-to-x', '1024', '-scale-to-y', '-1', '-f', str(front + a), '-l', str(front + b), pdf, os.path.join(tmp, 'q%03d' % a)], check=True)
+    ranges = [(a, min(604, a + 75)) for a in range(1, 605, 76)]
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        list(ex.map(lambda r: run(*r), ranges))
+    files = {}
+    for f in glob.glob(os.path.join(tmp, 'q*-*.png')):
+        files[int(re.search(r'-(\d+)\.png$', f).group(1)) - front] = f
+    if len(files) < 604:
+        print('pdf render produced only', len(files), 'pages'); return None
+    return lambda n: Image.open(files[n])
+
+def build_mushaf_pages():
+    global _GET
+    out = os.path.join('www', 'mushaf_pages')
+    t0 = time.time(); src = 'url'
+    try:
+        c = _colorful(_fetch_page(50)); print('quran-android page 50 colorfulness: %.4f' % c)
+    except Exception as e:
+        c = None; print('quran-android source unavailable:', e)
+    if c is None or c < 0.003:
+        print('url source %s -> trying the green 1441 PDF' % ('unavailable' if c is None else 'is not colorful'))
+        g = None
+        try: g = _pdf_source()
+        except Exception as e: print('pdf source failed:', e)
+        if g: _GET = g; src = 'pdf'
+        elif c is None:
+            print('::warning::mushaf pages NOT bundled: neither source is available'); return
+        else: print('::warning::pdf source unavailable; bundling the uncolored quran-android pages')
+    print('mushaf pages source:', src)
+    quals = [WEBP_QUALITY] + [q for q in (72, 62, 52) if q < WEBP_QUALITY]
+    for q in quals:
+        shutil.rmtree(out, ignore_errors=True); os.makedirs(out, exist_ok=True)
+        total = 0; errs = []
+        with ThreadPoolExecutor(max_workers=16) as ex:
+            futs = {n: ex.submit(_make_webp, n, out, q) for n in range(1, 605)}
+            for n, f in futs.items():
+                try: total += f.result()
+                except Exception as e: errs.append(str(e))
+        if errs:   # أي نقص يعني لا مصحف مصوّر: نحذف المجلد كي يعود التطبيق للمصحف النصي بدل صفحات ناقصة
+            shutil.rmtree(out, ignore_errors=True)
+            print('::warning::mushaf pages NOT bundled: %d of 604 failed. first errors: %s' % (len(errs), errs[:3]))
+            return
+        mb = total / 1048576.0
+        print('mushaf pages: 604 webp, quality %d, %.1f MB, %.0fs' % (q, mb, time.time() - t0))
+        if mb <= MUSHAF_MAX_MB:
+            return
+    print('::warning::mushaf pages are %.1f MB (> %.0f MB) even at the lowest quality; the full APK will be large. Use the light APK if install/download fails.' % (mb, MUSHAF_MAX_MB))
+
+shutil.rmtree(os.path.join('www', 'mushaf_svg'), ignore_errors=True)
 try:
-    if BUILD_MUSHAF_SVG:
-        build_mushaf_svg()
+    if BUILD_MUSHAF_PAGES:
+        build_mushaf_pages()
+    else:
+        shutil.rmtree(os.path.join('www', 'mushaf_pages'), ignore_errors=True); print('mushaf pages skipped (BUILD_MUSHAF_PAGES=0)')
 except Exception as e:
-    print('WARNING: mushaf svg build failed:', e)
-    shutil.rmtree(os.path.join('www', 'mushaf_svg'), ignore_errors=True)
+    shutil.rmtree(os.path.join('www', 'mushaf_pages'), ignore_errors=True)
+    print('::warning::mushaf pages failed:', e)
 
-
-# ---------- الخط العثماني v3 (hafs-3.0.zip) وترويسات السور (header-surah-svg.zip) + ملفات المصحف النصي: كلها محلية 100% داخل www ----------
+# ---------- الخط العثماني v3 (hafs-3.0.zip) + ملفات المصحف النصي الاحتياطي: محلية 100% داخل www ----------
 def build_local_quran_assets():
     os.makedirs('www', exist_ok=True)
     # ١) المصحف النصي وخط النسخ
-    for f in ('mushaf_data.json', 'kfgqpc_naskh.ttf', 'uthmanic_hafs.ttf'):
+    for f in ('mushaf_data.json', 'kfgqpc_naskh.ttf', 'uthmanic_hafs.ttf', 'surah_banner.webp', 'surah_banner2.webp'):
         if os.path.exists(f):
             shutil.copyfile(f, os.path.join('www', f)); print('copied', f, '->', 'www/')
         elif not os.path.exists(os.path.join('www', f)):
@@ -462,25 +370,26 @@ def build_local_quran_assets():
                 print('WARNING: no .ttf/.otf inside hafs-3.0.zip')
     else:
         print('WARNING: hafs-3.0.zip not found in repo root; app falls back to uthmanic_hafs.ttf')
-    # ٣) ترويسات السور من header-surah-svg.zip إلى www/header-surah-svg/ بأسمائها الأصلية (مع تجاهل ملفات ._ و __MACOSX)
-    zp = 'header-surah-svg.zip'
-    out = os.path.join('www', 'header-surah-svg')
-    if os.path.exists(zp) and zipfile.is_zipfile(zp):
-        shutil.rmtree(out, ignore_errors=True); os.makedirs(out, exist_ok=True)
-        cnt = 0
-        with zipfile.ZipFile(zp) as z:
+    # ٣) ترويسات السور الجاهزة من header-surah-svg.zip → www/header-surah-svg/N.svg (تجاهل ._ و__MACOSX)
+    hz = 'header-surah-svg.zip'
+    if os.path.exists(hz) and zipfile.is_zipfile(hz):
+        import re as _re
+        out = os.path.join('www', 'header-surah-svg'); os.makedirs(out, exist_ok=True); cnt = 0
+        with zipfile.ZipFile(hz) as z:
             for info in z.infolist():
                 nm = info.filename; base = os.path.basename(nm)
-                if info.is_dir() or '__MACOSX' in nm or base.startswith('._') or info.file_size == 0:
+                if info.is_dir() or '__MACOSX' in nm or base.startswith('._') or not base.lower().endswith('.svg'):
                     continue
-                if not base.lower().endswith('.svg'):
+                m = _re.search(r'(\d+)', base)
+                if not m or not (1 <= int(m.group(1)) <= 114):
                     continue
-                with z.open(info) as src, open(os.path.join(out, base), 'wb') as dst:
+                with z.open(info) as src, open(os.path.join(out, '%d.svg' % int(m.group(1))), 'wb') as dst:
                     shutil.copyfileobj(src, dst)
                 cnt += 1
-        print('header svgs copied:', cnt)
+        print('surah header svgs:', cnt, '-> www/header-surah-svg/')
     else:
-        print('WARNING: header-surah-svg.zip not found in repo root; surah names fall back to text')
+        print('WARNING: header-surah-svg.zip not found in repo root')
+
 try:
     build_local_quran_assets()
 except Exception as e:
@@ -521,7 +430,7 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
     public static final String CHANNEL_ID = "ruh_native";
     static final String PREFS = "ruh_alarms";
     static final String KEY = "list";
-    static final int MAX_ALARMS = 1500;   // المخزَّن في SharedPreferences؛ المسجَّل في النظام منبّه واحد فقط
+    static final int MAX_ALARMS = 6000;   // المخزَّن في SharedPreferences؛ المسجَّل في النظام منبّه واحد فقط
     static final int CHAIN_CODE = 7001;
     static final int BACKUP_CODE = 7002;   // منبّه احتياطي بعد الأصلي بـ ١٥ ثانية، لا يعرض شيئًا إن كان الأصلي قد عمل
     static final long LATE_LIMIT_MS = 900000L;
@@ -699,6 +608,10 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
         Context app = context.getApplicationContext();
         AlarmManager am = (AlarmManager) app.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
+        try {
+            BootAndMidnightReceiver.armMidnight(app);   // منبّه الصيانة اليومي ٠٠:٠١ يُجدَّد مع كل ضبط للسلسلة
+        } catch (Throwable t) {
+        }
         JSONArray list = readStored(app), keep = new JSONArray();
         long now = System.currentTimeMillis();
         JSONObject next = null;
@@ -815,10 +728,78 @@ public class RuhAlarmReceiver extends BroadcastReceiver {
     /** بعد إعادة التشغيل أو تحديث التطبيق: نعيد جدولة المحفوظ الذي لم يحن موعده. */
     static void restore(Context context) {
         Context app = context.getApplicationContext();
+        ensureChannel(app);
+        try {
+            BootAndMidnightReceiver.armMidnight(app);
+        } catch (Throwable t) {
+        }
         JSONArray old = readStored(app);
         if (old.length() == 0) return;
-        ensureChannel(app);
         armNext(app);
+    }
+}
+"""
+
+BOOT_JAVA = r"""package __PKG__;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import java.util.Calendar;
+
+/**
+ * يستجيب لإعادة تشغيل الهاتف/تحديث التطبيق/تغيير الوقت والمنطقة الزمنية، ولمنبّه منتصف الليل (٠٠:٠١):
+ * يعيد قناة الإشعارات ويُسقط ما فات من القائمة المحفوظة ويُعيد ضبط منبّه الإشعار التالي ومنبّه منتصف الليل التالي،
+ * كل ذلك في الخلفية دون فتح التطبيق. (المواعيد نفسها محسوبة سلفًا لمدة سنة وتُحفظ في SharedPreferences.)
+ */
+public class BootAndMidnightReceiver extends BroadcastReceiver {
+    public static final String ACTION_MIDNIGHT = "__PKG__.RUH_MIDNIGHT";
+    static final int MIDNIGHT_CODE = 7003;
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (context == null || intent == null) return;
+        String a = intent.getAction();
+        try {
+            if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)
+                    || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a)
+                    || ACTION_MIDNIGHT.equals(a)) {
+                RuhAlarmReceiver.restore(context);
+            }
+        } catch (Throwable t) {
+        } finally {
+            try {
+                armMidnight(context.getApplicationContext());
+            } catch (Throwable t) {
+            }
+        }
+    }
+
+    /** يضبط منبّه الصيانة القادم عند ٠٠:٠١ بالتوقيت المحلي. */
+    static void armMidnight(Context app) {
+        AlarmManager am = (AlarmManager) app.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 1);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        if (c.getTimeInMillis() <= System.currentTimeMillis() + 1000L) c.add(Calendar.DAY_OF_YEAR, 1);
+        Intent i = new Intent(ACTION_MIDNIGHT);
+        i.setClass(app, BootAndMidnightReceiver.class);
+        PendingIntent pi = PendingIntent.getBroadcast(app, MIDNIGHT_CODE, i, PendingIntent.FLAG_UPDATE_CURRENT | RuhAlarmReceiver.immutable());
+        try {
+            if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+            else am.setExact(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+        } catch (Throwable t) {
+            try {
+                am.set(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+            } catch (Throwable t2) {
+            }
+        }
     }
 }
 """
@@ -1034,7 +1015,7 @@ public class MainActivity extends BridgeActivity {
 }
 """
 
-for name, src in (('RuhAlarmReceiver.java', RECEIVER_JAVA), ('BatteryPlugin.java', BATTERY_JAVA), ('MainActivity.java', MAIN_JAVA)):
+for name, src in (('RuhAlarmReceiver.java', RECEIVER_JAVA), ('BootAndMidnightReceiver.java', BOOT_JAVA), ('BatteryPlugin.java', BATTERY_JAVA), ('MainActivity.java', MAIN_JAVA)):
     with open(os.path.join(JDIR, name), 'w', encoding='utf-8') as f:
         f.write(src.replace('__PKG__', PKG))
 
@@ -1042,14 +1023,15 @@ for name, src in (('RuhAlarmReceiver.java', RECEIVER_JAVA), ('BatteryPlugin.java
 m = open(MANIFEST, encoding='utf-8').read()
 if 'RuhAlarmReceiver' not in m:
     receiver = (
-        '\n        <receiver android:name="%s.RuhAlarmReceiver" android:enabled="true" android:exported="false">\n'
+        '\n        <receiver android:name="%s.RuhAlarmReceiver" android:enabled="true" android:exported="false" />\n'
+        '        <receiver android:name="%s.BootAndMidnightReceiver" android:enabled="true" android:exported="true">\n'
         '            <intent-filter>\n'
         '                <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
         '                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />\n'
         '                <action android:name="android.intent.action.TIME_SET" />\n'
         '                <action android:name="android.intent.action.TIMEZONE_CHANGED" />\n'
         '            </intent-filter>\n'
-        '        </receiver>\n    ' % PKG
+        '        </receiver>\n    ' % (PKG, PKG)
     )
     if '</application>' not in m:
         sys.exit('</application> not found in AndroidManifest.xml')
