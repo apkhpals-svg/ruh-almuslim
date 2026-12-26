@@ -93,7 +93,7 @@ jobs:
       - name: Icons, version and manifest
         env:
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
-          BUILD_MUSHAF_PAGES: '1'   # النسخة الكاملة بصفحات المصحف المصوّرة (WebP)؛ ثم تُبنى نسخة خفيفة بدونها
+          BUILD_MUSHAF_PAGES: '0'   # المصحف النصي فقط (بلا صفحات مصوّرة)
         run: python3 scripts/prepare_android.py
 
       - name: Sync
