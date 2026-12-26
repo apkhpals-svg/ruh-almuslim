@@ -106,7 +106,10 @@ if not run.isdigit():
     run = '1'
 GRADLE = 'android/app/build.gradle'
 g = open(GRADLE, encoding='utf-8').read()
-g, n1 = re.subn(r'versionCode\s+\d+', 'versionCode ' + run, g, count=1)
+import time
+# versionCode يتصاعد دائمًا (عدد الدقائق منذ 1970، أو رقم التشغيل إن كان أكبر) فلا يرفض النظام التحديث مهما تغيّر ترقيم البناء سابقًا
+vcode = str(max(int(run), int(time.time() // 60)))
+g, n1 = re.subn(r'versionCode\s+\d+', 'versionCode ' + vcode, g, count=1)
 g, n2 = re.subn(r'versionName\s+"[^"]*"', 'versionName "1.0.' + run + '"', g, count=1)
 if not (n1 and n2):
     sys.exit('versionCode/versionName not found in build.gradle')
@@ -128,7 +131,7 @@ if os.environ.get('KS_PATH') and 'signingConfigs {' not in g:
     if not (n3 and n4):
         sys.exit('could not patch signing config into build.gradle')
 open(GRADLE, 'w', encoding='utf-8').write(g)
-print('versionCode', run, 'versionName 1.0.' + run)
+print('versionCode', vcode, 'versionName 1.0.' + run)
 
 # ---------- رقم البناء داخل التطبيق ----------
 for page in ('www/index.html',):
